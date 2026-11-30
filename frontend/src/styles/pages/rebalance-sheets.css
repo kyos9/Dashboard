@@ -330,32 +330,32 @@ button.order-row:hover {
 }
 
 .settings-sheet.sheet-center {
-  width: min(820px, calc(100vw - 48px));
+  width: min(760px, calc(100vw - 48px));
 }
+/* 목업 15 가 줄 목록 — 왼쪽 이름과 짧은 풀이, 오른쪽 고치는 칸, 위에서 아래로 한 줄씩 */
 .settings-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 28px;
+  display: flex;
+  flex-direction: column;
 }
 .sf-sec {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 20px;
   padding: 14px 0;
   border-top: 1px solid var(--border);
 }
-.sf-sec:nth-child(-n + 2) {
+.sf-sec:first-child {
   border-top: 0;
-  padding-top: 0;
+  padding-top: 4px;
 }
-.sf-sec h4 {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 0 0 10px;
+.sf-key h4 {
+  margin: 0 0 4px;
   font-size: var(--fs-body);
 }
-.sf-sec h4 small {
-  font-weight: 400;
+.sf-key .hint {
+  margin: 0;
 }
-.sf-sec .hint {
+.sf-ctl .hint {
   margin: 6px 0 0;
 }
 .sf-seg {
@@ -397,4 +397,14 @@ button.order-row:hover {
   background: var(--accent);
   color: var(--on-accent);
   box-shadow: none;
+}
+/* 현금과 환율 칸은 둘씩 나란히: 창이 길어 아래가 가려지지 않게 */
+.sf-pairs {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0 20px;
+}
+.sf-pairs .sf-row input {
+  width: 120px;
+  flex: 0 0 120px;
 }
