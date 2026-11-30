@@ -1538,6 +1538,38 @@ describe('PC 가운데 창 셋 (디자인 5차 목업 07 가)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: '리밸런싱 설정' })).not.toBeInTheDocument())
   })
 
+  it('기준통화는 기호만, 원과 달러 둘 — 엔 환율은 고치는 칸 없이 자동', async () => {
+    mockApi(
+      {
+        ...CURRENT,
+        fx: {
+          rates: {
+            USD: { currency: 'USD', krw_rate: 1300, source: 'stored', updated_at: null, is_estimate: false },
+            JPY: { currency: 'JPY', krw_rate: 9.3, source: 'stored', updated_at: null, is_estimate: false },
+          },
+          is_estimate: false,
+        },
+        rows: [...CURRENT.rows, row({ ticker: '7203.T', name: '도요타', currency: 'JPY' })],
+      },
+      { ...SETTINGS, fx_overrides: { JPY: 9 } },
+    )
+    const update = vi.spyOn(api, 'updateSettings').mockResolvedValue(SETTINGS)
+    const user = userEvent.setup()
+    renderPanel()
+    const sheet = await openSettings()
+    const group = within(sheet).getByRole('group', { name: '기준통화' })
+    expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['₩', '$'])
+    expect(within(group).getByRole('button', { name: '달러' })).toBeInTheDocument()
+    expect(within(sheet).getByLabelText('원/달러 환율 직접 입력')).toBeInTheDocument()
+    expect(within(sheet).queryByLabelText('원/엔 환율 직접 입력')).toBeNull()
+    expect(within(sheet).getByText(/엔 종목은 고른 통화로 자동 환산합니다/)).toBeInTheDocument()
+
+    // 예전에 손으로 적어 둔 엔 환율은 저장할 때 지워 자동으로 돌린다
+    await user.click(within(group).getByRole('button', { name: '달러' }))
+    await user.click(within(sheet).getByRole('button', { name: '저장' }))
+    await waitFor(() => expect(update).toHaveBeenCalledWith({ base_currency: 'USD', fx_overrides: { JPY: null } }))
+  })
+
   it('목표 수정은 한 줄 표 — 종목, 수량, 현재, 목표, 밴드(비우면 기본)', async () => {
     mockApi()
     const user = userEvent.setup()

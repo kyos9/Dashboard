@@ -390,6 +390,7 @@ button.order-row:hover {
 }
 .sf-seg > button {
   min-height: 36px;
+  min-width: 52px;
   white-space: nowrap;
 }
 /* 고른 것이 흐려 보여 골라진 것인지 몰랐다(주인) — 설정 창에서는 채워서 */

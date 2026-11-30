@@ -8,7 +8,6 @@ function initial(value: number | null | undefined): string {
   return value === null || value === undefined ? '' : String(Number(value.toFixed(4)))
 }
 
-const BASE_LABEL: Record<Currency, string> = { KRW: '₩ 원', USD: '$ 달러', JPY: '¥ 엔' }
 const PERIODS = Object.keys(REVIEW_PERIOD_LABEL) as ReviewPeriod[]
 
 /**
@@ -49,8 +48,12 @@ export function SettingsForm({
   )
   const [cashTarget, setCashTarget] = useState(initial(settings.cash_target_pct))
   const [base, setBase] = useState<Currency>(settings.base_currency)
+  // 기준통화 단추는 기호만(주인). 엔은 고르지 않는다: 엔 종목은 고른 통화로 자동 환산. 예전에 엔 기준으로 둔 사람만 엔 단추가 남는다
+  const baseChoices: Currency[] = settings.base_currency === 'JPY' ? ['KRW', 'USD', 'JPY'] : ['KRW', 'USD']
+  // 엔 환율은 직접 고치지 않고 늘 자동(주인) — 손으로 고칠 칸은 달러만
+  const fxEditable = fxCurrencies.filter((c) => c !== 'JPY')
   const [fxIn, setFxIn] = useState<Partial<Record<Currency, string>>>(() =>
-    Object.fromEntries(fxCurrencies.map((c) => [c, initial(settings.fx_overrides[c])])),
+    Object.fromEntries(fxEditable.map((c) => [c, initial(settings.fx_overrides[c])])),
   )
   const [fxEffect, setFxEffect] = useState(!!settings.include_fx_effect)
   const [band, setBand] = useState(initial(settings.default_rebalance_band_pct))
@@ -68,7 +71,7 @@ export function SettingsForm({
   if (cashTarget !== initial(settings.cash_target_pct)) payload.cash_target_pct = Number(cashTarget || 0)
   if (base !== settings.base_currency) payload.base_currency = base
   const fxPatch: Partial<Record<Currency, number | null>> = {}
-  for (const c of fxCurrencies) {
+  for (const c of fxEditable) {
     const v = (fxIn[c] ?? '').trim()
     if (v !== initial(settings.fx_overrides[c])) fxPatch[c] = v === '' ? null : Number(v)
   }
@@ -77,6 +80,8 @@ export function SettingsForm({
   if (showFxEffect && fxEffectOn !== !!settings.include_fx_effect) payload.include_fx_effect = fxEffectOn
   if (band !== initial(settings.default_rebalance_band_pct) && band !== '') payload.default_rebalance_band_pct = Number(band)
   const dirty = Object.keys(payload).length > 0
+  // 예전에 손으로 적어 둔 엔 환율이 있으면 저장할 때 지워 자동으로 돌린다
+  if (dirty && settings.fx_overrides.JPY != null) payload.fx_overrides = { ...payload.fx_overrides, JPY: null }
 
   return (
     <>
@@ -146,18 +151,30 @@ export function SettingsForm({
           </div>
           <div className="sf-ctl">
             <div className="seg sf-seg" role="group" aria-label="기준통화">
-              {(['KRW', 'USD', 'JPY'] as Currency[]).map((c) => (
-                <button key={c} type="button" className={base === c ? 'active' : undefined} aria-pressed={base === c} onClick={() => setBase(c)}>
-                  {BASE_LABEL[c]}
+              {baseChoices.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={base === c ? 'active' : undefined}
+                  aria-pressed={base === c}
+                  aria-label={CURRENCY_META[c].label}
+                  title={CURRENCY_META[c].label}
+                  onClick={() => setBase(c)}
+                >
+                  {CURRENCY_META[c].symbol}
                 </button>
               ))}
             </div>
-            {fxCurrencies.length === 0 ? (
-              <p className="hint">환산할 외화 종목이 없습니다. 해외 종목을 담으면 그 통화의 환율 칸이 생깁니다.</p>
+            {fxEditable.length === 0 ? (
+              <p className="hint">
+                {fxCurrencies.length === 0
+                  ? '환산할 외화 종목이 없습니다. 해외 종목을 담으면 그 통화의 환율 칸이 생깁니다.'
+                  : '엔 종목은 고른 통화로 자동 환산합니다.'}
+              </p>
             ) : (
               <>
                 <div className="sf-pairs">
-                  {fxCurrencies.map((c) => {
+                  {fxEditable.map((c) => {
                     const quote = fx?.rates?.[c]
                     const meta = CURRENCY_META[c]
                     const source =
@@ -179,6 +196,7 @@ export function SettingsForm({
                 </div>
                 <p className="hint">
                   고치면 그 값을 씁니다. 비우면 다시 자동으로.
+                  {fxCurrencies.includes('JPY') && ' 엔 종목은 고른 통화로 자동 환산합니다.'}
                   {isAdmin && (
                     <>
                       {' '}
