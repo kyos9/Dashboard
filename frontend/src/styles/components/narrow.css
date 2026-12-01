@@ -26,10 +26,11 @@
   }
 
   /* 자동 검사(touch): 폰에서 44px 아래로 남은 단추 (디자인 5차 ④) */
-  .pick-bar button.sm,
-  .sheet-foot button,
-  .fd-seg button,
-  details.ai-context > summary {
+  /* 같은 무게의 규칙이 뒤에 읽히는 파일에 있어 클래스를 겹쳐 이긴다 */
+  .pick-bar.pick-bar button.sm,
+  .sheet-foot.sheet-foot button,
+  .seg.fd-seg.fd-seg > button,
+  details.ai-context.ai-context > summary {
     min-height: 44px;
   }
 }
