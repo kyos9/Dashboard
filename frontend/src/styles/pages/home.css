@@ -1254,9 +1254,16 @@ a.ai-band-phone .icon {
 .phone-home .home-tools > :last-child {
   margin-left: 0;
 }
-.phone-home button.home-tool {
-  min-height: 36px;
+.phone-home button.home-tool,
+.phone-home a.home-tool-link {
+  min-height: 44px;
   padding: 0 12px;
+}
+.phone-home .home-tools .money-seg > button {
+  min-height: 44px;
+}
+.phone-home button.home-tool.icon-only {
+  width: 44px;
 }
 .phone-home .home-tools .money-seg {
   margin-right: auto;
@@ -1266,7 +1273,7 @@ a.ai-band-phone .icon {
 }
 
 .phone-list {
-  margin: 0 -16px;
+  margin: 0 calc(-1 * var(--gutter-right)) 0 calc(-1 * var(--gutter-left));
   padding: 0;
   list-style: none;
 }
@@ -1285,7 +1292,7 @@ button.pl-open,
   gap: 10px;
   width: 100%;
   min-width: 0;
-  padding: 12px 16px;
+  padding: 12px var(--gutter-right) 12px var(--gutter-left);
   border: 0;
   border-radius: 0;
   background: none;
@@ -1450,8 +1457,4 @@ a.home-tool-link {
   font-size: var(--fs-sub);
   font-weight: 600;
   text-decoration: none;
-}
-.phone-home a.home-tool-link {
-  min-height: 36px;
-  padding: 0 12px;
 }

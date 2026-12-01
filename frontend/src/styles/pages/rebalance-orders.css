@@ -461,3 +461,14 @@ button.rb-strip-cell:hover {
     flex: 0 0 120px;
   }
 }
+
+/* 폰 — 엄지로 누르는 단추는 44px (자동 검사 touch) */
+@media (max-width: 720px) {
+  .rb-tools > button {
+    min-height: 44px;
+  }
+  .rb-review-chip {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+}
