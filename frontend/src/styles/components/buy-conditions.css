@@ -1,5 +1,29 @@
 /* ---------- 매수 조건 표시 (지표 칸에 붙는다) ---------- */
 
+/* 조건 점 (디자인 5차 — ✓ · ? 글자 대신). 채운 점은 둘레 글자색을 따른다 */
+.cmark {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  vertical-align: middle;
+}
+
+.cmark.on {
+  background: currentColor;
+}
+
+.cmark.unknown {
+  background: transparent;
+  border: 1.5px dashed var(--text-faint);
+}
+
+.cond-explain li .cmark {
+  margin-right: 6px;
+}
+
 .cond {
   display: inline-flex;
   align-items: center;

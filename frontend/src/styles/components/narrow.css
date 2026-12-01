@@ -24,5 +24,12 @@
   .kpi-figure .big {
     font-size: var(--fs-title);
   }
-}
 
+  /* 자동 검사(touch): 폰에서 44px 아래로 남은 단추 (디자인 5차 ④) */
+  .pick-bar button.sm,
+  .sheet-foot button,
+  .fd-seg button,
+  details.ai-context > summary {
+    min-height: 44px;
+  }
+}

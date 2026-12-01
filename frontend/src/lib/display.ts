@@ -280,7 +280,7 @@ export function trafficLight(card: DashboardCard, rules: SignalRules = LEGACY_SI
   if (card.shoulder_sell_ref) {
     return { state: 'hot', tone: 'red', label: '매도', desc: '매도 시그널(참고): 매도 조건 충족. 실제 매도 실행일은 리뷰 마감일입니다.' }
   }
-  return { state: 'watch', tone: 'amber', label: '관망', desc: '매수·매도 어느 조건도 충족하지 않습니다.' }
+  return { state: 'watch', tone: 'amber', label: '관망', desc: '매수, 매도 어느 조건도 충족하지 않습니다.' }
 }
 
 /* ---------- 비중조절 사유 — 배지는 짧게, 풀이는 설명으로 (8-4) ----------
@@ -330,11 +330,13 @@ export type MetricKey = 'disparity' | 'adx' | 'di' | 'volume'
 
 // 조건 목록·문구·기준값은 서버 규칙에서 온다 (`lib/signalRules.ts`, 0.41.0). 옛 서버면 0.40.0 의 규칙.
 
-/** 조건 충족 여부를 기호와 말로. null은 "판정 불가"이지 "미충족"이 아니다 */
-export function conditionMark(met: boolean | null | undefined): { sign: string; word: string } {
-  if (met === true) return { sign: '✓', word: '충족' }
-  if (met === false) return { sign: '·', word: '미충족' }
-  return { sign: '?', word: '판정 불가' }
+/** 조건 충족 여부를 점(CSS .cmark)과 말로. null은 "판정 불가"이지 "미충족"이 아니다.
+   디자인 5차: ✓ · ? 글자 대신 점 — 채운 점(충족), 흐린 점(미충족), 점선 고리(판정 불가) */
+export type MarkTone = 'on' | 'off' | 'unknown'
+export function conditionMark(met: boolean | null | undefined): { tone: MarkTone; word: string } {
+  if (met === true) return { tone: 'on', word: '충족' }
+  if (met === false) return { tone: 'off', word: '미충족' }
+  return { tone: 'unknown', word: '판정 불가' }
 }
 
 export const CATEGORY_UNSET = '미분류'
@@ -360,7 +362,7 @@ export function whenLabel(value: string | null): string {
 export function savedStocksText(labels: string[]): string {
   const n = labels.length
   if (n === 0) return ''
-  if (n <= 3) return `${labels.join('·')} ${n}종목을 저장했습니다`
+  if (n <= 3) return `${labels.join(', ')} ${n}종목을 저장했습니다`
   return `${labels[0]} 외 ${n - 1}종목을 저장했습니다`
 }
 

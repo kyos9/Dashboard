@@ -214,8 +214,9 @@ function SavedKey({
 
       <label className="check-line">
         <input type="checkbox" checked={saved.remember} onChange={(e) => pickRemember(e.target.checked)} />
-        이 기기에 기억 (끄면 이 탭을 닫을 때 지워집니다. 공용 PC라면 끄세요)
+        이 기기에 기억
       </label>
+      <p className="hint">끄면 이 탭을 닫을 때 지웁니다. 공용 PC라면 끄세요.</p>
       {notice && <p className="ok-text">{notice}</p>}
     </>
   )
@@ -317,12 +318,12 @@ function NewKey({
       <div className="ai-key-save-row">
         <label className="check-line">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-          이 기기에 기억 (끄면 이 탭을 닫을 때 지워집니다. 공용 PC라면 끄세요)
+          이 기기에 기억
         </label>
         <div className="ai-key-actions">
           {onCancel && (
             <button className="ghost" onClick={onCancel}>
-              취소 (저장된 키 쓰기)
+              취소
             </button>
           )}
           <button className="primary" onClick={save} disabled={!canSave}>
@@ -330,6 +331,8 @@ function NewKey({
           </button>
         </div>
       </div>
+
+      <p className="hint">끄면 이 탭을 닫을 때 지웁니다. 공용 PC라면 끄세요.</p>
 
       <ErrorNotice error={error} onDismiss={() => setError(null)} />
       {notice && <p className="ok-text">{notice}</p>}

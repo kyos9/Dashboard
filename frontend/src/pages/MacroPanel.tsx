@@ -60,7 +60,7 @@ export function TermSpreadLine({ spread }: { spread: TermSpread | null }) {
           장단기 금리차 {spread.value > 0 ? '+' : ''}
           {spread.value.toFixed(2)}%p
         </b>
-        {inverted ? ', 장단기 금리가 역전돼 있습니다.' : ', 정상(장기 > 단기)'}
+        {inverted ? ', 장단기 금리가 역전돼 있습니다.' : ', 정상'}
         {' '}
         <span className="hint nowrap" title={`${spread.long_code} − ${spread.short_code}`}>
           ({spread.as_of} 기준)

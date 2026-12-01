@@ -274,7 +274,7 @@ export function StockDetail({ ticker, name, card, initialTab = 'chart', lead, tr
         )}
         <SignalBadges signals={signals} className="stock-hero-badges" />
         {/* 오늘 매수·매도가 아니면 한 줄로 — 아래 "매수 조건 n/4"가 사라는 뜻으로 읽혔다(사용자 확인 헷갈린 말 1) */}
-        {card && quiet && <p className="hint stock-hero-state">오늘은 매수·매도 신호가 없습니다. 아래 조건 줄은 몇 개가 맞는지만 보입니다.</p>}
+        {card && quiet && <p className="hint stock-hero-state">오늘은 매수, 매도 신호가 없습니다.</p>}
       </div>
   )
 
@@ -433,7 +433,7 @@ export function StockDetail({ ticker, name, card, initialTab = 'chart', lead, tr
               <p className="hint">시그널은 참고용이며 투자 권유가 아닙니다.</p>
             </div>
           ) : (
-            <p className="hint detail-empty">시세를 받으면 이 종목의 매수·매도 조건이 여기에 보입니다.</p>
+            <p className="hint detail-empty">시세를 받으면 이 종목의 매수, 매도 조건이 여기에 보입니다.</p>
           ))}
 
         {activeTab === 'fundamentals' &&

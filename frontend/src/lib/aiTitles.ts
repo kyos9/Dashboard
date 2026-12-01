@@ -2,5 +2,5 @@
 export const TITLES = {
   watchlist: { title: 'AI 종목 정리', sub: '담은 종목 전체를 한 장으로' },
   macro: { title: 'AI 매크로 정리', sub: '지표와 국면 배지를 글로' },
-  portfolio: { title: 'AI 포트폴리오 점검', sub: '내 비중·수익률(%)로 전체를 점검' },
+  portfolio: { title: 'AI 포트폴리오 점검', sub: '내 비중과 수익률로 전체를 점검' },
 } as const

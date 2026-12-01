@@ -152,7 +152,7 @@ describe('종목 안 화면 (/stocks/:ticker — 묶음 3, 목업 11 가)', () =
     renderAt('/stocks/NEW')
     expect(await screen.findByRole('heading', { name: 'NEW' })).toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: '신호' }))
-    expect(screen.getByText(/시세를 받으면 이 종목의 매수·매도 조건이/)).toBeInTheDocument()
+    expect(screen.getByText(/시세를 받으면 이 종목의 매수, 매도 조건이/)).toBeInTheDocument()
   })
 })
 
@@ -173,14 +173,14 @@ describe('종목 안 · 사용자 확인 보완 (묶음 3)', () => {
   it('오늘 매수·매도가 아니면 머리에 한 줄 — "매수 조건 n/4"가 사라는 뜻으로 읽히지 않게', async () => {
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'VOO' })])
     renderAt('/stocks/VOO')
-    expect(await screen.findByText(/오늘은 매수·매도 신호가 없습니다/)).toBeInTheDocument()
+    expect(await screen.findByText(/오늘은 매수, 매도 신호가 없습니다/)).toBeInTheDocument()
   })
 
   it('매수 신호가 뜬 날은 그 한 줄이 없다', async () => {
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'VOO', knee_buy_v2: true })])
     renderAt('/stocks/VOO')
     await screen.findByText('$100.00')
-    expect(screen.queryByText(/오늘은 매수·매도 신호가 없습니다/)).toBeNull()
+    expect(screen.queryByText(/오늘은 매수, 매도 신호가 없습니다/)).toBeNull()
   })
 
   it('AI 분석은 머리의 단추 — 첫 화면에 있고, 뒤로가기는 AI 만 닫아 차트로 (사용자 확인 찾지 못한 것 1)', async () => {

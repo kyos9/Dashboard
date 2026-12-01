@@ -291,7 +291,7 @@ describe('리밸런싱 · 평단가와 거래 입력', () => {
       renderPanel()
       await user.click(await screen.findByRole('button', { name: /^VOO .*팔기, .*. 자세히$/ }))
       const sheet = screen.getByRole('dialog', { name: 'VOO 주문 자세히' })
-      expect(sheet).toHaveTextContent('61.9% → 목표 60%')
+      expect(sheet).toHaveTextContent('현재 61.9%, 목표 60%')
       expect(sheet).toHaveTextContent('밴드 ±5.0%p 안')
       expect(sheet).toHaveTextContent('₩1,300,000')
       expect(sheet).toHaveTextContent('목표 ₩1,260,000')

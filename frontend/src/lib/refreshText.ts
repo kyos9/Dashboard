@@ -21,7 +21,7 @@ function dayText(iso: string): string {
 export function refreshLine(state: RefreshStatus): string {
   const market = MARKET_TEXT[state.market] ?? state.market
   const sources = state.providers.length
-    ? ` (시세 출처 ${state.providers.map((p) => PROVIDER_TEXT[p] ?? p).join('·')})`
+    ? ` (시세 출처 ${state.providers.map((p) => PROVIDER_TEXT[p] ?? p).join(', ')})`
     : ''
   if (!state.blocked) {
     const names = state.failed > 0 && state.failed_tickers.length ? ` (${state.failed_tickers.join(', ')})` : ''

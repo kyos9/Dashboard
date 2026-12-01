@@ -51,7 +51,7 @@ describe('시그널 기준 팝업', () => {
     expect(within(dialog).getByText((_, el) => el?.classList.contains('threshold-default') === true && el.textContent === '기본값 20 에서 바꿈')).toBeInTheDocument()
     expect(within(dialog).getByText((_, el) => el?.classList.contains('threshold-default') === true && el.textContent === '기본값 1.1배')).toBeInTheDocument()
     expect(within(dialog).getByText(/매수 '변동성 축소'와 매도 'ADX 상승' 두 조건에 같이/)).toBeInTheDocument()
-    expect(within(dialog).getByText(/변동성이 줄었으면 거래량비와 상관없이 ✓/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/변동성이 줄었으면 거래량비와 상관없이 충족/)).toBeInTheDocument()
     expect(within(dialog).getByText('내 기준을 쓰는 중')).toBeInTheDocument()
   })
 

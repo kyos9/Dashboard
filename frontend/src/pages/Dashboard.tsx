@@ -92,7 +92,6 @@ export function Dashboard() {
 
       {loadingCards.length > 0 && (
         <div className="callout blue" role="status">
-          <span className="ico">⏳</span>
           <div>{loadingCards.map(stockLabel).join(', ')} 시세를 받는 중입니다. 다 받으면 저절로 채워집니다.</div>
         </div>
       )}

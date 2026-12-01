@@ -109,7 +109,7 @@ export function HoldingTab({
       <ErrorNotice error={error} onDismiss={() => setError(null)} />
       {notice && (
         <p className="hint saved-note" role="status">
-          ✓ {notice}
+          {notice}
         </p>
       )}
       <section className="detail-card">
@@ -249,8 +249,8 @@ export function HoldingTab({
           onCancel={() => setPurging(false)}
         >
           <p>
-            <strong>{label}</strong>({ticker})을(를) 내 목록에서 빼고 보유수량·평단가를 지웁니다. 되돌릴 수 없습니다.
-            시세·지표는 모두가 같이 쓰는 기록이라 남겨 두므로, 다시 등록하면 히스토리가 바로 보입니다. 이미 남긴 리밸런싱
+            <strong>{label}</strong>({ticker})을(를) 내 목록에서 빼고 보유수량과 평단가를 지웁니다. 되돌릴 수 없습니다.
+            시세와 지표는 모두가 같이 쓰는 기록이라 남겨 두므로, 다시 등록하면 히스토리가 바로 보입니다. 이미 남긴 리밸런싱
             기록도 그대로 둡니다.
           </p>
         </ConfirmDialog>

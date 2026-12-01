@@ -51,7 +51,7 @@ function summaryParts(logs: LogsResponse | null, backupWarn: boolean, refreshWar
   const head = !logs.available
     ? '서버 로그: 아직 없음'
     : bad === 0 && warn === 0
-      ? '서버 로그: 최근 경고·오류 없음'
+      ? '서버 로그: 최근 경고와 오류 없음'
       : `서버 로그: 오류 ${bad}건, 경고 ${warn}건`
   return { head, tail }
 }
@@ -221,7 +221,7 @@ function keptText(backup: BackupStatus): string {
 /** PC 사본 폴더에 대한 경고 (0.46.0 A4) — bat 이 꺼낼 때 알려 준다. 작업 스케줄러로 돌면 창이 안 보여서 여기 남긴다 */
 const OFFSITE_WARNING_TEXT: Record<string, string> = {
   onedrive: 'PC 사본 폴더가 OneDrive 아래에 있습니다. 사본이 클라우드로 올라갈 수 있습니다. PC 의 Dashboard 폴더에 있는 backup-pull.local.txt 에서 받는 폴더(DEST)를 OneDrive 밖으로 옮기세요.',
-  noacl: 'PC 사본 폴더를 나만 열게 하지 못했습니다. USB·네트워크 드라이브일 수 있습니다. 받기는 그대로 됩니다.',
+  noacl: 'PC 사본 폴더를 나만 열게 하지 못했습니다. USB나 네트워크 드라이브일 수 있습니다. 받기는 그대로 됩니다.',
 }
 
 function OffsiteLine({ lastAt, staleDays, warnings }: { lastAt: string | null; staleDays: number | null; warnings: string[] }) {
@@ -257,7 +257,7 @@ export function RefreshLines({ states }: { states: RefreshStatus[] }) {
           {refreshLine(state)}
         </p>
       ))}
-      <p className="hint">정해진 시각(아침·오후)과 서버를 켤 때 받은 결과입니다. 막히면 관리자에게 한 번 알림이 갑니다.</p>
+      <p className="hint">아침, 오후 정해진 시각과 서버를 켤 때 받은 결과입니다. 막히면 관리자에게 한 번 알림이 갑니다.</p>
     </section>
   )
 }
@@ -274,7 +274,7 @@ export function RecordsLine({ status, now }: { status: RecordsStatus; now: numbe
           ? '평가금액 기록: 꺼져 있습니다(SIGNAL_DASHBOARD_VALUE_RECORD).'
           : value.last_date
             ? // 사람 수·줄 수의 뜻을 같이 — "그날 2명"이 승인된 사람 수와 왜 다른지, "줄"이 무엇인지 (0.44.0 A 사용자 확인)
-              `평가금액 기록: 마지막 ${value.last_date}, 그날 ${value.users}명(보유·현금이 있는 사람만), 지금까지 ${value.rows}줄(사람마다 하루 한 줄)`
+              `평가금액 기록: 마지막 ${value.last_date}, 그날 ${value.users}명(보유나 현금이 있는 사람만), 지금까지 ${value.rows}줄(사람마다 하루 한 줄)`
             : '평가금액 기록: 아직 없습니다. 매일 아침 미국 시세를 받은 뒤 남깁니다.'}
       </p>
       {status.backup && <BackupLines backup={status.backup} now={now} />}
@@ -338,7 +338,7 @@ export function DiagnosticsModal({ onClose, inline = false }: { onClose: () => v
       headExtra={
         <div className="chip-row">
           <button className={`chip${level === 'warning' ? ' active' : ''}`} onClick={() => setLevel('warning')}>
-            경고·오류만
+            경고와 오류만
           </button>
           <button className={`chip${level === 'all' ? ' active' : ''}`} onClick={() => setLevel('all')}>
             전체

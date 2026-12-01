@@ -81,7 +81,7 @@ describe('차트 팝업', () => {
     expect(screen.queryByText('매수 조건')).toBeNull()
   })
 
-  it('조건 줄 이름표를 누르면 그 줄 풀이가 펼쳐진다 — 기준일, "✓ 충족 · 이름: 풀이", 다시 누르면 접힘 (0.45.3 D)', async () => {
+  it('조건 줄 이름표를 누르면 그 줄 풀이가 펼쳐진다 — 기준일, "점 + 이름 충족. 풀이", 다시 누르면 접힘 (0.45.3 D, 디자인 5차 점)', async () => {
     vi.spyOn(api, 'getHistory').mockResolvedValue(HISTORY)
     const userEvent = (await import('@testing-library/user-event')).default
     const user = userEvent.setup()
@@ -104,8 +104,8 @@ describe('차트 팝업', () => {
     const panel = document.getElementById(buy.getAttribute('aria-controls')!)!
     expect(panel).toHaveTextContent('10-22 기준')
     const items = [...panel.querySelectorAll('li')].map((li) => li.textContent)
-    expect(items).toContain('✓ 충족 · DI 약세: -DI > +DI, 하락 방향이 우위')
-    expect(items.some((t) => t!.startsWith('? 판정 불가 · ADX > 20: '))).toBe(true)
+    expect(items).toContain('DI 약세 충족. -DI > +DI, 하락 방향이 우위')
+    expect(items.some((t) => t!.startsWith('ADX > 20 판정 불가. '))).toBe(true)
     // 이음표 없이 — 신호 칸의 흐린 "—"(관망)와 겹치지 않게 (C)
     expect(panel.textContent).not.toContain('—')
     // 매도 줄은 따로
@@ -130,8 +130,8 @@ describe('차트 팝업', () => {
     const sellPanel = document.getElementById(sell.getAttribute('aria-controls')!)!
     const sellItems = [...sellPanel.querySelectorAll('li')].map((li) => li.textContent)
     expect(sellItems).toHaveLength(3)
-    expect(sellItems.every((t) => t!.startsWith('✓ 충족 · '))).toBe(true)
-    expect(sellItems.some((t) => t!.includes('MA50 위: '))).toBe(true)
+    expect(sellItems.every((t) => t!.includes(' 충족. '))).toBe(true)
+    expect(sellItems.some((t) => t!.startsWith('MA50 위 '))).toBe(true)
   })
 
   it('지표 날짜가 없는 카드도 펼쳐진다 — 기준일 줄만 빠진다 (D 검토)', async () => {
@@ -437,7 +437,7 @@ describe('차트 팝업 · 재무 탭', () => {
     expect(tabs).toEqual(['차트', '신호', '재무', '보유'])
     expect(screen.getByRole('region', { name: 'AI 분석' })).toBeInTheDocument()
     expect(screen.getByText(/알파 버킷 편입 판단을 돕는 리포트/)).toBeInTheDocument()
-    expect(screen.getByText(/AI 가 웹에서 찾아 출처와 함께 적습니다/)).toBeInTheDocument()
+    expect(screen.getByText(/AI 가 웹에서 찾아 출처를 붙입니다/)).toBeInTheDocument()
     await user.click(screen.getByText('AI 에게 보내는 내용 보기'))
     await waitFor(() => expect(context).toHaveBeenCalledWith({ kind: 'research', ticker: 'GOOG' }, ''))
     expect(await screen.findByText(/웹 검색을 켜고 보냅니다/)).toBeInTheDocument()
@@ -466,7 +466,7 @@ describe('차트 팝업 · 재무 탭', () => {
     await screen.findByRole('tab', { name: '재무' })
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['차트', '신호', '재무', '보유'])
     expect(screen.getByRole('region', { name: 'AI 분석' })).toBeInTheDocument()
-    expect(screen.getByText(/보유수량·비중 같은 내 포트폴리오는 보내지 않습니다/)).toBeInTheDocument()
+    expect(screen.getByText(/보유수량과 비중은 보내지 않습니다/)).toBeInTheDocument()
     await user.click(screen.getByText('AI 에게 보내는 내용 보기'))
     await waitFor(() => expect(context).toHaveBeenCalledWith({ kind: 'stock', ticker: 'GOOG' }, ''))
     expect(screen.queryByText(/웹 검색을 켜고 보냅니다/)).toBeNull()

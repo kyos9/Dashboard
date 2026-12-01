@@ -180,8 +180,8 @@ export function SettingsPage() {
     [
       health?.revision ? `커밋 ${health.revision}` : null,
       health?.providers_by_market
-        ? `시세 제공자. 해외: ${health.providers_by_market.US.join(' → ')}` +
-          ` / 국내: ${health.providers_by_market.KR.join(' → ')}`
+        ? `시세 제공자 순서. 해외: ${health.providers_by_market.US.join(', ')}` +
+          `. 국내: ${health.providers_by_market.KR.join(', ')}`
         : null,
     ]
       .filter(Boolean)
@@ -252,10 +252,10 @@ export function SettingsPage() {
           }}
         >
           <p>
-            내 종목 목록·보유수량·매수 기록·설정이 전부 지워집니다. <strong>되돌릴 수 없습니다.</strong>
+            내 종목 목록, 보유수량, 매수 기록, 설정이 모두 지워집니다. <strong>되돌릴 수 없습니다.</strong>
           </p>
           <p className="hint">
-            다시 들어오면 빈 화면에서 새로 시작합니다. 시세·매크로 같은 공용 데이터는 남고, 거기에는 나를 가리키는 것이
+            다시 들어오면 빈 화면에서 새로 시작합니다. 시세와 매크로 같은 공용 데이터는 남고, 거기에는 나를 가리키는 것이
             없습니다.
           </p>
           {withdrawError && <p className="error-text">{withdrawError}</p>}
@@ -579,7 +579,7 @@ export function SettingsPage() {
           {isAdmin && (
             <Row
               label="서버 상태"
-              title={diagDot ?? '서버가 남긴 경고·오류 보기'}
+              title={diagDot ?? '서버가 남긴 경고와 오류 보기'}
               badge={diagDot && <span className="badge badge-amber count-badge" aria-label={diagDot}>!</span>}
               onClick={() => setShowDiagnostics(true)}
             />
@@ -716,10 +716,10 @@ export function SettingsPage() {
           }}
         >
           <p>
-            내 종목 목록·보유수량·매수 기록·설정이 전부 지워집니다. <strong>되돌릴 수 없습니다.</strong>
+            내 종목 목록, 보유수량, 매수 기록, 설정이 모두 지워집니다. <strong>되돌릴 수 없습니다.</strong>
           </p>
           <p className="hint">
-            다시 들어오면 빈 화면에서 새로 시작합니다. 시세·매크로 같은 공용 데이터는 남고, 거기에는 나를 가리키는 것이
+            다시 들어오면 빈 화면에서 새로 시작합니다. 시세와 매크로 같은 공용 데이터는 남고, 거기에는 나를 가리키는 것이
             없습니다.
           </p>
           {withdrawError && <p className="error-text">{withdrawError}</p>}

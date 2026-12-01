@@ -275,7 +275,7 @@ describe('버린 것을 말하기 (0.45.1 A)', () => {
     expect(live()?.textContent ?? '').toBe('')
 
     await user.type(input, '100만')
-    expect(live()).toHaveTextContent('금액. ‘만·억·천’ 은 읽지 않습니다. 0 을 모두 쳐 주세요, 지금 값 100')
+    expect(live()).toHaveTextContent('금액. ‘만, 억, 천’ 은 읽지 않습니다. 0 을 모두 쳐 주세요, 지금 값 100')
     expect(live()).not.toHaveTextContent('소수점')
   })
 

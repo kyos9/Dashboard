@@ -83,8 +83,8 @@ describe('버전 표시', () => {
 
     const badge = await screen.findByText('v0.4.0')
     expect(badge).toHaveAttribute('title', expect.stringContaining('커밋 abc1234'))
-    expect(badge).toHaveAttribute('title', expect.stringContaining('국내: naver → yahoo'))
-    expect(badge).toHaveAttribute('title', expect.stringContaining('해외: yahoo → stooq'))
+    expect(badge).toHaveAttribute('title', expect.stringContaining('국내: naver, yahoo'))
+    expect(badge).toHaveAttribute('title', expect.stringContaining('해외: yahoo, stooq'))
   })
 
   it('백엔드가 응답하지 않아도 헤더는 뜬다', async () => {

@@ -119,11 +119,11 @@ describe('요약 문구', () => {
   })
 
   it('깨끗하면 깨끗하다고 한다', () => {
-    expect(summarize(logs({ counts: { INFO: 9 } }))).toBe('서버 로그: 최근 경고·오류 없음')
+    expect(summarize(logs({ counts: { INFO: 9 } }))).toBe('서버 로그: 최근 경고와 오류 없음')
   })
 
   it('백업 칸에 경고가 있으면 끝에 붙인다 — 로그가 깨끗해도 (0.45.1 C1)', () => {
-    expect(summarize(logs({ counts: { INFO: 9 } }), true)).toBe('서버 로그: 최근 경고·오류 없음, 백업 확인 필요. 아래 백업 칸')
+    expect(summarize(logs({ counts: { INFO: 9 } }), true)).toBe('서버 로그: 최근 경고와 오류 없음, 백업 확인 필요. 아래 백업 칸')
     expect(summarize(null, true)).toBe('백업 확인 필요. 아래 백업 칸')
     expect(summarize(null)).toBe('')
   })
@@ -255,7 +255,7 @@ describe('진단 — 기록 (0.44.0)', () => {
 
   it('마지막 날짜·그날 사람 수·모든 줄 수만 보인다', () => {
     render(<RecordsLine status={status({ last_date: '2026-10-16', users: 3, rows: 41 })} now={0} />)
-    expect(screen.getByText('평가금액 기록: 마지막 2026-10-16, 그날 3명(보유·현금이 있는 사람만), 지금까지 41줄(사람마다 하루 한 줄)')).toBeTruthy()
+    expect(screen.getByText('평가금액 기록: 마지막 2026-10-16, 그날 3명(보유나 현금이 있는 사람만), 지금까지 41줄(사람마다 하루 한 줄)')).toBeTruthy()
   })
 
   it('아직 없으면 언제 쌓이는지, 꺼 두었으면 꺼졌다고', () => {
@@ -298,7 +298,7 @@ describe('맨 위 요약과 백업 경고 (0.45.1 C1)', () => {
     // 꼬리만 경고 모양 — 같은 작은 회색 글이라 눈에 띄지 않았다 (0.45.2 B1)
     const tail = await screen.findByText('백업 확인 필요. 아래 백업 칸')
     expect(tail).toHaveClass('diag-warn')
-    expect(tail.closest('.diag-summary')?.textContent).toBe('서버 로그: 최근 경고·오류 없음, 백업 확인 필요. 아래 백업 칸')
+    expect(tail.closest('.diag-summary')?.textContent).toBe('서버 로그: 최근 경고와 오류 없음, 백업 확인 필요. 아래 백업 칸')
   })
 
   it('밖에 꺼낸 지 10일이 지나도 — 경고 줄과 같은 판정', async () => {
@@ -310,7 +310,7 @@ describe('맨 위 요약과 백업 경고 (0.45.1 C1)', () => {
     // 꼬리만 경고 모양 — 같은 작은 회색 글이라 눈에 띄지 않았다 (0.45.2 B1)
     const tail = await screen.findByText('백업 확인 필요. 아래 백업 칸')
     expect(tail).toHaveClass('diag-warn')
-    expect(tail.closest('.diag-summary')?.textContent).toBe('서버 로그: 최근 경고·오류 없음, 백업 확인 필요. 아래 백업 칸')
+    expect(tail.closest('.diag-summary')?.textContent).toBe('서버 로그: 최근 경고와 오류 없음, 백업 확인 필요. 아래 백업 칸')
     expect(screen.getByText(/11일 동안 밖에 꺼내지 않았습니다/)).toBeInTheDocument()
   })
 
@@ -319,13 +319,13 @@ describe('맨 위 요약과 백업 경고 (0.45.1 C1)', () => {
     const spy = vi.spyOn(api, 'getRecordsStatus').mockResolvedValue(records({ ...ok, offsite: { last_at: null } }))
     const { unmount } = render(<DiagnosticsModal onClose={() => {}} />)
     await screen.findByRole('heading', { name: '평가금액 기록, 백업' })
-    expect(screen.getByText('서버 로그: 최근 경고·오류 없음')).toBeInTheDocument()
+    expect(screen.getByText('서버 로그: 최근 경고와 오류 없음')).toBeInTheDocument()
     unmount()
 
     spy.mockResolvedValue({ value_record: { enabled: true, last_date: null, users: 0, rows: 0 } })
     render(<DiagnosticsModal onClose={() => {}} />)
     await screen.findByRole('heading', { name: '평가금액 기록, 백업' })
-    expect(screen.getByText('서버 로그: 최근 경고·오류 없음')).toBeInTheDocument()
+    expect(screen.getByText('서버 로그: 최근 경고와 오류 없음')).toBeInTheDocument()
   })
 })
 
@@ -343,7 +343,7 @@ describe('진단의 시세 받기 (0.46.0 C)', () => {
 
   it('실패가 많아 막힘 — 출처 이름과 마지막으로 받은 때', () => {
     const line = refreshLine({ ...base, blocked: true, reason: 'failed', failed: 18, providers: ['yahoo', 'stooq'], last_ok_at: '2026-10-28T07:31:00+00:00' })
-    expect(line).toMatch(/^미국: 막힘. 마지막으로 받은 때 .*, .*에 받으려 했으나 20종목 중 18개 실패 \(시세 출처 Yahoo·Stooq\)$/)
+    expect(line).toMatch(/^미국: 막힘. 마지막으로 받은 때 .*, .*에 받으려 했으나 20종목 중 18개 실패 \(시세 출처 Yahoo, Stooq\)$/)
   })
 
   it('실패는 없는데 묵음 — "실패 0" 과 막힘이 한 줄에 서지 않는다 (계획 다시 보기)', () => {

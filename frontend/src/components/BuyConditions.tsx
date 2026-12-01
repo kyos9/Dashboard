@@ -92,10 +92,8 @@ function Explain({
           const mark = conditionMark(states[condition.key])
           return (
             <li key={condition.key}>
-              <span className="nowrap">
-                {mark.sign} {mark.word}
-              </span>{' '}
-              · <b>{condition.label}</b>: {condition.detail.replace(/\s+—\s+/g, ', ')}
+              <i className={`cmark ${mark.tone}`} aria-hidden="true" />
+              <b>{condition.label}</b> {mark.word}. {condition.detail.replace(/\s+—\s+/g, ', ')}
             </li>
           )
         })}
@@ -133,7 +131,8 @@ export function BuyConditions({ card, explain = false }: { card: DashboardCard; 
               title={conditionTitle(condition.detail, mark.word)}
               aria-label={`${condition.label} ${mark.word}`}
             >
-              {mark.sign} {condition.label}
+              <i className={`cmark ${mark.tone}`} aria-hidden="true" />
+              {condition.label}
             </span>
           )
         })}
@@ -180,7 +179,8 @@ export function SellConditions({ card, explain = false }: { card: DashboardCard;
               title={conditionTitle(condition.detail, mark.word)}
               aria-label={`${condition.label} ${mark.word}`}
             >
-              {mark.sign} {condition.label}
+              <i className={`cmark ${mark.tone}`} aria-hidden="true" />
+              {condition.label}
             </span>
           )
         })}

@@ -1348,7 +1348,7 @@ export function RebalancePanel() {
             <div>
               <dt>비중</dt>
               <dd className="mono">
-                {num(weightNowOf(openRow), 1)}% → 목표 {num(openRow.current.target_weight_pct, 0)}%
+                현재 {num(weightNowOf(openRow), 1)}%, 목표 {num(openRow.current.target_weight_pct, 0)}%
                 <small>
                   밴드 ±{num(openRow.current.band_pct, 1)}%p{' '}
                   {openRow.current.rebalance_signal.active ? '밖. 리뷰 때 맞출 종목' : '안'}

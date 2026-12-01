@@ -464,7 +464,7 @@ describe('장단기 금리차 — 장식 없이 (목업 13 ④)', () => {
     mockMacro({ term_spread: { value: 0.28, as_of: '2026-11-18', long_code: 'DGS10', short_code: 'DGS2' } })
     renderPanel()
     const line = (await screen.findByText(/장단기 금리차 \+0\.28%p/)).closest('.callout')!
-    expect(line).toHaveTextContent('장단기 금리차 +0.28%p, 정상(장기 > 단기) (2026-11-18 기준)')
+    expect(line).toHaveTextContent('장단기 금리차 +0.28%p, 정상 (2026-11-18 기준)')
     expect(line.textContent).not.toMatch(/📐|DGS10| — /)
     // 날짜는 한 덩어리 — "(2026-" / "11-18 기준)"으로 갈라졌다 (검토 6 조건 4)
     expect(within(line as HTMLElement).getByText('(2026-11-18 기준)')).toHaveClass('nowrap')
@@ -1059,7 +1059,7 @@ describe('손님·사용자·관리자', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'AI 정리' }))
     const dialog = await screen.findByRole('dialog', { name: 'AI 매크로 정리' })
-    expect(within(dialog).getByText(/앞으로의 방향은 점치지 않도록/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/앞으로의 방향은 점치지 않습니다/)).toBeInTheDocument()
     expect(analyze).not.toHaveBeenCalled()
     await user.click(within(dialog).getByRole('button', { name: '닫기' }))
     expect(screen.queryByRole('dialog', { name: 'AI 매크로 정리' })).not.toBeInTheDocument()

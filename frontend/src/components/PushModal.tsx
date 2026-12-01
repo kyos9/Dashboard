@@ -21,7 +21,7 @@ import { ErrorNotice } from './ErrorNotice'
 const SLOT_TEXT: Record<PushSlot, { label: string; hint: string }> = {
   // 두 번 모두 **모든 종목**을 본다 — "미국 종목"이라 쓰면 아침을 끄면 미국 종목 알림이 끊기는 것으로 읽혔다(B 사용자 확인)
   morning: { label: '아침 (7:30쯤)', hint: '밤사이 미국 장 시세를 받은 뒤' },
-  afternoon: { label: '오후 (4시쯤)', hint: '일본·한국 장 시세를 받은 뒤' },
+  afternoon: { label: '오후 (4시쯤)', hint: '일본, 한국 장 시세를 받은 뒤' },
 }
 const SLOTS: PushSlot[] = ['morning', 'afternoon']
 
@@ -235,13 +235,13 @@ export function PushModal({ account, onClose, inline = false }: { account: strin
                     <b>{SLOT_TEXT[slot].label}</b>
                     <span className="hint push-hint">{SLOT_TEXT[slot].hint}</span>
                     {/* 눌리지 않는 까닭 — 없으면 고장으로 보였다(B 사용자 확인) */}
-                    {last && <span className="hint"> (하나는 받아야 합니다)</span>}
+                    {last && <span className="hint"> 하나는 받아야 합니다</span>}
                   </span>
                 </label>
               )
             })}
             <p className="hint">
-              끈 때 생긴 신호는 버리지 않고 다음에 받는 때 알려 드립니다(그때까지 켜져 있으면).
+              꺼 둔 때 생긴 신호는 다음 알림 때 함께 옵니다.
               {settings.available.includes('signup') && ' 가입 신청 알림은 바로 갑니다.'}
             </p>
           </section>
@@ -290,7 +290,7 @@ export function PushModal({ account, onClose, inline = false }: { account: strin
                 <span>{stockLabel(stock)}</span>
               </label>
             ))}
-            <p className="hint">끈 종목은 매수 시그널·비중 알림이 오지 않습니다. 리뷰 알림은 종목과 상관없이 옵니다.</p>
+            <p className="hint">끈 종목은 매수 시그널과 비중 알림이 오지 않습니다. 리뷰 알림은 종목과 상관없이 옵니다.</p>
           </details>
         )}
         {/* 처음 온 사람(종목 0개)에게도 이 기능이 있다는 것을 — 목록을 받았고 서버가 끈 종목을 아는(0.45 이후) 때만 (0.45.1 D2) */}
@@ -299,9 +299,8 @@ export function PushModal({ account, onClose, inline = false }: { account: strin
         )}
 
         <p className="hint push-foot">
-          장 마감 뒤 시세를 받은 다음에 옵니다. 아침은 밤사이 미국 장, 오후는 일본·한국 장을 받은 뒤(두 번 모두 모든 종목을 봅니다). 같은
-          신호로 매일 울리지 않고, 새로 생겼을 때 한 번만 옵니다. 나가기를 누르면 이 기기의 알림도
-          꺼집니다.
+          장 마감 뒤 시세를 받은 다음에 옵니다. 아침은 밤사이 미국 장, 오후는 일본과 한국 장을 받은 뒤이고, 두 번 모두 모든 종목을
+          봅니다. 같은 신호는 새로 생겼을 때 한 번만 옵니다. 나가기를 누르면 이 기기의 알림도 꺼집니다.
         </p>
     </ModalOrPane>
   )

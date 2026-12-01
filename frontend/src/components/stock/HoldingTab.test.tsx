@@ -124,7 +124,7 @@ describe('종목 안 · 보유 탭 (묶음 3 — 종목 관리 표의 줄이 여
     expect(purge).not.toHaveBeenCalled()
     const dialog = screen.getByRole('alertdialog')
     expect(within(dialog).getByText(/되돌릴 수 없습니다/)).toBeInTheDocument()
-    expect(within(dialog).getByText(/시세·지표는 모두가 같이 쓰는 기록이라 남겨/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/시세와 지표는 모두가 같이 쓰는 기록이라 남겨/)).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole('button', { name: '네, 지웁니다' }))
     await waitFor(() => expect(purge).toHaveBeenCalledWith('VOO'))

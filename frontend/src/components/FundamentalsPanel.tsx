@@ -39,7 +39,7 @@ export function FundamentalsPanel({ data }: { data: FundamentalsResponse }) {
   return (
     <div className="fund-panel">
       <p className="hint">
-        {SOURCE_LABEL[data.source ?? ''] ?? data.source ?? '공시'} 기준, PER·PBR·배당수익률은{' '}
+        {SOURCE_LABEL[data.source ?? ''] ?? data.source ?? '공시'} 기준, PER, PBR, 배당수익률은{' '}
         {data.price_date ?? '—'} 종가 {price(data.price, data.currency)}로 계산
       </p>
 
@@ -127,7 +127,7 @@ export function FundamentalsPanel({ data }: { data: FundamentalsResponse }) {
       </section>
 
       <p className="hint">
-        공시된 값을 그대로 옮겼고, 분기 현금흐름·4분기 값은 누적 값에서 빼서 만들었습니다. EPS는 그 뒤의
+        공시된 값을 그대로 옮겼고, 분기 현금흐름과 4분기 값은 누적 값에서 빼서 만들었습니다. EPS는 그 뒤의
         액면분할을 반영했습니다. 빈칸(—)은 공시에 없는 항목입니다.
         {data.message && ` ${data.message}.`}
         {data.state === 'error' && ' 마지막 확인은 실패해 전에 받은 값을 보여줍니다.'}

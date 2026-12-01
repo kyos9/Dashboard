@@ -45,7 +45,7 @@ function Card({ title, kind, count, lines }: { title: string; kind: Kind; count:
           <li key={line.label} className={`sig-line${line.ok ? ' ok' : ''}`}>
             {kind !== 'weight' && (
               <span className="sig-mark" aria-label={line.ok ? '채움' : line.ok === false ? '못 채움' : '판정 불가'}>
-                {line.ok ? '✓' : line.ok === false ? '·' : '?'}
+                <i className={`cmark ${line.ok ? 'on' : line.ok === false ? 'off' : 'unknown'}`} />
               </span>
             )}
             <span className="sig-name">{line.label}</span>
