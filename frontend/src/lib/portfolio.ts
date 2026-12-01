@@ -5,7 +5,7 @@
  * 합계가 어긋날 수 없다. 여기서 하는 일은 **줄 세우기·신호 모으기·말 만들기**뿐이다.
  */
 import type { Currency, DashboardCard, FxInfo, RebalanceRow } from '../types'
-import { signed, trafficLight } from './display'
+import { trafficLight } from './display'
 
 /** 한 종목 — 리밸런싱 행(돈)과 대시보드 카드(시세·시그널)를 티커로 붙인 것 */
 export interface PortfolioItem {
@@ -163,8 +163,6 @@ export function pnlIn(
 const SORT_STORE = 'dashboard.sort'
 const PNL_STORE = 'dashboard.pnl-currency'
 
-export type DashboardView = 'portfolio' | 'signal'
-
 function read(key: string): string | null {
   try {
     return localStorage.getItem(key)
@@ -201,12 +199,6 @@ export function savePnlCurrency(choice: PnlCurrency) {
 }
 
 /* ---------- 말 ---------- */
-
-/** "주가 +12.0% · 환율 +3.1% → 합계 +15.5%". 합계는 둘의 합이 아니라 곱이다 */
-export function fxSplitText(split: { price_pct: number; fx_pct: number }): string {
-  const total = ((1 + split.price_pct / 100) * (1 + split.fx_pct / 100) - 1) * 100
-  return `주가 ${signed(split.price_pct, 1, '%')}, 환율 ${signed(split.fx_pct, 1, '%')} → 합계 ${signed(total, 1, '%')}`
-}
 
 /** 오르면 up, 내리면 down — 색은 CSS 가 정한다 */
 export function tone(value: number | null | undefined): string {

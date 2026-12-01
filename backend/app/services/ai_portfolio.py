@@ -185,8 +185,6 @@ USER_RESEARCH_PROMPT = """\
 전체 분량은 표를 빼고 한국어 800~1200자 내외로, 개인이 훑어보기 좋게 간결하게.
 """
 
-OWNER_PROMPTS = {"portfolio": PORTFOLIO_PROMPT, "research": RESEARCH_PROMPT}
-
 
 # ---------------------------------------------------------------------------
 #  포트폴리오 — %만

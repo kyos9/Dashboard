@@ -1,7 +1,18 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { InstallButton } from './InstallButton'
+import { useInstall } from './install'
+
+/** 설정 화면의 설치 줄과 같은 쓰임 — 설치할 수 있으면 단추, 아이폰은 누르면 안내(hint) */
+function InstallButton() {
+  const { available, start, hint } = useInstall()
+  return (
+    <>
+      {available && <button onClick={start}>앱 설치</button>}
+      {hint}
+    </>
+  )
+}
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) Safari'
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14) Chrome/124'
@@ -32,7 +43,7 @@ afterEach(() => {
   localStorage.clear()
 })
 
-describe('InstallButton', () => {
+describe('useInstall', () => {
   it('설치할 수 없는 상태에서는 아무것도 그리지 않는다', () => {
     setUserAgent(ANDROID)
     const { container } = render(<InstallButton />)

@@ -494,10 +494,6 @@ class RefreshResult(BaseModel):
     hint: Optional[str] = None  # 사용자가 다음에 할 일
 
 
-class ConfirmBuyRequest(BaseModel):
-    apply_to_holding: bool = True
-
-
 class RebalanceTargetOut(BaseModel):
     ticker: str
     target_weight_pct: float
@@ -689,6 +685,7 @@ class MacroForecastUpdate(BaseModel):
 
     # 어느 달의 발표를 예측한 것인가. 며칠을 넣든 그 달 1일로 맞춰 저장한다
     as_of: dt.date
+    # 전년비 물가가 ±100% 밖으로 나가는 일은 없다. 걸리는 건 자릿수를 잘못 넣은 경우(2.7 대신 270)
     value: float = Field(ge=-100.0, le=100.0)
 
 

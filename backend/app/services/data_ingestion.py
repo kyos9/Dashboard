@@ -27,9 +27,6 @@ from app.services.signals import compute_signals
 
 logger = logging.getLogger(__name__)
 
-# MA200/ADX 워밍업을 감안해 최소한 이만큼의 과거 거래일 데이터를 항상 유지한다.
-MIN_LOOKBACK_TRADING_DAYS = 260
-
 # 여러 종목의 시세를 동시에 받아올 때 쓸 최대 동시 요청 수.
 # 대부분이 네트워크 대기 시간이라 늘리면 그만큼 빨라지지만, 개인용 대시보드가
 # 거래소·포털에 한꺼번에 몰아칠 이유는 없어서 낮게 잡는다.

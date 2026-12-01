@@ -796,9 +796,6 @@ export interface MacroPinned {
   badges: MacroBadge[]
 }
 
-/** 장단기 금리차를 홈에서 가리키는 이름. `macro_series` 에 없는 계산값이다 */
-export const TERM_SPREAD_CODE = 'TERM_SPREAD'
-
 export interface MacroHistory {
   code: string
   name: string

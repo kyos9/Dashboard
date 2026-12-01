@@ -16,11 +16,6 @@ import { currencyMeta, num, signed } from './display'
 /** 종목 안의 보기 — 위 탭 넷(차트 · 신호 · 재무 · 보유) + 아래 줄에서 들어가는 AI 분석 (디자인 4차 목업 11 가) */
 export type ChartTab = 'chart' | 'signal' | 'fundamentals' | 'holding' | 'ai'
 
-/** 재무 탭을 보일까. ETF 처럼 재무제표가 없는 종목은 탭 자체를 숨긴다. */
-export function hasFundamentalsTab(data: FundamentalsResponse | null): boolean {
-  return data !== null && data.state !== 'none'
-}
-
 /** 보여줄 숫자가 없을 때 왜 없는지 — 팝업의 재무 탭과 "재무" 화면이 같이 쓴다 */
 export function emptyReason(data: Pick<FundamentalsResponse, 'state' | 'message'>): string {
   if (data.state === null) return '아직 재무를 받지 않았습니다. 새벽 작업이 받아오면 여기에 보입니다.'
