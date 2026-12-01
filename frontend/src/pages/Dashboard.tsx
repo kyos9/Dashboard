@@ -28,7 +28,6 @@ import { useRecheck } from '../lib/recheck'
 const SignalThresholdsModal = lazyChunk(() => import('../components/SignalThresholdsModal'), 'SignalThresholdsModal')
 import { useAuth } from '../components/AuthGate'
 import { ErrorNotice } from '../components/ErrorNotice'
-import tfSeedling from '../assets/tossface/u1F331.svg'
 import {
   CATEGORY_UNSET,
   categoryOf,
@@ -450,7 +449,7 @@ export function Dashboard() {
   const [quick, setQuick] = useState<QuickFilter>('signal')
   // 폰: 보기·설정 단추 다섯(표·카드·종목 설정·시그널 기준·순서 편집)을 접어 둔다 — 필터가 네 줄이라 첫 카드가
   // 첫 화면 밖이었다 (디자인 2차, 주인 결정). 순서 편집·종목 설정 중에는 접지 않는다(끝내는 단추가 거기 있다)
-  const [viewToolsOpen, setViewToolsOpen] = useState(false)
+  const [viewToolsOpen] = useState(false)
   // 폰 시그널 카드 — 펼친 하나 (한 번에 하나만, 목업 10)
   const [openCard, setOpenCard] = useState<string | null>(null)
   const [view, setView] = useState<ViewMode>(() =>
@@ -665,22 +664,12 @@ export function Dashboard() {
   /* ---------- 포트폴리오 | 시그널 ----------
      고른 쪽은 기기에 기억한다. 신호 점을 눌러 넘어간 것은 기억하지 않고 **뒤로가기 한 칸**을 쌓는다 —
      폰에서 뒤로가기를 누르면 포트폴리오의 보던 자리로 돌아온다. */
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
   const urlView = params.get('view')
   const mode: DashboardView = urlView === 'signal' ? 'signal' : 'portfolio'
-  const fromDot = (location.state as { fromDot?: boolean } | null)?.fromDot === true
   const portfolioScroll = useRef<number | null>(null)
-
-  // ‹ — 점·칸을 눌러 왔으면 뒤로가기 한 칸(포트폴리오의 보던 자리), 주소로 바로 왔으면 홈으로
-  const leaveSignals = () => {
-    if (fromDot) {
-      navigate(-1)
-      return
-    }
-    setParams({}, { replace: true })
-  }
 
   const goToSignal = (ticker: string) => {
     portfolioScroll.current = window.scrollY
@@ -740,71 +729,13 @@ export function Dashboard() {
   if (error && cards.length === 0) return <ErrorNotice error={error} />
 
   if (cards.length === 0) {
-    // PC 는 넓은 상자 하나에 종목 추가 단추 하나 (디자인 5차 목업 09e)
-    if (!narrow) return <DesktopFirstSteps onAdded={notifyDataChanged} onError={setError} />
-    return (
-      // 처음 들어온 사람의 첫 화면이다. 빈 표만 두면 무엇을 해야 하는지 모른다 (ROADMAP 4단계 8-2)
-      // 디자인 4차 목업 15 ② 나 — 새싹 그림 하나 · 한 줄 소개 · 이름과 한 줄 풀이로 된 세 단계 · 단추 하나.
-      // 점선 상자는 뺐다(다른 빈 화면은 상자 그대로 — 주인 답 ① 가). 면책 한 줄은 바닥 줄에 늘 있다
-      <section className="first-steps" aria-labelledby="first-steps-title">
-        <img className="first-steps-face" src={tfSeedling} alt="" width={64} height={64} />
-        <h3 id="first-steps-title">종목을 담으면 시작합니다</h3>
-        <p>담은 종목마다 매수, 매도 신호와 비중을 보여 줍니다.</p>
-        <ol className="first-steps-list" role="list">
-          <li>
-            <b>종목 담기</b>
-            <span>종목 탭에서 이름이나 코드로 찾습니다. 시세는 알아서 받습니다.</span>
-          </li>
-          <li>
-            <b>보유수량 적기</b>
-            <span>수량과 목표 비중을 적으면 비중이 얼마나 벗어났는지 봅니다.</span>
-          </li>
-          <li>
-            <b>홈에서 보기</b>
-            <span>평가금액, 수익률, 오늘 뜬 신호가 여기에 나옵니다.</span>
-          </li>
-        </ol>
-        <Link to="/stocks" state={{ focusSearch: true }} className="link-button first-steps-go">
-          종목 담으러 가기
-        </Link>
-        {/* 서버 한도와 같은 숫자인지 backend/tests/test_policy_page.py 가 이 글을 본다 — 주석에 같은 말을 적으면 테스트가 주석만 보고 통과한다(검토 6-2) */}
-        <p className="hint">종목은 30개까지 담을 수 있습니다.</p>
-      </section>
-    )
+    // 넓은 상자 하나에 종목 추가 단추 하나 (디자인 5차 목업 09e, 폰은 목업 16 ⑪ — 같은 부품이 좁으면 세로로)
+    // 서버 한도와 같은 숫자인지 backend/tests/test_policy_page.py 가 DesktopFirstSteps 의 "종목은 30개까지" 글을 본다
+    return <DesktopFirstSteps onAdded={notifyDataChanged} onError={setError} />
   }
 
   return (
     <div>
-      {/* 위 탭 없음 (디자인 4차 ② — 주인: 보기 전환 "다"). 시그널 목록은 홈의 시그널 칸 · 신호 배지로 들어오고 ‹ 로 돌아간다 */}
-      {mode === 'signal' && narrow && (
-        <>
-          <div className="sub-head">
-            <button type="button" className="sub-back" onClick={leaveSignals} aria-label="홈으로">
-              <Icon name="back" size={22} />
-            </button>
-            <h2>
-              시그널 <span className="sub-count">{signalTickerCount}종목</span>
-            </h2>
-            {narrow && (
-              <button
-                type="button"
-                className={`sub-more${viewToolsOpen || ordering || view === 'edit' ? ' active' : ''}`}
-                aria-label="보기·설정"
-                aria-expanded={viewToolsOpen || ordering || view === 'edit'}
-                aria-controls="signal-view-tools"
-                onClick={() => setViewToolsOpen((o) => !o)}
-              >
-                <Icon name="more" size={20} />
-              </button>
-            )}
-            {/* AI 는 작은 한 줄 링크 — 카드가 첫 화면에 들어오게 (목업 10) */}
-            <Link to="/ai/watchlist" className="ai-mini">
-              AI 종목 정리
-            </Link>
-          </div>
-        </>
-      )}
-
       <ErrorNotice error={error} onDismiss={() => setError(null)} />
 
       {loadingCards.length > 0 && (
@@ -817,8 +748,8 @@ export function Dashboard() {
         </div>
       )}
 
-      {!narrow && current ? (
-        // PC 홈 — 디자인 5차(목업 01 · 02). 보유 종목 · 관심 종목 · 시그널이 홈 안의 탭이다. 폰은 5차 ④ 까지 아래 그대로
+      {current ? (
+        // 홈 — 디자인 5차(목업 01 · 02, 폰은 목업 16). 보유 종목 · 관심 종목 · 시그널이 홈 안의 탭이다
         <DesktopHome
           current={current}
           cards={cards}

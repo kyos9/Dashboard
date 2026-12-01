@@ -8,6 +8,8 @@ import { StockEditModal } from '../StockEditModal'
 import { SignalBadges } from '../ui/SignalBadges'
 import { AddStockDialog } from './AddStockDialog'
 import { SignalPanel } from './SignalPanel'
+import { HeldList, SignalList, WatchList, type EditControls } from './PhoneLists'
+import { useNarrow } from '../../lib/narrow'
 import { amount, avgPrice, num, price, qty, REVIEW_PERIOD_LABEL, rowLabel, savedStocksText, signed, signedAmount, stockLabel } from '../../lib/display'
 import {
   joinItems,
@@ -168,7 +170,7 @@ function WeightBars({ row, top }: { row: RebalanceRow; top: number }) {
 
 /* ---------- 맨 위 총액 (목업 01 총액 A · 01c) ---------- */
 
-function Summary({ current }: { current: RebalanceCurrent }) {
+function Summary({ current, narrow }: { current: RebalanceCurrent; narrow: boolean }) {
   const base = current.base_currency
   const pnl = current.unrealized_pnl_base
   const pnlPct = pnl !== null && current.cost_value_base ? (pnl / current.cost_value_base) * 100 : null
@@ -183,6 +185,12 @@ function Summary({ current }: { current: RebalanceCurrent }) {
           <button className="link-like" aria-pressed={hideAmounts} onClick={() => setHideAmounts(!hideAmounts)}>
             {hideAmounts ? '금액 보기' : '금액 가리기'}
           </button>
+          {/* 폰 — 다음 리뷰는 이 줄 오른쪽에 작게 (목업 16 ①) */}
+          {narrow && (
+            <span className={`home-sum-next${next.due ? ' due' : ''}`}>
+              {next.due ? '리뷰할 때입니다' : `다음 리뷰 ${dayLabel(next.next_date)} (${dDay(next.next_date)})`}
+            </span>
+          )}
         </div>
         <div className="home-sum-big summary-num">{amount(current.total_value_base, base)}</div>
         <div className={`home-sum-pnl summary-num ${tone(pnl)}`}>
@@ -195,20 +203,33 @@ function Summary({ current }: { current: RebalanceCurrent }) {
           )}
         </div>
       </div>
+      {!narrow && (
       <div className={`home-sum-review${next.due ? ' due' : ''}`}>
         <span>다음 리뷰 ({next.period === 'annual' ? '1년에 한 번' : `${REVIEW_PERIOD_LABEL[next.period]}마다`})</span>
         <b className="summary-num">{next.due ? '리뷰할 때입니다' : `${dayLabel(next.next_date)} (${dDay(next.next_date)})`}</b>
       </div>
+      )}
     </section>
   )
 }
 
 /* ---------- AI 띠 (목업 01g 나) ---------- */
 
-function AiBand() {
+function AiBand({ narrow }: { narrow: boolean }) {
   const { user } = useAuth()
   const last = readAiResult(pushAccount(user), '@portfolio')
   const when = last ? dayLabel(last.generated_at) : null
+  // 폰 — 줄 하나가 통째로 링크 (목업 16 ①)
+  if (narrow)
+    return (
+      <Link to="/ai/portfolio" className="ai-band ai-band-phone">
+        <span className="ai-band-text">
+          <b>AI 포트폴리오 점검</b>
+          <span>{when ? `마지막 점검 ${when}` : '비중, 수익, 신호를 한 번에 봅니다'}</span>
+        </span>
+        <Icon name="forward" size={18} />
+      </Link>
+    )
   return (
     <section className="ai-band" aria-label="AI 포트폴리오 점검">
       <div className="ai-band-text">
@@ -228,12 +249,13 @@ function AiBand() {
 /* ---------- 홈 ---------- */
 
 /**
- * PC 홈 (디자인 5차 목업 01 · 02 — 주인이 고른 것). 총액 → AI 띠 → 보기 탭 셋(보유 종목 · 관심 종목 · 시그널).
- * 폰 홈은 5차 ④ 까지 예전 그대로(PortfolioView) — 이 부품은 PC 폭에서만 그린다.
+ * 홈 (디자인 5차 목업 01 · 02 — 주인이 고른 것). 총액 → AI 띠 → 보기 탭 셋(보유 종목 · 관심 종목 · 시그널).
+ * 폰(④, 목업 16 · 16b 다)도 같은 부품: 표 대신 두 줄 목록(PhoneLists), 시그널은 숫자 칸 + 목록, 줄을 누르면 종목 안.
  */
 export function DesktopHome({ current, cards, stocks, canAdvise, canEditThresholds, onThresholds, onChart, onSaved, onError }: Props) {
   const base = current.base_currency
   const navigate = useNavigate()
+  const narrow = useNarrow()
   const [params, setParams] = useSearchParams()
   const tab: HomeTab = params.get('view') === 'signal' ? 'signal' : params.get('view') === 'watch' ? 'watch' : 'held'
   const selected = params.get('ticker')
@@ -332,6 +354,25 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
     }
   }
 
+  // 폰 — 끌기 대신 ▲ ▼ 한 칸씩. 보이는 목록의 이웃 앞 · 뒤로 옮겨 바로 저장
+  const move = async (ticker: string, dir: -1 | 1) => {
+    const list = (tab === 'watch' ? watching : held).map((i) => i.row.ticker)
+    const at = list.indexOf(ticker)
+    const neighbor = list[at + dir]
+    if (at < 0 || !neighbor) return
+    const next = placeAt(fullOrder(), ticker, neighbor, dir < 0 ? 'before' : 'after')
+    setOrder(next)
+    try {
+      await api.updateStockOrder(next)
+      onSaved()
+    } catch (e) {
+      setOrder(null)
+      onError(e)
+    }
+  }
+  const phoneEdit: EditControls = { editing: editMode, picked, onPick: togglePick, onMove: (t, d) => void move(t, d) }
+  const openStock = (item: PortfolioItem) => navigate(`/stocks/${encodeURIComponent(item.row.ticker)}`)
+
   const deletePicked = async () => {
     setBusy(true)
     try {
@@ -377,7 +418,7 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
   )
   const pickBar = (
     <div className="home-tools pick-bar" role="group" aria-label="종목 수정">
-      <span className="hint">끌어서 순서를 바꾸고, 골라서 고칩니다</span>
+      <span className="hint">{narrow ? '▲ ▼ 로 순서를 바꾸고, 골라서 고칩니다' : '끌어서 순서를 바꾸고, 골라서 고칩니다'}</span>
       <span className="pick-count">{picked.size}개 고름</span>
       <button type="button" className="link-like" onClick={pickAll}>
         {allPicked ? '모두 풀기' : '전체 고르기'}
@@ -411,12 +452,20 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
         {stockButtons}
       </div>
     )
-  else if (canEditThresholds)
+  else
     tools = (
       <div className="home-tools">
-        <button type="button" className="home-tool" onClick={onThresholds} aria-haspopup="dialog">
-          기준
-        </button>
+        {/* 신호 뜬 종목을 AI 로 한 번에 — 예전 폰 시그널 머리줄의 "AI 종목 정리"를 여기로 */}
+        {canAdvise && (
+          <Link to="/ai/watchlist" className="home-tool home-tool-link">
+            AI 종목 정리
+          </Link>
+        )}
+        {canEditThresholds && (
+          <button type="button" className="home-tool" onClick={onThresholds} aria-haspopup="dialog">
+            기준
+          </button>
+        )}
       </div>
     )
 
@@ -601,15 +650,15 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
   )
 
   const tabs: { key: HomeTab; label: string; count: number }[] = [
-    { key: 'held', label: '보유 종목', count: held.length },
-    { key: 'watch', label: '관심 종목', count: watching.length },
+    { key: 'held', label: narrow ? '보유' : '보유 종목', count: held.length },
+    { key: 'watch', label: narrow ? '관심' : '관심 종목', count: watching.length },
     { key: 'signal', label: '시그널', count: signalItems.length },
   ]
 
   return (
-    <div className="desktop-home">
-      <Summary current={current} />
-      {canAdvise && <AiBand />}
+    <div className={narrow ? 'desktop-home phone-home' : 'desktop-home'}>
+      <Summary current={current} narrow={narrow} />
+      {canAdvise && <AiBand narrow={narrow} />}
 
       <div className="home-tabs-row">
         <div className="home-tabs" role="tablist" aria-label="홈 보기">
@@ -645,6 +694,8 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
             <div className="empty-state compact">
               <p>아직 보유수량을 적은 종목이 없습니다. 종목 수정에서 수량과 평단가를 적으면 여기에 평가금액과 수익률이 나옵니다.</p>
             </div>
+          ) : narrow ? (
+            <HeldList items={held} base={base} pnlCurrency={pnlCurrency} fx={current.fx} edit={phoneEdit} onOpen={openStock} />
           ) : (
             heldTable
           ))}
@@ -653,10 +704,13 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
             <div className="empty-state compact">
               <p>관심 종목이 없습니다. 보유 수량이 0 인 종목이 여기에 모입니다.</p>
             </div>
+          ) : narrow ? (
+            <WatchList items={watching} edit={phoneEdit} onOpen={openStock} />
           ) : (
             watchTable
           ))}
-        {tab === 'signal' && (
+        {tab === 'signal' && narrow && <SignalList items={signalItems} onOpen={openStock} />}
+        {tab === 'signal' && !narrow && (
           <SignalPanel
             items={signalItems}
             selected={selected}

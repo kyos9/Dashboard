@@ -5,11 +5,12 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../../api/client'
 import { resetPrefs } from '../../lib/prefs'
 import type { DashboardCard, LatestIndicators, RebalanceCurrent, RebalanceRow, Stock } from '../../types'
 import { DesktopHome } from './DesktopHome'
+import { forgetPhone, pretendPhone } from '../../test/phone'
 
 const IND: LatestIndicators = {
   date: '2026-11-19',
@@ -329,5 +330,58 @@ describe('시그널 탭', () => {
     const { onThresholds } = renderHome({}, '/?view=signal')
     await user.click(screen.getByRole('button', { name: '기준' }))
     expect(onThresholds).toHaveBeenCalled()
+  })
+})
+
+describe('폰 홈 (디자인 5차 ④, 목업 16 · 16b 다)', () => {
+  beforeEach(() => pretendPhone())
+  afterEach(() => forgetPhone())
+
+  it('보기 탭은 짧게(보유 · 관심 · 시그널), 표 대신 두 줄 목록 + 셋째 줄 "비중 x%, 목표 y%"', async () => {
+    renderHome()
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['보유2', '관심1', '시그널1'])
+    expect(screen.queryByRole('table')).toBeNull()
+    const list = screen.getByRole('list', { name: '보유 종목' })
+    const schd = list.querySelector('[data-ticker="SCHD"]') as HTMLElement
+    expect(schd).toHaveTextContent('100주')
+    expect(schd).toHaveTextContent('비중 1.4%, 목표 6%')
+    expect(within(schd).getByTitle(/매수/)).toBeInTheDocument()
+  })
+
+  it('줄을 누르면 종목 안으로', async () => {
+    const user = userEvent.setup()
+    renderHome()
+    await user.click(screen.getByRole('button', { name: '삼성전자 종목 안으로' }))
+    expect(screen.getByTestId('where')).toHaveTextContent('/stocks/005930.KS')
+  })
+
+  it('시그널 탭은 매수 · 매도 · 비중조절 숫자 칸 — 누르면 그것만', async () => {
+    const user = userEvent.setup()
+    renderHome({}, '/?view=signal')
+    const chips = screen.getByRole('group', { name: '신호 거르기' })
+    const buy = within(chips).getByRole('button', { name: /매수/ })
+    expect(buy).toHaveTextContent('1')
+    await user.click(within(chips).getByRole('button', { name: /매도/ }))
+    expect(within(screen.getByRole('list', { name: '신호가 뜬 종목' })).queryAllByRole('listitem')).toHaveLength(0)
+    await user.click(within(chips).getByRole('button', { name: /매도/ }))
+    expect(within(screen.getByRole('list', { name: '신호가 뜬 종목' })).getAllByRole('listitem')).toHaveLength(1)
+  })
+
+  it('종목 수정은 끌기 대신 ▲ ▼ — 누르면 바로 순서를 저장한다', async () => {
+    const order = vi.spyOn(api, 'updateStockOrder').mockResolvedValue(undefined as never)
+    const user = userEvent.setup()
+    const { onSaved } = renderHome()
+    await user.click(screen.getByRole('button', { name: '종목 수정' }))
+    expect(screen.getByRole('button', { name: 'SCHD 위로' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'SCHD 아래로' }))
+    expect(order).toHaveBeenCalledWith(['005930.KS', 'SCHD', 'NVDA'])
+    expect(onSaved).toHaveBeenCalled()
+    await user.click(screen.getByRole('checkbox', { name: '삼성전자 고르기' }))
+    expect(screen.getByRole('button', { name: '수정 (1)' })).toBeEnabled()
+  })
+
+  it('AI 점검은 줄 하나가 통째로 링크', () => {
+    renderHome({ canAdvise: true })
+    expect(screen.getByRole('link', { name: /AI 포트폴리오 점검/ })).toHaveAttribute('href', '/ai/portfolio')
   })
 })
