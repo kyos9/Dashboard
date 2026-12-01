@@ -46,7 +46,9 @@ describe('폰 — 아래 탭', () => {
     renderTabs()
     const nav = screen.getByRole('navigation', { name: '화면' })
     expect(nav).toHaveClass('bottom-tabs')
-    expect(names(nav)).toEqual(['홈', '종목', '리밸런싱', '매크로', '설정'])
+    expect(names(nav)).toEqual(['홈', '재무', '리밸런싱', '매크로', '설정'])
+    // 아이콘은 채운 그림(목업 16d 나), 매크로만 추세선
+    expect(nav.querySelectorAll('svg.tab-icon')).toHaveLength(5)
     await userEvent.click(screen.getByRole('link', { name: '설정' }))
     expect(screen.getByTestId('where')).toHaveTextContent('/settings')
     expect(screen.getByRole('link', { name: '설정' })).toHaveAttribute('aria-current', 'page')
@@ -55,8 +57,8 @@ describe('폰 — 아래 탭', () => {
 
 describe('제 주소가 아니어도 켜진 탭은 aria-current (묶음 2 검토 조건 2) — 폰', () => {
   it.each([
-    ['/fundamentals', '종목'],
-    ['/stocks/VOO', '종목'],
+    ['/stocks', '홈'],
+    ['/stocks/VOO', '홈'],
     ['/ai/portfolio', '홈'],
   ])('%s → %s', (path, name) => {
     pretendPhone()
@@ -84,9 +86,9 @@ describe('어느 탭이 켜지나', () => {
   it.each([
     ['/', '/'],
     ['/ai/portfolio', '/'],
-    ['/stocks', '/stocks'],
-    ['/fundamentals', '/stocks'],
-    ['/stocks/005930.KS', '/stocks'],
+    ['/stocks', '/'],
+    ['/fundamentals', '/fundamentals'],
+    ['/stocks/005930.KS', '/'],
     ['/rebalance', '/rebalance'],
     ['/macro', '/macro'],
     ['/settings', '/settings'],

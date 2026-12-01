@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { diagnosticsReason } from '../lib/refreshText'
 import { useNarrow } from '../lib/narrow'
 import { useAuth } from './AuthGate'
-import { Icon } from './icons/Icon'
+import { TabIcon } from './icons/TabIcon'
 import { TABS, activeTab } from '../lib/tabs'
 
 /**
@@ -33,7 +33,7 @@ export function TabBar() {
   const links = TABS.map((tab) => {
     const on = current === tab.to
     return (
-      // NavLink 는 제 주소일 때만 aria-current 를 붙인다 — 재무 · 차트(종목 탭) · AI 화면(홈 탭)에서도 켜지게 직접 정한다 (묶음 2 검토 조건 2)
+      // NavLink 는 제 주소일 때만 aria-current 를 붙인다 — 종목 안 · AI 화면(홈 탭)에서도 켜지게 직접 정한다 (묶음 2 검토 조건 2)
       <Link
         key={tab.to}
         to={tab.to}
@@ -41,7 +41,7 @@ export function TabBar() {
         aria-current={on ? 'page' : undefined}
       >
         <span className="tab-ico">
-          <Icon name={tab.icon} active={on} size={24} />
+          <TabIcon to={tab.to} />
           {tab.to === '/settings' && settingsMark}
         </span>
         <span className={narrow ? 'bottom-tab-label' : 'side-tab-label'}>{tab.label}</span>

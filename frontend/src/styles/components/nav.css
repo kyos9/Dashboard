@@ -38,20 +38,14 @@
   box-shadow: 0 0 0 2px var(--bg-elevated);
 }
 
-/* 폰 — 켜진 탭의 알약 */
+/* 폰 — 채운 그림 + 이름 (디자인 5차 목업 16d 나). 고른 탭은 그림과 글자가 강조색, 알약 바탕은 없다 */
 .bottom-tab .tab-ico {
-  width: 56px;
-  height: 30px;
-  border-radius: 999px;
-}
-
-.bottom-tab.active .tab-ico {
-  background: var(--accent-soft);
-  --icon-knock: var(--bg-elevated);
+  width: 40px;
+  height: 28px;
 }
 
 .bottom-tab.active .bottom-tab-label {
-  font-weight: 700;
+  font-weight: 800;
 }
 
 /* PC — 왼쪽 메뉴. 본문은 그만큼 오른쪽으로 */
@@ -147,15 +141,15 @@ body:has(.side-nav) #root {
   }
 }
 
-/* 폰 — 알약(56px) 안쪽 오른쪽 위에 */
+/* 폰 — 그림 오른쪽 위에 */
 .bottom-tab .tab-badge {
-  top: -4px;
-  right: 2px;
+  top: -6px;
+  right: -10px;
 }
 
 .bottom-tab .tab-dot {
-  top: 2px;
-  right: 12px;
+  top: 0;
+  right: 4px;
 }
 
 /* PC — 숫자는 톱니 오른쪽 위 바깥에 (사용자 확인: 톱니를 가렸다) */
