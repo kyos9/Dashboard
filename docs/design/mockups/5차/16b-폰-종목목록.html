@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5차 폰 종목 목록</title>
+<!--
+  디자인 5차 목업 16b: 폰 홈 종목 목록 (주인: 증권 앱 사진처럼 가시성 좋게).
+  카드 상자 대신 테두리 없는 두 줄 목록. 왼쪽 이름과 수량, 오른쪽 평가금액과 손익(수익률).
+  셋: 가 두 줄만 / 나 두 줄 + 글자 동그라미 / 다 두 줄 + 신호와 비중 작은 셋째 줄.
+-->
+<link rel="stylesheet" href="../../../../frontend/src/styles/tokens.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#5f646b}
+body{font-family:var(--font-sans);word-break:keep-all;padding:28px 20px 40px;color:#fff;font-size:14px}
+.part{max-width:1300px;margin:0 auto 6px;font-size:22px;font-weight:700}
+.part small{display:block;font-size:14px;font-weight:400;opacity:.9;margin-top:6px;line-height:1.55}
+.grid{max-width:1300px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:30px 26px;align-items:flex-start}
+.cell{width:390px}
+.cap{font-size:16px;font-weight:700;margin:0 0 8px}
+.cap small{display:block;font-size:12px;font-weight:400;opacity:.86;margin-top:3px;line-height:1.5}
+.ph{width:390px;background:var(--panel);color:var(--text);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.top{height:56px;background:var(--brand);color:var(--on-brand);display:flex;align-items:center;gap:10px;padding:0 16px}
+.top .logo{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:700}
+.top b{font-size:17px;flex:1}
+.vt{display:flex;gap:4px;padding:6px 12px 0;border-bottom:1px solid var(--border)}
+.vt b{padding:10px 10px;font-size:15px;color:var(--text-dim);border-bottom:3px solid transparent;margin-bottom:-1px}
+.vt b.on{color:var(--text);border-bottom-color:var(--accent)}
+.vt b em{font-style:normal;font-size:12px;color:var(--text-faint);margin-left:3px}
+.tools{display:flex;align-items:center;gap:6px;padding:10px 16px 4px}
+.sel{height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;display:inline-flex;align-items:center}
+.seg{display:inline-flex;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--panel-soft)}
+.seg b{padding:4px 10px;font-size:13px;border-radius:6px;color:var(--text-dim)}
+.seg b.on{background:var(--accent);color:var(--on-accent)}
+.tb{margin-left:auto;font-size:13px;font-weight:600;color:var(--accent)}
+.tb+.tb{margin-left:10px}
+.it{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.av{flex:0 0 40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff}
+.l{flex:1;min-width:0}
+.l .n{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l .q{font-size:14px;color:var(--text-dim);margin-top:3px}
+.r{text-align:right;flex:0 0 auto}
+.r .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.r .p{font-size:14px;margin-top:3px;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.s3{display:flex;justify-content:space-between;font-size:12px;color:var(--text-faint);margin-top:5px}
+.mk{font-size:12px;font-weight:700;margin-left:6px}
+.mk.buy{color:var(--signal-buy)}.mk.sell{color:var(--signal-sell)}.mk.w{color:var(--signal-weight)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--border);padding-bottom:12px}
+.tabs span{position:relative;display:grid;place-items:center;height:52px;font-size:14px;font-weight:600;color:var(--text-dim)}
+.tabs span.on{color:var(--accent);font-weight:800}
+.tabs span.on::before{content:'';position:absolute;inset:10px 4px;border-radius:99px;background:var(--accent-soft)}
+.tabs span i{position:relative;font-style:normal}
+</style>
+</head>
+<body>
+<div class="part">폰 홈 종목 목록: 카드 대신 두 줄 목록
+<small>주인이 보낸 증권 앱처럼 상자와 테두리를 없애고, 한 종목은 두 줄. 왼쪽 이름과 수량, 오른쪽 평가금액과 손익(수익률), 손익은 상승 색.<br>
+현재가, 평단가, 비중 숫자는 목록에서 빼고 종목을 누르면 종목 안에서 본다. 위 총액 카드, AI 점검, 보기 탭, 도구 줄은 목업 16 그대로.</small>
+</div>
+<div class="grid" id="g"></div>
+<script>
+const S=[
+ ['TIGER 미국필라델피아반도체나스닥','2,000주','185,300,000원','+22,236,000원(+13.6%)','w','34.7% / 6%','#2b5c9c'],
+ ['삼성전자','1,500주','71,911,500원','-5,758,500원(-7.4%)','buy','13.5% / 10%','#1f3f8a'],
+ ['AAPL','17주','35,346,561원','+6,840,201원(+24.0%)','sell w','11.6% / 5%','#4b5563'],
+ ['삼성전자우','1,000주','39,648,769원','+2,104,000원(+5.6%)','w','11.4% / 4%','#1f3f8a'],
+ ['NVDA','11주','2,225,656원','-628,232원(-22.0%)','buy','0.4% / 5%','#4d7c0f'],
+ ['VOO','11주','9,824,533원','+1,478,723원(+17.7%)','','2.1% / 15%','#9b1c1c'],
+ ['MSFT','5주','3,230,952원','+864,272원(+36.5%)','','0.6% / 5%','#0e7490'],
+]
+const MK={buy:'▲ 매수',sell:'▼ 매도',w:'◆ 비중'}
+const marks=(s)=>s.split(' ').filter(Boolean).map(k=>`<span class="mk ${k}">${MK[k]}</span>`).join('')
+const row=(v,[n,q,val,pl,sig,wt,col])=>{
+  const cls=pl[0]=='-'?'down':'up'
+  const av=v=='b'?`<span class="av" style="background:${col}">${n.replace(/^TIGER /,'T')[0]}</span>`:''
+  const third=v=='c'?`<div class="s3"><span>${marks(sig)||'&nbsp;'}</span><span>비중 ${wt}</span></div>`:''
+  const nameMarks=v=='c'?'':marks(sig)
+  return `<div class="it">${av}<div class="l" style="${v=='c'?'flex:1':''}"><div class="n">${n}</div><div class="q">${q}${nameMarks}</div>${v=='c'?'':''}</div><div class="r"><div class="v">${val}</div><div class="p ${cls}">${pl}</div></div></div>${third?`<div style="padding:0 16px 12px;margin-top:-10px">${third}</div>`:''}`
+}
+const phone=(v,cap,sub)=>`<div class="cell"><div class="cap">${cap}<small>${sub}</small></div><div class="ph">
+<div class="top"><span class="logo">₩</span><b>자산관리</b></div>
+<div class="vt"><b class="on">보유<em>15</em></b><b>관심<em>3</em></b><b>시그널<em>10</em></b></div>
+<div class="tools"><span class="sel">평가금액순 ▾</span><span class="seg"><b class="on">₩</b><b>$</b></span><span class="tb">종목 추가</span><span class="tb">종목 수정</span></div>
+${S.map(s=>row(v,s)).join('')}
+<div class="tabs">${['홈','재무','리밸런싱','매크로','설정'].map((t,i)=>`<span class="${i==0?'on':''}"><i>${t}</i></span>`).join('')}</div></div></div>`
+g.innerHTML=[
+ phone('a','가 두 줄만','사진과 가장 가깝다. 신호는 수량 뒤에 작은 색 글자(▲ 매수, ▼ 매도, ◆ 비중).'),
+ phone('b','나 두 줄 + 글자 동그라미','왼쪽에 이름 첫 글자 동그라미. 회사 로고는 받아 올 곳이 없어 글자로 대신한다.'),
+ phone('c','다 두 줄 + 작은 셋째 줄','셋째 줄에 신호와 비중 현재 / 목표를 흐린 글씨로. 정보는 가장 많고 한 종목이 조금 길다.'),
+].join('')
+</script>
+</body>
+</html>
