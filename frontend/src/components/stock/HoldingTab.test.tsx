@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -67,12 +67,12 @@ describe('종목 안 · 보유 탭 (묶음 3 — 종목 관리 표의 줄이 여
     expect(screen.getByText('알파')).toBeInTheDocument()
     expect(screen.getByText('12.5%')).toBeInTheDocument()
     expect(screen.getByText('기본값')).toBeInTheDocument()
-    // 원화 종목에는 산 환율 칸이 없다
-    expect(screen.queryByText('산 환율')).toBeNull()
+    // 원화 종목에는 매수 환율 칸이 없다
+    expect(screen.queryByText('매수 환율')).toBeNull()
     expect(screen.queryAllByRole('textbox')).toHaveLength(0)
   })
 
-  it('엔 종목의 산 환율은 100엔 값으로 — 넣을 때와 같은 단위', async () => {
+  it('엔 종목의 매수 환율은 100엔 값으로 — 넣을 때와 같은 단위', async () => {
     mockApi(
       [stock({ ticker: '7203.T', name: '도요타', market: 'JP', currency: 'JPY', rebalance_band_pct: 3 })],
       [{ ticker: '7203.T', quantity: 100, avg_cost: 2850, avg_fx: 9.1, updated_at: '2026-09-01T00:00:00' }],
@@ -95,18 +95,19 @@ describe('종목 안 · 보유 탭 (묶음 3 — 종목 관리 표의 줄이 여
     expect(await screen.findByText('₩5,284,212')).toBeInTheDocument()
     expect(screen.getByText('+21.9%')).toBeInTheDocument()
     expect(screen.getByText('+$707.60')).toBeInTheDocument()
-    expect(screen.getByText('17.2% / 18.0%')).toBeInTheDocument()
-    expect(screen.getByText('비중 현재 / 목표')).toBeInTheDocument()
+    // "17.2%, 목표 18%" — 어느 쪽이 목표인지 글자로 (주인, 디자인 5차 ④)
+    expect(screen.getByText('17.2%, 목표 18%')).toBeInTheDocument()
+    expect(screen.getByText('비중')).toBeInTheDocument()
   })
 
-  it('고치기는 이 종목 칸만 연다 — 다른 종목 칸이 없고, 수량 칸에 커서 (사용자 확인 막힌 곳 2)', async () => {
+  it('수정은 이 종목 칸만 연다 — 다른 종목 칸이 없고, 수량 칸에 커서 (사용자 확인 막힌 곳 2)', async () => {
     mockApi(
       [stock({ ticker: 'VOO' }), stock({ ticker: 'QQQ' })],
       [{ ticker: 'QQQ', quantity: 3, avg_cost: null, avg_fx: null, updated_at: '2026-09-01T00:00:00' }],
     )
     const user = userEvent.setup()
     renderTab('QQQ')
-    await user.click(await screen.findByRole('button', { name: 'QQQ 보유 고치기' }))
+    await user.click(await screen.findByRole('button', { name: 'QQQ 보유 수정' }))
     const dialog = await screen.findByRole('dialog', { name: 'QQQ 수정' })
     await waitFor(() => expect(within(dialog).getByRole('textbox', { name: 'QQQ 보유수량' })).toHaveFocus())
     expect(within(dialog).queryByRole('textbox', { name: 'VOO 보유수량' })).toBeNull()
@@ -123,7 +124,7 @@ describe('종목 안 · 보유 탭 (묶음 3 — 종목 관리 표의 줄이 여
     expect(purge).not.toHaveBeenCalled()
     const dialog = screen.getByRole('alertdialog')
     expect(within(dialog).getByText(/되돌릴 수 없습니다/)).toBeInTheDocument()
-    expect(within(dialog).getByText(/시세·지표는 모두가 같이 쓰는 기록이라 남겨/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/시세와 지표는 모두가 같이 쓰는 기록이라 남겨/)).toBeInTheDocument()
 
     await user.click(within(dialog).getByRole('button', { name: '네, 지웁니다' }))
     await waitFor(() => expect(purge).toHaveBeenCalledWith('VOO'))
@@ -134,7 +135,7 @@ describe('종목 안 · 보유 탭 (묶음 3 — 종목 관리 표의 줄이 여
     mockApi([stock({ ticker: 'VOO' })])
     const user = userEvent.setup()
     renderTab('VOO')
-    const edit = await screen.findByRole('button', { name: 'VOO 보유 고치기' })
+    const edit = await screen.findByRole('button', { name: 'VOO 보유 수정' })
     await user.click(edit)
     const dialog = await screen.findByRole('dialog', { name: 'VOO 수정' })
     for (let i = 0; i < 12; i++) {
@@ -162,7 +163,7 @@ describe('종목 안 · 보유 탭 (묶음 3 — 종목 관리 표의 줄이 여
     mockApi([stock({ ticker: 'VOO' })], [{ ticker: 'VOO', quantity: 3, avg_cost: null, avg_fx: null, updated_at: '2026-09-01T00:00:00' }])
     const user = userEvent.setup()
     renderTab('VOO')
-    await user.click(await screen.findByRole('button', { name: 'VOO 보유 고치기' }))
+    await user.click(await screen.findByRole('button', { name: 'VOO 보유 수정' }))
     const dialog = await screen.findByRole('dialog', { name: 'VOO 수정' })
     await user.type(within(dialog).getByRole('textbox', { name: 'VOO 보유수량' }), '5')
     await user.keyboard('{Escape}')
@@ -202,13 +203,17 @@ describe('종목 안 · 보유 탭 (묶음 3 — 종목 관리 표의 줄이 여
     expect(await screen.findByText(/VOO: 3분 전에 받았습니다/)).toBeInTheDocument()
   })
 
-  it('비활성화 — 기록은 남기고 끈다, 다시 켤 수 있다', async () => {
-    const off = vi.spyOn(api, 'deactivateStock').mockResolvedValue(stock({ ticker: 'VOO', active: false }))
-    mockApi([stock({ ticker: 'VOO' })])
+  it('비활성화 단추는 없다 (PC 와 같게) — 이미 꺼 둔 종목만 다시 켠다', async () => {
+    const on = vi.spyOn(api, 'updateStock').mockResolvedValue(stock({ ticker: 'QQQ' }))
+    mockApi([stock({ ticker: 'VOO' }), stock({ ticker: 'QQQ', active: false })])
     const user = userEvent.setup()
     renderTab('VOO')
-    await user.click(await screen.findByRole('button', { name: 'VOO 비활성화' }))
-    await waitFor(() => expect(off).toHaveBeenCalledWith('VOO'))
+    await screen.findByRole('button', { name: 'VOO 시세 갱신' })
+    expect(screen.queryByRole('button', { name: 'VOO 비활성화' })).toBeNull()
+    cleanup()
+    renderTab('QQQ')
+    await user.click(await screen.findByRole('button', { name: 'QQQ 활성화' }))
+    await waitFor(() => expect(on).toHaveBeenCalledWith('QQQ', { active: true }))
   })
 
   it('내 종목이 아니면 보유 대신 안내 — 손님이 링크로 들어와도 깨지지 않게', async () => {

@@ -458,6 +458,8 @@ def per_history(facts: list[Fact], prices: list[tuple[dt.date, float]], current:
         "min": ordered[0],
         "max": ordered[-1],
         "median": statistics.median(ordered),
+        # 재무 화면의 "5년 평균" (디자인 5차) — 적자인 날은 위에서 이미 뺐다
+        "mean": statistics.fmean(ordered),
         "current": current,
         "position_pct": position,
         "since": first_day,
@@ -466,6 +468,37 @@ def per_history(facts: list[Fact], prices: list[tuple[dt.date, float]], current:
 
 
 TABLE_METRICS = ("revenue", "operating_income", "net_income", "eps_diluted", "operating_cf", "capex")
+
+
+def annual_table(facts: list[Fact], limit: int = 5) -> list[dict]:
+    """최신 분기와 같은 분기를 해마다 (재무 화면의 "연 실적", 디자인 5차 — 주인 요청).
+
+    최신 실적이 26년 3분기면 26년 3분기, 25년 3분기, 24년 3분기 … 라 줄끼리 바로 전년비가 된다.
+    값은 그 분기(3개월) 값. 행 모양은 분기 표와 같다 — 화면이 같은 표로 그린다.
+    """
+    v = view(facts)
+    series = {metric: quarters(v, metric) for metric in TABLE_METRICS}
+    ends = set(series["revenue"]) | set(series["net_income"]) | set(series["eps_diluted"])
+    if not ends:
+        return []
+    anchor = max(ends)
+    rows = []
+    for k in range(limit):
+        end = _near(anchor - dt.timedelta(days=round(365.25 * k)), ends)
+        if end is None:
+            break
+        cells = {metric: series[metric].get(end) for metric in TABLE_METRICS}
+        present = [p for p in cells.values() if p is not None]
+        ocf, capex = cells["operating_cf"], cells["capex"]
+        rows.append({
+            "period_end": end,
+            "filed_at": min(p.filed for p in present),
+            "estimated": any(p.estimated for p in present),
+            "revised": any(p.revised for p in present),
+            **{metric: (p.value if p else None) for metric, p in cells.items()},
+            "fcf": (ocf.value - capex.value) if ocf and capex else None,
+        })
+    return rows
 
 
 def quarter_table(facts: list[Fact], limit: int = 8) -> list[dict]:

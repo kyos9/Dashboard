@@ -10,6 +10,8 @@ import { lazyChunk } from '../lib/lazyChunk'
 import { useCachedLoad } from '../lib/cache'
 import { PageSkeleton } from '../components/Skeleton'
 import { pushAccount } from '../lib/push'
+import { useMedia, useNarrow } from '../lib/narrow'
+import { DesktopMacro, macroGroups, RegimeStrip } from '../components/macro/DesktopMacro'
 import {
   checkedLabel,
   macroChange,
@@ -58,7 +60,7 @@ export function TermSpreadLine({ spread }: { spread: TermSpread | null }) {
           장단기 금리차 {spread.value > 0 ? '+' : ''}
           {spread.value.toFixed(2)}%p
         </b>
-        {inverted ? ', 장단기 금리가 역전돼 있습니다.' : ', 정상(장기 > 단기)'}
+        {inverted ? ', 장단기 금리가 역전돼 있습니다.' : ', 정상'}
         {' '}
         <span className="hint nowrap" title={`${spread.long_code} − ${spread.short_code}`}>
           ({spread.as_of} 기준)
@@ -138,7 +140,7 @@ function MacroRow({
             data-pin={series.code}
             onClick={onTogglePin}
             aria-pressed={pinned}
-            title={pinned ? '내 지표에서 빼기' : '내 지표로 — 목록 맨 위에 모입니다'}
+            title={pinned ? '내 지표에서 빼기' : '내 지표로. 목록 맨 위에 모입니다'}
             aria-label={`${series.name} 내 지표로`}
           >
             {pinned ? '★' : '☆'}
@@ -206,6 +208,10 @@ export function MacroPanel() {
   const [open, setOpen] = useState<MacroSeriesInfo | null>(null)
   const [pinning, setPinning] = useState(false)
   const [pinNote, setPinNote] = useState('')
+  // PC 는 목록 + 차트 (디자인 5차 목업 06 나). 폭 1100 이하 · 폰은 예전 목록 그대로 — ④ 에서
+  const narrow = useNarrow()
+  const compact = useMedia('(max-width: 1100px)') || narrow
+  const [picked, setPicked] = useState<string | null>(null)
   // 포커스 · 화면을 데려갈 별 — 줄이 옮겨 그려진 "다음"에 옮긴다. rAF 로 하면 되돌림이 그려지기 전에 돌아
   // 곧 사라질 옛 별에 포커스가 갔다(묶음 5 네 번째 검토 조건 1)
   const [follow, setFollow] = useState<{ code: string; n: number } | null>(null)
@@ -330,28 +336,79 @@ export function MacroPanel() {
     />
   )
 
+  const selected = series.find((item) => item.code === picked) ?? mine[0] ?? rest[0] ?? null
+  const received = commonChecked ? `${commonChecked}에 받음${commonSource ? ` (출처 ${commonSource})` : ''}` : '아직 받지 않음'
+
+  if (!compact && !loading && selected) {
+    return (
+      <>
+        <div className="page-head macro-head-pc">
+          <h2>매크로 지표</h2>
+          <div className="rb-tools">
+            <span className="hint">{received}</span>
+            {!guest && !pending && (
+              <button type="button" onClick={() => setAiOpen(true)}>
+                AI 정리
+              </button>
+            )}
+            {isAdmin && (
+              <button type="button" onClick={() => void refresh()} disabled={refreshing}>
+                {refreshing ? '갱신 중…' : '갱신'}
+              </button>
+            )}
+          </div>
+        </div>
+        {aiOpen && (
+          <Suspense fallback={null}>
+            <AiSummaryModal kind="macro" account={pushAccount(user)} onClose={closeAi} />
+          </Suspense>
+        )}
+        <ErrorNotice error={error} onDismiss={() => setError(null)} />
+        <RegimeStrip badges={badges} spread={data?.term_spread ?? null} />
+        <p className="sr-only" role="status">
+          {pinNote}
+        </p>
+        <DesktopMacro
+          mine={mine}
+          rest={rest}
+          pinned={pinned}
+          selected={selected}
+          onSelect={setPicked}
+          onTogglePin={guest ? undefined : (code) => void togglePin(code)}
+          detailProps={{
+            canEditForecast: isAdmin,
+            onSaveForecast: saveForecast,
+            onClearForecast: clearForecast,
+            forecastError,
+            onForecastErrorDismiss: () => setForecastError(null),
+          }}
+        />
+      </>
+    )
+  }
+
+  // 폰 · 좁은 화면 (디자인 5차 ④ 목업 16 ⑨) — PC 와 같은 머리 · 국면 한 줄 · 소제목 묶음, 차트는 누르면 창으로
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h2>매크로 지표</h2>
-          {/* 이 한 줄이 이 화면의 전부다. 여기 숫자는 매수·매도 판정에 들어가지 않는다 */}
-          <p className="hint">여기 숫자는 매수·매도 시그널에 들어가지 않습니다.</p>
-        </div>
-        <div className="page-actions">
-          {/* 지표를 AI 가 글로 (3c-2). 손님·승인 대기는 AI 를 쓰지 않는다 — 키도 계정에 묶여 있다 */}
+      <div className="page-head macro-head-pc">
+        <h2>매크로 지표</h2>
+        <div className="rb-tools">
           {!guest && !pending && series.length > 0 && (
-            <button className="ghost" onClick={() => setAiOpen(true)}>
-              AI 매크로 정리
+            <button type="button" onClick={() => setAiOpen(true)}>
+              AI 정리
             </button>
           )}
           {isAdmin && (
-            <button className="primary" onClick={() => void refresh()} disabled={refreshing}>
-              {refreshing ? '받는 중…' : '지금 받아오기'}
+            <button type="button" onClick={() => void refresh()} disabled={refreshing}>
+              {refreshing ? '갱신 중…' : '갱신'}
             </button>
           )}
         </div>
       </div>
+      {/* 이 한 줄이 이 화면의 전부다. 여기 숫자는 매수·매도 판정에 들어가지 않는다 */}
+      <p className="hint macro-sub">
+        <span>{received}</span>. <span>여기 숫자는 매수, 매도 시그널에 들어가지 않습니다.</span>
+      </p>
 
       {aiOpen && (
         <Suspense fallback={null}>
@@ -379,40 +436,27 @@ export function MacroPanel() {
         </div>
       ) : (
         <>
-          {badges.length > 0 ? (
-            <RegimeBadges badges={badges} />
-          ) : (
-            /* 이 화면은 국면을 보러 오는 곳이라, 조용하면 조용하다고 적어야 한다.
-               빈 자리는 "아직 안 불러왔나"로 보인다. */
-            <p className="hint regime-quiet">지금 눈에 띄는 국면은 없습니다.</p>
-          )}
+          {/* 폰은 국면마다 왜 떴는지까지 (배지 + 금리차 한 줄) — PC 의 한 줄 띠보다 칸이 넉넉하다 */}
+          {badges.length > 0 ? <RegimeBadges badges={badges} /> : <p className="hint regime-quiet">지금 눈에 띄는 국면은 없습니다.</p>}
           <TermSpreadLine spread={data?.term_spread ?? null} />
           <p className="sr-only" role="status">
             {pinNote}
           </p>
-          {/* "언제 받아본 것인가"는 "값이 언제 것인가"와 다른 질문이다 — 대부분 같아서 위에 한 번, 다른 줄만 줄에 적는다 */}
-          {mine.length > 0 && (
-            <>
-              <div className="macro-list-head">
-                <h3 id="macro-mine">내 지표</h3>
-                <span className="hint">★ 을 끄면 아래로</span>
-              </div>
-              <ul className="macro-list" aria-labelledby="macro-mine">
-                {mine.map(row)}
-              </ul>
-            </>
-          )}
-          <div className="macro-list-head">
-            <h3 id="macro-all">{mine.length > 0 ? '모든 지표' : '지표'}</h3>
-            <span className="hint">
-              {commonChecked ? `${commonChecked}에 받음` : '아직 받지 않음'}
-              {commonSource && ` (출처 ${commonSource})`}
-            </span>
-          </div>
           {!guest && mine.length === 0 && <p className="hint macro-mine-hint">★ 을 누르면 그 지표가 맨 위 &ldquo;내 지표&rdquo;로 모입니다.</p>}
-          <ul className="macro-list" aria-labelledby="macro-all">
-            {rest.map(row)}
-          </ul>
+          {/* 소제목(내 지표, 주식, 금리, 물가, 고용)은 굵게 + 줄 (PC 와 같게, 주인) */}
+          {[['내 지표', mine] as [string, typeof mine], ...macroGroups(rest)].map(
+            ([title, list], i) =>
+              list.length > 0 && (
+                <section key={title} className="macro-group-sec">
+                  <h3 className="macro-group-title" id={`macro-g${i}`}>
+                    {title}
+                  </h3>
+                  <ul className="macro-list" aria-labelledby={`macro-g${i}`}>
+                    {list.map(row)}
+                  </ul>
+                </section>
+              ),
+          )}
         </>
       )}
 

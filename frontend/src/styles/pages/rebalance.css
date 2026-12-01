@@ -16,18 +16,6 @@
   gap: 12px 24px;
 }
 
-.review-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: flex-end;
-}
-
-.review-controls .field > span {
-  font-size: var(--fs-caption);
-  color: var(--text-dim);
-}
-
 .review-due-text {
   margin: 8px 0 0;
   color: var(--text);
@@ -76,7 +64,7 @@
 }
 
 .data-table tr.cash-row td {
-  background: var(--panel-soft);
+  background: var(--panel);
 }
 
 .trade-row td {
@@ -144,11 +132,6 @@
   align-items: center;
   gap: 8px;
   margin-top: 8px;
-}
-
-.card-actions > .k {
-  font-size: var(--fs-caption);
-  color: var(--text-faint);
 }
 
 /* 버튼처럼 보이는 링크 — 다른 화면으로 가는 것이라 <button> 이 아니다 */

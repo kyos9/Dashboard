@@ -4,7 +4,15 @@
   /* 좌우 여백만 좁힌다. 헤더·탭·본문이 한꺼번에 따라오고, 노치 회피도 그대로 남는다 */
   :root {
     --gutter: 14px;
+    /* 폰 글씨 한 단계 작게 (주인: "글씨가 너무 커", 디자인 5차 ④) */
+    --fs-caption: 11px;
+    --fs-sub: 12px;
+    --fs-body: 13px;
+    --fs-strong: 15px;
+    --fs-title: 18px;
+    --fs-big: 24px;
   }
+
   .app-header {
     padding-top: calc(12px + env(safe-area-inset-top, 0px));
     padding-bottom: 12px;
@@ -16,5 +24,13 @@
   .kpi-figure .big {
     font-size: var(--fs-title);
   }
-}
 
+  /* 자동 검사(touch): 폰에서 44px 아래로 남은 단추 (디자인 5차 ④) */
+  /* 같은 무게의 규칙이 뒤에 읽히는 파일에 있어 클래스를 겹쳐 이긴다 */
+  .pick-bar.pick-bar button.sm,
+  .sheet-foot.sheet-foot button,
+  .seg.fd-seg.fd-seg > button,
+  details.ai-context.ai-context > summary {
+    min-height: 44px;
+  }
+}

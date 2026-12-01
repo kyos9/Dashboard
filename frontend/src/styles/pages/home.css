@@ -1,0 +1,1381 @@
+/* ---------- PC 홈 (디자인 5차 목업 01 · 02 — 주인이 고른 것) ----------
+   총액 → AI 띠 → 보기 탭 셋(보유 종목 · 관심 종목 · 시그널) + 오른쪽 도구 → 표 / 시그널 판.
+   폰 홈은 5차 ④ 까지 예전 그대로(PortfolioView · dashboard.css). */
+
+.desktop-home {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* 총액 A — 큰 금액, 아래 손익(수익률), 오른쪽 다음 리뷰 */
+.home-sum {
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+  padding: 24px 28px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.home-sum-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--text-faint);
+}
+
+.home-sum-label .link-like {
+  font-weight: 500;
+}
+
+.home-sum-big {
+  margin-top: 6px;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.home-sum-pnl {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.home-sum-review {
+  margin-left: auto;
+  padding-bottom: 4px;
+  text-align: right;
+}
+
+.home-sum-review span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+
+.home-sum-review b {
+  font-size: var(--fs-strong);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-sum-review.due b {
+  color: var(--amber);
+}
+
+/* AI 띠 (목업 01g 나) */
+.ai-band {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 14px 20px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+
+.ai-band-text b {
+  display: block;
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.ai-band-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.ai-band-go {
+  margin-left: auto;
+  flex: none;
+}
+
+/* 보기 탭 줄 — 왼쪽 탭 셋, 오른쪽 도구 */
+.home-tabs-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 26px 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.home-tabs {
+  display: flex;
+  gap: 2px;
+}
+
+button.home-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--text-dim);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+button.home-tab:hover:not(:disabled) {
+  background: none;
+  color: var(--text);
+}
+
+button.home-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.home-tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--panel-soft);
+  color: var(--text-dim);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+
+.home-tab-count.sig {
+  background: var(--signal-sell-soft);
+  color: var(--signal-sell);
+}
+
+.home-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding-bottom: 8px;
+}
+
+button.home-tool {
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--panel);
+  border-color: var(--border-strong);
+  font-size: var(--fs-sub);
+}
+
+button.home-tool.icon-only {
+  width: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-dim);
+}
+
+.home-tools .money-seg > button {
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.home-tools .money-seg > button.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+
+.pop-wrap {
+  position: relative;
+}
+
+.pop-menu {
+  position: absolute;
+  z-index: 30;
+  right: 0;
+  top: calc(100% + 6px);
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  width: max-content;
+  padding: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+}
+
+.pop-menu > button {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.pop-menu > button:hover:not(:disabled) {
+  background: var(--panel-soft);
+}
+
+.pop-menu > button.on {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* 종목 수정 — 고른 수 · 전체 고르기 · 삭제 · 완료 · 수정 (n) */
+.pick-bar {
+  gap: 10px;
+}
+
+.pick-bar .hint {
+  margin-right: 6px;
+}
+
+.pick-count {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.pick-bar button.sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: var(--fs-sub);
+}
+
+button.danger-text {
+  color: var(--red);
+}
+
+/* 보유 · 관심 표 — 가운데 정렬, 종목 칸만 왼쪽 (주인 답). 제목은 한 줄 이름만 */
+.desktop-home .home-table {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.desktop-home .home-table th,
+.desktop-home .home-table td {
+  text-align: center;
+}
+
+.desktop-home .home-table th {
+  position: static;
+  vertical-align: middle;
+  border-bottom-color: var(--border);
+}
+
+.desktop-home .home-table th.name-cell,
+.desktop-home .home-table td.name-cell {
+  width: 26%;
+  text-align: left;
+  padding-left: 20px;
+}
+
+.desktop-home .home-table td b {
+  font-weight: 700;
+}
+
+.cell-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+
+.stock-name.plain {
+  font-weight: 700;
+}
+
+button.badge-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+button.badge-btn:hover:not(:disabled) {
+  background: none;
+}
+
+.desktop-home .home-table td.pick-cell,
+.desktop-home .home-table th.pick-cell {
+  width: 96px;
+  min-width: 96px;
+  padding-left: 16px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.row-grip {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  margin-right: 8px;
+  vertical-align: middle;
+  color: var(--text-dim);
+  cursor: grab;
+}
+
+.desktop-home .pick-cell input[type='checkbox'] {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.desktop-home th.pick-cell input[type='checkbox'] {
+  margin-left: 36px;
+}
+
+.desktop-home .home-table tr.picked td {
+  background: var(--accent-soft);
+}
+
+.desktop-home .home-table tr.dragging td {
+  background: var(--panel-soft);
+  opacity: 0.7;
+}
+
+/* 관심 종목 — 매수 조건 몇 개 채웠나 (점 넷) */
+.cond-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cond-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.cond-dots i.on {
+  background: var(--signal-buy);
+}
+
+.cond-dots small {
+  margin-left: 6px;
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+
+/* ---------- 시그널 탭 (목업 02 다 · 02e) ---------- */
+.sig-panel {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.sig-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.sig-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+button.sig-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+
+button.sig-item:hover:not(:disabled) {
+  background: var(--panel-soft);
+}
+
+button.sig-item.active {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.sig-item-name b {
+  display: block;
+  font-size: var(--fs-body);
+}
+
+.sig-item-name small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.sig-item .signal-badge-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.sig-detail {
+  padding: 22px 24px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.sig-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sig-detail-head h3 {
+  margin: 0;
+  font-size: var(--fs-title);
+}
+
+.sig-cards {
+  display: grid;
+  /* 좁은 PC 에서는 카드가 줄을 넘긴다 — 카드 안 글자는 줄바꿈하지 않는다(주인 답) */
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sig-card {
+  display: flex;
+  flex-direction: column;
+  height: 248px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* 머리 — 옅은 띠 + 그 색 글자 (디자인 5차 목업 03 나 — 주인: 꽉 찬 띠가 너무 진하다) */
+.sig-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 16px;
+  white-space: nowrap;
+}
+
+.sig-card.buy .sig-card-head {
+  background: var(--signal-buy-soft);
+  color: var(--signal-buy);
+}
+
+.sig-card.sell .sig-card-head {
+  background: var(--signal-sell-soft);
+  color: var(--signal-sell);
+}
+
+.sig-card.weight .sig-card-head {
+  background: var(--signal-weight-soft);
+  color: var(--signal-weight);
+}
+
+.sig-card-head h4 {
+  margin: 0;
+  font-size: 15px;
+  color: inherit;
+}
+
+.sig-card-count {
+  font-weight: 700;
+}
+
+.sig-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 16px;
+  list-style: none;
+}
+
+.sig-line {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sub);
+  white-space: nowrap;
+}
+
+.sig-line + .sig-line {
+  border-top: 1px solid var(--border);
+}
+
+.sig-mark {
+  width: 14px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--text-faint);
+}
+
+.sig-name {
+  color: var(--text-dim);
+}
+
+.sig-value {
+  margin-left: auto;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sig-card.buy .sig-line.ok .sig-mark,
+.sig-card.buy .sig-line.ok .sig-value {
+  color: var(--signal-buy);
+}
+
+.sig-card.sell .sig-line.ok .sig-mark,
+.sig-card.sell .sig-line.ok .sig-value {
+  color: var(--signal-sell);
+}
+
+.sig-detail-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.sig-detail-foot button.sm {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: var(--fs-sub);
+}
+
+/* 종목 추가 창 — 찾기 칸 하나 */
+.add-stock-modal {
+  width: min(560px, 92vw);
+  overflow: visible;
+}
+
+.add-stock-modal .modal-body {
+  overflow: visible;
+  padding-bottom: 20px;
+}
+
+/* ---- PC 매크로 (디자인 5차 목업 06 나) — 왼쪽 지표 목록 + 오른쪽 차트 ---- */
+.macro-head-pc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.macro-head-pc .rb-tools {
+  align-items: center;
+}
+.macro-head-pc .rb-tools > .hint {
+  margin: 0 6px 0 0;
+}
+.macro-strip-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sig-panel.macro-panel-pc {
+  grid-template-columns: 320px 1fr;
+}
+/* 묶음 소제목 (주식 · 금리 …) — 줄보다 크고 진하게, 위를 띄운다 (주인: 소제목이 구분이 안 된다) */
+.macro-list-pc li.macro-group {
+  padding: 16px 16px 8px;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--text);
+  background: var(--panel);
+  border-bottom: 2px solid var(--border-strong);
+}
+.macro-list-pc li.macro-group + li.macro-item {
+  border-top: 0;
+}
+.macro-list-pc li.macro-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10px;
+  border-top: 1px solid var(--border);
+}
+.macro-list-pc li.macro-item.active {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.macro-item-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 16px 6px 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+}
+.macro-item.active .macro-item-open {
+  color: var(--accent);
+}
+.macro-item-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+}
+.macro-item-value small {
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.macro-zone-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 2px;
+}
+.macro-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.macro-detail-head h3 {
+  margin: 0;
+  font-size: var(--fs-strong);
+}
+.macro-detail-head h3 small {
+  margin-left: 6px;
+  font-weight: 400;
+}
+.macro-detail-value {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 6px;
+}
+.macro-detail-value b {
+  font-size: 28px;
+  font-weight: 800;
+}
+.macro-detail-value span {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.macro-detail-head .seg > button {
+  min-height: 34px;
+}
+.macro-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.macro-facts > div {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.macro-facts dt {
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+.macro-facts dd {
+  margin: 2px 0 0;
+  font-size: var(--fs-strong);
+  font-weight: 700;
+}
+.macro-detail-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.macro-detail .macro-forecast-box {
+  margin-top: 14px;
+}
+.macro-regime {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 14px 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.macro-regime > b {
+  font-size: var(--fs-strong);
+}
+.macro-regime-spread {
+  color: var(--text-dim);
+}
+.macro-regime-spread b {
+  color: var(--text);
+  font-size: var(--fs-strong);
+}
+.macro-regime-note {
+  margin: 0 0 0 auto;
+}
+/* 숫자 넷은 칸으로 가르지 않고 한 줄에 (주인: 넷으로 나뉜 게 뜻 없이 갈라 보인다) */
+.macro-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-top: 12px;
+}
+.macro-facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+.macro-facts dd {
+  margin: 0;
+  font-size: var(--fs-body);
+}
+
+/* ---- PC 설정 (디자인 5차 목업 08 가) — 왼쪽 메뉴 + 오른쪽 내용, 창 없음 ---- */
+.settings-pane-head {
+  margin-bottom: 14px;
+}
+.settings-pane .icon-btn[aria-label='닫기'] {
+  display: none;
+}
+.settings-credits-list {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.8;
+}
+.settings-page.settings-page-pc {
+  /* 홈 · 종목 안과 같은 폭으로 가운데 — 끝까지 펴면 카드 오른쪽이 비고 좌우가 맞지 않았다 (주인) */
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* ---- PC 설정 (디자인 5차 목업 08b 나) — 한 장 + 왼쪽 목차, 이름과 풀이는 왼쪽 · 고치는 칸은 오른쪽 ---- */
+.set-two {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+.set-toc {
+  position: sticky;
+  top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.set-toc button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-dim);
+  font-weight: 500;
+  text-align: left;
+}
+.set-toc button:hover {
+  background: var(--panel-soft);
+}
+.set-toc button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.set-toc-sep {
+  height: 1px;
+  margin: 8px 0;
+  background: var(--border);
+}
+.set-sec {
+  scroll-margin-top: 76px;
+  margin-bottom: 26px;
+}
+.set-sec > h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: var(--fs-strong);
+}
+.set-sec > h3 small {
+  font-weight: 400;
+}
+.set-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.set-row {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 32px;
+  padding: 18px 24px;
+  align-items: start;
+}
+.set-row + .set-row {
+  border-top: 1px solid var(--border);
+}
+.set-row-l b {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.set-row-l p {
+  margin: 3px 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+  line-height: 1.55;
+}
+.set-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.set-inline button,
+.set-row-c > button {
+  min-height: 34px;
+  padding: 0 14px;
+}
+.set-inline .danger {
+  color: var(--signal-sell);
+}
+.set-seg > button {
+  min-height: 34px;
+  white-space: nowrap;
+}
+.settings-page-pc .seg.set-seg > button.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+.set-row-c .up {
+  color: var(--up);
+  font-weight: 700;
+}
+.set-row-c .down {
+  color: var(--down);
+  font-weight: 700;
+}
+/* 창에서 가져온 내용 — 제목 줄은 화면 머리가 대신한다 */
+.set-embed .settings-pane-head {
+  display: none;
+}
+.set-embed .settings-pane {
+  margin: 0;
+}
+/* 알림 — 묶음 이름은 왼쪽, 고르는 줄은 오른쪽 · 체크는 켬/끔 스위치로 */
+.set-box.set-embed .push-device,
+.set-box.set-embed .push-kinds,
+.set-box.set-embed .push-foot,
+.set-box.set-embed .push-stocks-empty {
+  margin: 0;
+  padding: 18px 24px;
+}
+.set-embed .push-modal {
+  width: auto;
+}
+.set-box.set-embed .push-kinds {
+  display: grid;
+  row-gap: 0;
+  align-content: start;
+  border-bottom: 0;
+  grid-template-columns: 300px minmax(0, 1fr);
+  column-gap: 32px;
+  border-top: 1px solid var(--border);
+}
+.set-box.set-embed .push-kinds > h4 {
+  grid-column: 1;
+  grid-row: 1 / span 8;
+  margin: 0;
+  font-size: var(--fs-body);
+}
+.set-box.set-embed .push-kinds > :not(h4) {
+  grid-column: 2;
+}
+.set-box.set-embed details.push-kinds {
+  display: block;
+}
+.set-box.set-embed .push-kind {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: 560px;
+  padding: 6px 0;
+}
+.set-box.set-embed .push-kind input[type='checkbox'] {
+  appearance: none;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  position: relative;
+  cursor: pointer;
+}
+.set-box.set-embed .push-kind input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--panel);
+  transition: left 0.15s;
+}
+.set-box.set-embed .push-kind input[type='checkbox']:checked {
+  background: var(--accent);
+}
+.set-box.set-embed .push-kind input[type='checkbox']:checked::after {
+  left: 18px;
+}
+.set-box.set-embed .push-kind input[type='checkbox']:disabled {
+  opacity: 0.5;
+}
+.set-box.set-embed .push-foot {
+  border-top: 1px solid var(--border);
+}
+
+/* PC 빈 홈 (종목 0개) — 디자인 5차 목업 09e. 넓은 상자 하나, 세 단계는 가로 셋, 단추 하나 */
+.first-steps-pc {
+  max-width: 1240px;
+  margin: 0 auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 56px 24px 52px;
+  text-align: center;
+  color: var(--text-dim);
+}
+.first-steps-pc .first-steps-face {
+  display: block;
+  margin: 0 auto 14px;
+}
+.first-steps-pc h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-title);
+  color: var(--text);
+}
+.first-steps-pc p {
+  margin: 0;
+  font-size: var(--fs-sub);
+}
+.first-steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 240px));
+  justify-content: center;
+  gap: 16px;
+  margin: 26px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  text-align: left;
+}
+.first-steps-row li {
+  counter-increment: step;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.first-steps-row b {
+  display: block;
+  font-size: var(--fs-body);
+  color: var(--text);
+}
+.first-steps-row b::before {
+  content: counter(step);
+  margin-right: 6px;
+  color: var(--accent);
+}
+.first-steps-row span {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+.first-steps-pc .first-steps-go {
+  min-height: 44px;
+  padding: 0 28px;
+}
+.first-steps-pc .hint {
+  margin-top: 12px;
+}
+
+/* 손님 로그인 창 — 목업 09e ② */
+.modal.login-dialog {
+  max-width: 440px;
+  padding: 20px 24px 24px;
+  text-align: left;
+}
+.login-dialog-lead {
+  margin: 4px 0 18px;
+  font-size: var(--fs-sub);
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+.login-dialog .login-dialog-go {
+  width: 100%;
+  min-height: 44px;
+}
+.login-dialog .consent-line {
+  margin-top: 12px;
+}
+.login-dialog .consent-line a {
+  color: var(--accent);
+}
+
+/* 홈 보유 표 비중 칸 — 목업 12 나: 막대 둘(현재 · 목표), 자는 표 전체가 하나 */
+.weight-bars {
+  display: grid;
+  grid-template-columns: auto minmax(64px, 1fr) 48px;
+  align-items: center;
+  gap: 3px 8px;
+  min-width: 190px;
+  font-size: var(--fs-caption);
+}
+.weight-bars-label {
+  color: var(--text-faint);
+  text-align: left;
+}
+.weight-bars > b,
+.weight-bars > .mono {
+  text-align: right;
+}
+.weight-bars > b.out {
+  color: var(--signal-weight);
+}
+.weight-bars-track {
+  position: relative;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--panel-soft);
+  overflow: hidden;
+}
+.weight-bars-track i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 99px;
+}
+.weight-bars-track i.now {
+  background: var(--accent);
+}
+.weight-bars-track i.target {
+  background: var(--text-faint);
+}
+
+/* PC 설정 한 장 안의 링크도 강조색 — 브라우저 기본 파랑이 테마(로즈)와 따로 놀았다 */
+.settings-page-pc a:not(.link-button) {
+  color: var(--accent);
+}
+
+/* 알림 종류 · 받을 때 — 이름 옆 풀이 (" — " 대신 띄움) */
+.push-hint {
+  margin-left: 6px;
+}
+
+/* ---------- 폰 홈 (디자인 5차 ④ 목업 16 · 16b 다) ----------
+   같은 부품(DesktopHome)에 .phone-home. 총액은 세로로, 리뷰는 총액 위 오른쪽 작은 글.
+   목록은 테두리 없는 두 줄 + 흐린 셋째 줄(PhoneLists). */
+.phone-home .home-sum {
+  display: block;
+  padding: 16px;
+}
+.home-sum-next {
+  margin-left: auto;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.home-sum-next.due {
+  color: var(--amber);
+}
+.phone-home .home-sum-big {
+  font-size: 26px;
+}
+.phone-home .home-sum-pnl {
+  margin-top: 4px;
+  font-size: var(--fs-sub);
+}
+a.ai-band-phone {
+  margin-top: 10px;
+  padding: 12px 14px;
+  text-decoration: none;
+  color: var(--accent);
+}
+a.ai-band-phone .icon {
+  margin-left: auto;
+  flex: none;
+}
+.phone-home .home-tabs-row {
+  flex-wrap: wrap;
+  margin: 18px 0 0;
+  gap: 0;
+}
+.phone-home button.home-tab {
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.phone-home .home-tools {
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 10px 0;
+  border-top: 0;
+}
+.phone-home .home-tools > :last-child {
+  margin-left: 0;
+}
+.phone-home button.home-tool,
+.phone-home a.home-tool-link {
+  min-height: 44px;
+  padding: 0 12px;
+}
+.phone-home .home-tools .money-seg > button {
+  min-height: 44px;
+}
+.phone-home button.home-tool.icon-only {
+  width: 44px;
+}
+.phone-home .home-tools .money-seg {
+  margin-right: auto;
+}
+.phone-home .pick-bar .hint {
+  flex: 1 0 100%;
+}
+
+.phone-list {
+  margin: 0 calc(-1 * var(--gutter-right)) 0 calc(-1 * var(--gutter-left));
+  padding: 0;
+  list-style: none;
+}
+.pl-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.pl-row:last-child {
+  border-bottom: 0;
+}
+button.pl-open,
+.pl-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px var(--gutter-right) 12px var(--gutter-left);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.pl-open:hover:not(:disabled) {
+  background: var(--panel-soft);
+}
+.pl-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pl-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.pl-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.pl-value {
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.pl-sub {
+  font-size: var(--fs-sub);
+  color: var(--text-dim);
+}
+.pl-pnl {
+  flex: none;
+  font-size: var(--fs-sub);
+}
+.pl-third {
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+.pl-weight {
+  margin-left: auto;
+}
+.pl-marks {
+  display: inline-flex;
+  gap: 8px;
+}
+.pl-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+.pl-mark.buy {
+  color: var(--signal-buy);
+}
+.pl-mark.sell {
+  color: var(--signal-sell);
+}
+.pl-mark.weight {
+  color: var(--signal-weight);
+}
+.pl-row.editing .pl-pick {
+  padding-right: 4px;
+}
+.pl-row.picked {
+  background: var(--accent-soft);
+}
+.pl-move {
+  display: flex;
+  flex-direction: column;
+  padding-right: 10px;
+}
+.pl-move button.icon-only {
+  width: 36px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  color: var(--text-dim);
+}
+.pl-move .rot-up {
+  transform: rotate(90deg);
+}
+.pl-move .rot-down {
+  transform: rotate(-90deg);
+}
+.pl-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+button.pl-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 8px 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-dim);
+  font-size: var(--fs-caption);
+}
+button.pl-chip b {
+  font-size: 18px;
+}
+button.pl-chip.buy b {
+  color: var(--signal-buy);
+}
+button.pl-chip.sell b {
+  color: var(--signal-sell);
+}
+button.pl-chip.weight b {
+  color: var(--signal-weight);
+}
+button.pl-chip.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* 폰 빈 홈 (목업 16 ⑪) — 같은 상자, 세 단계는 세로로 */
+@media (max-width: 720px) {
+  .first-steps-pc {
+    padding: 32px 18px;
+  }
+  .first-steps-row {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 18px 0;
+  }
+  .first-steps-pc .first-steps-go {
+    width: 100%;
+  }
+}
+
+/* 시그널 탭의 "AI 종목 정리" — 옆 "기준" 단추와 같은 모양의 링크 */
+a.home-tool-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  text-decoration: none;
+}

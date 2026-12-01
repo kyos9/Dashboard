@@ -7,95 +7,10 @@
   flex: 1;
   min-width: 0;
 }
-.rb-head-actions {
-  flex-wrap: wrap;
-}
 
 /* 알약 — 다음 리뷰 · 현금 · 밴드 · 목표 합계 */
-.rb-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--text-dim);
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  white-space: nowrap;
-}
-button.rb-pill {
-  min-height: 44px;
-  cursor: pointer;
-}
-.rb-pill b {
-  color: var(--text);
-}
-.rb-review b {
-  color: var(--accent);
-}
-.rb-pill.warn {
-  background: var(--amber-soft);
-  border-color: var(--amber-line);
-  color: var(--amber);
-}
-.rb-pill.warn b {
-  color: inherit;
-}
 
 /* 요약 */
-.rb-top {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-@media (min-width: 900px) {
-  .rb-top {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: start;
-  }
-}
-.rb-summary {
-  min-width: 0;
-}
-.rb-summary-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 12px;
-}
-.rb-summary-big {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.rb-summary-note {
-  font-weight: 400;
-}
-.rb-pills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  margin-top: 6px;
-}
-.rb-pills .money-hide {
-  margin-left: auto;
-}
-.rb-money-box {
-  padding: 12px 14px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.rb-target-warn {
-  margin: 0 0 12px;
-  color: var(--amber);
-}
 
 /* 줄일/늘릴 막대 */
 .order-split {
@@ -220,12 +135,6 @@ button.rb-pill {
   margin-top: 8px;
 }
 /* 누를 수 없는 알약은 단추처럼 보이지 않게 — 테두리 없이 (사용자 확인 4) */
-.rb-pill.static {
-  min-height: 0;
-  padding: 4px 4px 4px 0;
-  border: 0;
-  background: none;
-}
 #new-money-block {
   scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
@@ -241,4 +150,227 @@ button.rb-pill {
   background: var(--amber-soft);
   color: var(--amber);
   font-size: var(--fs-sub);
+}
+
+/* ---------- PC (디자인 5차 목업 05 가) — 머리 · 요약 띠 · 한 줄 표 ---------- */
+.rb-head-pc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.rb-head-pc h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rb-review-chip {
+  min-height: 0;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+.rb-review-chip b {
+  font-weight: 700;
+}
+.rb-tools {
+  display: flex;
+  gap: 8px;
+}
+.rb-tools > button {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+
+/* 요약 띠 — 칸 제목은 위, 숫자는 왼쪽에 남은 높이의 가운데 (주인) */
+.rb-strip {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 0.9fr 1.7fr;
+  margin-bottom: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.rb-strip-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 84px;
+  padding: 12px 18px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.rb-strip-cell:first-child {
+  border-left: 0;
+}
+button.rb-strip-cell {
+  cursor: pointer;
+}
+button.rb-strip-cell:hover {
+  background: var(--panel-soft);
+}
+.rb-strip-k {
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  color: var(--text-faint);
+}
+.rb-strip-v {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.rb-strip-v b {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.rb-strip-target.warn b,
+.rb-strip-target.warn small {
+  color: var(--amber);
+}
+.rb-strip-target small {
+  font-size: var(--fs-caption);
+}
+.rb-strip-v.rb-money-line {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px 10px;
+}
+.rb-money-line .input-with-button {
+  flex-wrap: nowrap;
+}
+.rb-money-line .input-with-button input {
+  width: 140px;
+  flex: 0 0 140px;
+}
+.rb-money-line .check-line {
+  align-items: center;
+}
+.rb-money-line .check-line {
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* 한 줄 표 */
+.rb-kind {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+.rb-sell-mark {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.order-table .rb-sig-cell .hint {
+  color: var(--text-faint);
+}
+.order-table .rb-zero {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+/* PC 주문 표 — 종목 칸 말고는 가운데 (주인 요청 2026-11-23) */
+.data-table.order-table thead th:not(:first-child),
+.data-table.order-table tbody td:not(:first-child),
+.data-table.order-table tfoot td:not(:first-child) {
+  text-align: center;
+}
+.data-table.order-table td .trade-form {
+  text-align: left;
+}
+
+/* 설정 창 현금 칸 — ₩ $ ¥ 목표 기호 폭이 달라 입력칸이 들쭉날쭉했다 (주인 2026-11-23) */
+
+/* ---------- 폰 · 좁은 화면 (디자인 5차 ④ 목업 16 ⑦) ----------
+   머리 도구는 제목 아래 한 줄, 요약 띠는 둘씩(새로 넣을 돈은 한 줄 통째), 매도 · 매수 · 현금 소제목은 굵게 + 색 줄 */
+@media (max-width: 1100px) {
+  .rb-head-pc {
+    flex-wrap: wrap;
+  }
+  .rb-tools {
+    flex-wrap: wrap;
+  }
+  .rb-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rb-strip-cell {
+    min-height: 0;
+    padding: 10px 14px;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .rb-strip-cell:nth-child(-n + 2) {
+    border-top: 0;
+  }
+  .rb-strip-cell:nth-child(even) {
+    border-left: 1px solid var(--border);
+  }
+  .rb-strip-cell.rb-strip-money {
+    grid-column: 1 / -1;
+    border-left: 0;
+  }
+  .rb-strip-v b {
+    font-size: 15px;
+  }
+  .order-group-head {
+    margin-top: 6px;
+    padding: 10px 4px 8px;
+    border-bottom: 2px solid var(--border-strong);
+    margin-bottom: 8px;
+  }
+  .order-group-head h4 {
+    font-size: var(--fs-strong);
+    font-weight: 700;
+  }
+  .order-group[aria-label='매도'] .order-group-head {
+    border-bottom-color: var(--signal-sell);
+  }
+  .order-group[aria-label='매도'] .order-group-head h4 {
+    color: var(--signal-sell);
+  }
+  .order-group[aria-label='매수'] .order-group-head {
+    border-bottom-color: var(--signal-buy);
+  }
+  .order-group[aria-label='매수'] .order-group-head h4 {
+    color: var(--signal-buy);
+  }
+}
+@media (max-width: 720px) {
+  .rb-money-line .input-with-button input {
+    width: 120px;
+    flex: 0 0 120px;
+  }
+}
+
+/* 폰 — 엄지로 누르는 단추는 44px (자동 검사 touch) */
+@media (max-width: 720px) {
+  .rb-tools > button {
+    min-height: 44px;
+  }
+  .rb-review-chip {
+    min-height: 44px;
+    padding: 0 12px;
+  }
 }

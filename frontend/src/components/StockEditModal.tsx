@@ -23,6 +23,8 @@ interface Props {
   /** 종목 안 보유 탭에서 열면 그 종목 칸만 — 16종목이 다 펼쳐져 "다른 걸 건드리면?"이 됐다(묶음 3 사용자 확인 막힌 곳 2).
    * 목표 비중 합계는 그대로 전체로 센다 */
   only?: boolean
+  /** PC 홈 종목 수정에서 고른 종목만 보인다(디자인 5차 01e) — 목표 비중 합계는 전체로 센다. 제목은 "수정" */
+  pick?: string[]
   onClose: () => void
   /** 하나라도 저장했으면 닫힐 때 한 번 부른다 — 뒤 화면을 새로 받는다. `saved` 는 연 동안 저장한 종목의 보일 이름(0.45.2 A3) */
   onSaved: (saved: string[]) => void
@@ -37,13 +39,13 @@ interface Props {
  * 그래서 어느 화면에서 고쳐도 나머지 화면이 같은 값을 본다.
  *
  * - 바뀐 종목의 바뀐 쪽만 보낸다. 한 종목이 실패해도 나머지는 저장되고, 실패한 종목만 남는다.
- * - 산 환율은 **고쳤을 때만** 보낸다 — 엔은 100엔 단위로 받아 되돌리므로 안 고친 값도 끝자리가
+ * - 매수 환율은 **고쳤을 때만** 보낸다 — 엔은 100엔 단위로 받아 되돌리므로 안 고친 값도 끝자리가
  *   흔들린다(리밸런싱 탭과 같은 규칙).
  * - 폰의 뒤로가기·취소·✕·Esc·바깥 누르기는 **저장 안 한 것이 있으면 묻는다**
  *   (0.45.0 — 전에는 그대로 닫아, 저장에 실패한 종목이 남은 채 뒤로가기를 누르면 말없이 사라졌다).
  * - 저장에 실패하면 첫 실패 줄로 옮긴다 — 폰에서는 아래 칸에 쌓인 오류가 그 줄을 가렸다(0.45.0).
  */
-export function StockEditModal({ stocks, holdings, cashTargetPct = 0, focus, only = false, onClose, onSaved }: Props) {
+export function StockEditModal({ stocks, holdings, cashTargetPct = 0, focus, only = false, pick, onClose, onSaved }: Props) {
   // 처음 연 값. 저장에 성공한 종목은 그 값이 새 기준이 된다
   const [base, setBase] = useState<Record<string, EditDraft>>(() =>
     Object.fromEntries(stocks.map((s) => [s.ticker, draftOf(s, holdings.get(s.ticker))])),
@@ -195,8 +197,9 @@ export function StockEditModal({ stocks, holdings, cashTargetPct = 0, focus, onl
   const categories = [...new Set([...stocks.map((s) => s.category ?? '').filter(Boolean), ...CATEGORY_SUGGESTIONS])]
 
   const single = only && focus ? stocks.find((s) => s.ticker === focus.ticker) : undefined
-  const shownStocks = single ? [single] : stocks
-  const title = single ? `${stockLabel(single)} 수정` : '종목 한 번에 수정'
+  const picked = pick ? stocks.filter((s) => pick.includes(s.ticker)) : null
+  const shownStocks = single ? [single] : (picked ?? stocks)
+  const title = single ? `${stockLabel(single)} 수정` : picked ? '수정' : '종목 한 번에 수정'
 
   return (
     // 바로 이 어두운 곳을 눌렀을 때만 — 안에 뜬 확인 창의 바깥을 누른 것이 올라와 다시 묻지 않게
@@ -212,7 +215,7 @@ export function StockEditModal({ stocks, holdings, cashTargetPct = 0, focus, onl
         <div className="modal-head">
           <div className="modal-title">
             <h3>{title}</h3>
-            {!single && <span className="hint">{stocks.length}종목</span>}
+            {!single && <span className="hint">{shownStocks.length}종목</span>}
           </div>
           <button className="icon-btn" onClick={requestClose} disabled={busy} aria-label="닫기">
             ✕
@@ -253,14 +256,14 @@ export function StockEditModal({ stocks, holdings, cashTargetPct = 0, focus, onl
           <div className="stock-edit-foot">
             {failedLabels.length > 0 && (
               <p className="error-text" role="alert">
-                저장하지 못한 종목: {failedLabels.join(', ')} — 나머지는 저장했습니다.
+                저장하지 못한 종목: {failedLabels.join(', ')}. 나머지는 저장했습니다.
               </p>
             )}
             <ErrorNotice error={error} />
             {/* 오류가 있을 때는 늘 보이는 안내를 접는다 — 폰에서 아래 칸이 화면 절반을 덮었다 */}
             {failedLabels.length === 0 && !error && (
               <p className="hint">
-                수량을 비우면 0 — 관심 종목으로 내려갑니다. 평단가를 비우면 손익만 비고 비중은 그대로입니다. 밴드를
+                수량을 비우면 0. 관심 종목으로 내려갑니다. 평단가를 비우면 손익만 비고 비중은 그대로입니다. 밴드를
                 비우면 기본값을 씁니다.
               </p>
             )}
@@ -328,8 +331,8 @@ function StockFields({
           </span>
         )}
         <span className="hint">
-          {stock.ticker} · {MARKET_LABEL[stock.market]} · {stock.currency}
-          {!stock.active && ' · 비활성'}
+          {stock.ticker}, {MARKET_LABEL[stock.market]}, {stock.currency}
+          {!stock.active && ', 비활성'}
         </span>
       </legend>
       <div className="stock-edit-fields">
@@ -387,9 +390,9 @@ function StockFields({
         </label>
         {foreign && (
           <label className="field" data-field="avgFx">
-            <span>산 환율</span>
+            <span>매수 환율</span>
             <span className="input-with-button tight">
-              <NumberInput value={draft.avgFx} onChange={(v) => onChange('avgFx', v)} placeholder="모름" aria-label={`${label} 산 환율`} />
+              <NumberInput value={draft.avgFx} onChange={(v) => onChange('avgFx', v)} placeholder="모름" aria-label={`${label} 매수 환율`} />
               <span className="unit">{fxUnitLabel(stock.currency)}</span>
             </span>
           </label>

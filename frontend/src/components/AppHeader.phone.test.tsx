@@ -118,22 +118,22 @@ describe('폰 머리줄은 한 줄 — 메뉴 없음', () => {
 
   it('관리자: 백업을 봐야 하면 설정 탭에 점, 진단 줄에 표시 (0.45.0)', async () => {
     renderAs({ ...OWNER, pending_count: 0, backup_attention: true })
-    expect(await screen.findByLabelText('서버 상태를 확인하세요 — 백업', { selector: '.tab-dot' })).toBeInTheDocument()
+    expect(await screen.findByLabelText('서버 상태를 확인하세요 (백업)', { selector: '.tab-dot' })).toBeInTheDocument()
     const diag = screen.getByRole('button', { name: /^서버 상태/ })
-    expect(within(diag).getByLabelText('서버 상태를 확인하세요 — 백업')).toBeInTheDocument()
-    expect(diag).toHaveAttribute('title', '서버 상태를 확인하세요 — 백업')
+    expect(within(diag).getByLabelText('서버 상태를 확인하세요 (백업)')).toBeInTheDocument()
+    expect(diag).toHaveAttribute('title', '서버 상태를 확인하세요 (백업)')
   })
 
   it('관리자: 시세 받기가 막혔으면 같은 점, 풀이에 까닭 (0.46.0 C) · 둘 다면 까닭도 둘', async () => {
     renderAs({ ...OWNER, pending_count: 0, backup_attention: true, refresh_attention: true })
-    expect(await screen.findByLabelText('서버 상태를 확인하세요 — 백업 · 시세 받기', { selector: '.tab-dot' })).toBeInTheDocument()
+    expect(await screen.findByLabelText('서버 상태를 확인하세요 (백업, 시세 받기)', { selector: '.tab-dot' })).toBeInTheDocument()
   })
 
   it('관리자: 신청도 있고 백업도 봐야 하면 탭에 숫자와 점을 같이 — 숫자가 점을 가리지 않는다 (0.45.2 B4)', async () => {
     renderAs({ ...OWNER, backup_attention: true })
     expect(await screen.findByLabelText('가입 신청 2건', { selector: '.tab-badge' })).toBeInTheDocument()
-    expect(screen.getByLabelText('서버 상태를 확인하세요 — 백업', { selector: '.tab-dot' })).toBeInTheDocument()
-    expect(within(screen.getByRole('button', { name: /^서버 상태/ })).getByLabelText('서버 상태를 확인하세요 — 백업')).toBeInTheDocument()
+    expect(screen.getByLabelText('서버 상태를 확인하세요 (백업)', { selector: '.tab-dot' })).toBeInTheDocument()
+    expect(within(screen.getByRole('button', { name: /^서버 상태/ })).getByLabelText('서버 상태를 확인하세요 (백업)')).toBeInTheDocument()
   })
 
   it('관리자: 옛 서버(칸 없음)·문제 없음이면 점도 숫자도 없다', async () => {
@@ -155,14 +155,14 @@ describe('폰 머리줄은 한 줄 — 메뉴 없음', () => {
     expect(settingsRows()).toEqual(['화면', '개인정보처리방침과 이용약관', '만든 이와 글꼴'])
   })
 
-  it('폰을 눕혀 넓어지면 PC 배치 — 탭은 왼쪽 메뉴로', async () => {
+  it('폰을 눕혀 넓어지면 PC 배치 — 탭은 위 메뉴로 (디자인 5차)', async () => {
     const phone = pretendPhone()
     renderAs(FRIEND)
     await screen.findByText('친구')
     expect(screen.getByRole('navigation', { name: '화면' })).toHaveClass('bottom-tabs')
     phone.setNarrow(false)
     // 바뀐 배치는 다음 그리기에 온다
-    expect(await screen.findByRole('navigation', { name: '화면' })).toHaveClass('side-nav')
+    expect(await screen.findByRole('navigation', { name: '화면' })).toHaveClass('top-menu')
   })
 })
 
@@ -177,13 +177,19 @@ describe('설정 탭의 줄', () => {
   it('화면 — 지금 값이 줄에 보이고, 팝업에서 바꾸면 따라 바뀐다', async () => {
     renderAs(FRIEND)
     const row = await screen.findByRole('button', { name: /^화면/ })
-    expect(row).toHaveTextContent('기기 설정 · 상승 초록')
+    expect(row).toHaveTextContent('기기 설정, 블루, 상승 초록')
     await userEvent.click(row)
     // 팝업 코드는 누를 때 받는다 — 받는 동안의 틀을 지나 진짜 팝업을 기다린다
     await screen.findByRole('group', { name: '상승 색' })
     const dialog = screen.getByRole('dialog', { name: '화면 설정' })
     await userEvent.click(within(within(dialog).getByRole('group', { name: '상승 색' })).getByRole('button', { name: '빨강' }))
     expect(screen.getByRole('button', { name: /^화면/ })).toHaveTextContent('상승 빨강')
+    // 색 테마 — 블루 기본, 로즈 선택 (디자인 5차 목업 13)
+    expect(document.documentElement).toHaveAttribute('data-palette', 'blue')
+    await userEvent.click(within(within(dialog).getByRole('group', { name: '색' })).getByRole('button', { name: '로즈' }))
+    expect(document.documentElement).toHaveAttribute('data-palette', 'rose')
+    expect(screen.getByRole('button', { name: /^화면/ })).toHaveTextContent('로즈')
+    await userEvent.click(within(within(dialog).getByRole('group', { name: '색' })).getByRole('button', { name: '블루' }))
   })
 
   it('탈퇴는 한 번 더 묻는다', async () => {

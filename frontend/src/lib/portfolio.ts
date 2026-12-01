@@ -114,7 +114,7 @@ export function sortItems(items: PortfolioItem[], key: SortKey): PortfolioItem[]
 /* ---------- 평가손익을 한 통화로 (9-12) ----------
    기본은 종목마다 제 통화다 — VOO 는 달러, 삼성전자는 원. 섞여 있으면 줄끼리 크기를 견줄 수 없어서
    통화 하나를 고르면 그 통화로 바꿔 보인다. 바꾸는 환율은 **지금 환율 하나**(비중을 잴 때와 같은
-   값)이다. 환율 효과를 켠 외화 종목은 서버가 이미 산 환율로 원화 손익을 냈으므로 그 값을 바꾼다. */
+   값)이다. 환율 효과를 켠 외화 종목은 서버가 이미 매수 환율로 원화 손익을 냈으므로 그 값을 바꾼다. */
 
 export type PnlCurrency = 'local' | Currency
 
@@ -205,7 +205,7 @@ export function savePnlCurrency(choice: PnlCurrency) {
 /** "주가 +12.0% · 환율 +3.1% → 합계 +15.5%". 합계는 둘의 합이 아니라 곱이다 */
 export function fxSplitText(split: { price_pct: number; fx_pct: number }): string {
   const total = ((1 + split.price_pct / 100) * (1 + split.fx_pct / 100) - 1) * 100
-  return `주가 ${signed(split.price_pct, 1, '%')} · 환율 ${signed(split.fx_pct, 1, '%')} → 합계 ${signed(total, 1, '%')}`
+  return `주가 ${signed(split.price_pct, 1, '%')}, 환율 ${signed(split.fx_pct, 1, '%')} → 합계 ${signed(total, 1, '%')}`
 }
 
 /** 오르면 up, 내리면 down — 색은 CSS 가 정한다 */

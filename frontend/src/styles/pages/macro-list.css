@@ -180,3 +180,25 @@ button.macro-row-open:hover {
   opacity: 0.5;
   cursor: default;
 }
+
+/* 폰 · 좁은 화면 매크로 (디자인 5차 ④ 목업 16 ⑨) — 소제목은 굵게 + 아래 줄, 묶음 사이를 띄운다 */
+.macro-sub {
+  margin: -6px 0 12px;
+}
+.macro-group-sec {
+  margin-top: 18px;
+}
+.macro-group-title {
+  margin: 0 0 8px;
+  padding: 0 4px 8px;
+  border-bottom: 2px solid var(--border-strong);
+  font-size: var(--fs-strong);
+  font-weight: 700;
+  color: var(--text);
+}
+.macro-group-sec .macro-group-title {
+  margin-bottom: 0;
+}
+.macro-group-sec .macro-list {
+  border-top: 0;
+}

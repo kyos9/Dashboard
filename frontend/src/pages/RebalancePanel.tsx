@@ -5,14 +5,14 @@ import { api } from '../api/client'
 import { useAuth } from '../components/AuthGate'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { ErrorNotice } from '../components/ErrorNotice'
-import { PageIntro } from '../components/PageIntro'
 import { NumberInput } from '../components/NumberInput'
 import { TRADE_MINUS_HINT } from '../lib/numberDropped'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/icons/Icon'
 import { Sheet } from '../components/ui/Sheet'
-import { OrderGroup, OrderRowButton, OrderSplit, type OrderRowItem } from '../components/rebalance/OrderRows'
-import { RebalanceSummary } from '../components/rebalance/RebalanceSummary'
+import { OrderGroup, OrderRowButton, type OrderRowItem } from '../components/rebalance/OrderRows'
+import { RebalanceStrip } from '../components/rebalance/RebalanceStrip'
+import { SettingsForm } from '../components/rebalance/SettingsForm'
 import { TargetSheet, type TargetLine } from '../components/rebalance/TargetSheet'
 import { usePrefs } from '../lib/prefs'
 import {
@@ -47,7 +47,6 @@ import { useCachedLoad } from '../lib/cache'
 import { PageSkeleton } from '../components/Skeleton'
 import { ReasonTag, SignalShape } from '../components/SignalShape'
 import type {
-  CashRow,
   Currency,
   RebalanceCurrent,
   RebalanceRow,
@@ -104,7 +103,7 @@ function draftOf(row: Row): HoldingDraft {
   }
 }
 
-/** 무엇이 바뀌었나 — 보유(수량·평단가·산 환율)와 목표(비중·밴드)는 저장하는 곳이 다르다 */
+/** 무엇이 바뀌었나 — 보유(수량·평단가와 매수 환율)와 목표(비중·밴드)는 저장하는 곳이 다르다 */
 function changesOf(row: Row, draft: HoldingDraft | undefined): { holding: boolean; fx: boolean; target: boolean } {
   if (!draft) return { holding: false, fx: false, target: false }
   const saved = draftOf(row)
@@ -123,7 +122,7 @@ async function saveRow(row: Row, draft: HoldingDraft) {
       row.ticker,
       Number(draft.quantity || 0),
       draft.avg_cost === '' ? null : Number(draft.avg_cost),
-      // 산 환율은 고쳤을 때만 보낸다 — 엔은 100엔 단위로 받아 되돌리므로 안 고친 값도 끝자리가 흔들린다
+      // 매수 환율은 고쳤을 때만 보낸다 — 엔은 100엔 단위로 받아 되돌리므로 안 고친 값도 끝자리가 흔들린다
       change.fx ? fxFromInput(draft.avg_fx, row.current.currency) : undefined,
     )
   }
@@ -134,6 +133,9 @@ async function saveRow(row: Row, draft: HoldingDraft) {
     })
   }
 }
+
+/** 매도 시그널 칸 머리 — 리뷰 주기의 지금 기간 (서버 _shoulder_flags 와 같은 구간) */
+const PERIOD_NOW: Record<ReviewPeriod, string> = { quarterly: '이번 분기', semiannual: '이번 반기', annual: '올해' }
 
 /* ---------- 거래 입력 ---------- */
 
@@ -201,16 +203,16 @@ function TradeForm({
       <span className="trade-title">{label} 거래 반영</span>
       <div className="chip-row" role="group" aria-label="매수 또는 매도">
         <button className={`chip${side === 'buy' ? ' active' : ''}`} onClick={() => setSide('buy')}>
-          샀다
+          매수
         </button>
         <button className={`chip${side === 'sell' ? ' active' : ''}`} onClick={() => setSide('sell')}>
-          팔았다
+          매도
         </button>
       </div>
       <div className="input-with-button tight">
         <NumberInput
           value={tradeQty}
-          // "샀다"인 채 -3 을 치면 3주 산 것으로 저장된다 — 고른 쪽이 "샀다"일 때만 (0.45.2 A2)
+          // "매수"인 채 -3 을 치면 3주 산 것으로 저장된다 — 고른 쪽이 "샀다"일 때만 (0.45.2 A2)
           minusHint={side === 'buy' ? TRADE_MINUS_HINT : undefined}
           onChange={(v) => {
             setTradeQty(v)
@@ -256,7 +258,7 @@ function TradeForm({
         {problem ??
           (side === 'buy'
             ? foreign
-              ? '수량을 더하고 평단가·산 환율을 금액 가중평균으로 다시 계산합니다.'
+              ? '수량을 더하고 평단가와 매수 환율을 금액 가중평균으로 다시 계산합니다.'
               : '수량을 더하고 평단가를 가중평균으로 다시 계산합니다.'
             : '수량만 뺍니다. 평단가는 그대로입니다.')}
       </span>
@@ -266,80 +268,6 @@ function TradeForm({
 
 /* ---------- 현금 ---------- */
 
-function CashCard({
-  cash,
-  settings,
-  currencies,
-  baseCurrency,
-  onSaved,
-  onError,
-}: {
-  cash: CashRow | null
-  settings: Settings
-  currencies: Currency[]
-  baseCurrency: Currency
-  onSaved: () => void
-  onError: (e: unknown) => void
-}) {
-  const [inputs, setInputs] = useState<Partial<Record<Currency, string>>>(() =>
-    Object.fromEntries(currencies.map((c) => [c, initial(settings.cash[c])])),
-  )
-  const [target, setTarget] = useState(initial(settings.cash_target_pct))
-  const [busy, setBusy] = useState(false)
-
-  const save = async () => {
-    setBusy(true)
-    try {
-      await api.updateSettings({
-        cash: Object.fromEntries(
-          currencies.map((c) => [c, (inputs[c] ?? '') === '' ? null : Number(inputs[c])]),
-        ),
-        cash_target_pct: Number(target || 0),
-      })
-      onSaved()
-    } catch (e) {
-      onError(e)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="kpi">
-      <div className="kpi-head">
-        <span className="kpi-title">현금</span>
-        <span className="hint">
-          {cash ? `${num(cash.actual_pct, 1)}% · 목표 ${num(cash.target_pct, 1)}%` : ''}
-        </span>
-      </div>
-      {currencies.map((c) => (
-        <div className="input-with-button" key={c}>
-          <span className="unit">{CURRENCY_META[c].symbol}</span>
-          <NumberInput
-            value={inputs[c] ?? ''}
-            onChange={(v) => setInputs((prev) => ({ ...prev, [c]: v }))}
-            placeholder="0"
-            allowDecimal={c === 'USD'}
-            aria-label={`${CURRENCY_META[c].label} 현금`}
-          />
-        </div>
-      ))}
-      <div className="input-with-button">
-        <span className="unit">목표</span>
-        <NumberInput value={target} onChange={setTarget} placeholder="0" aria-label="현금 목표 비중" />
-        <span className="unit">%</span>
-        <button className="primary sm" onClick={() => void save()} disabled={busy}>
-          {busy ? '저장 중…' : '저장'}
-        </button>
-      </div>
-      <p className="kpi-foot">
-        {cash && cash.value_base > 0
-          ? `합계 ${amount(cash.value_base, baseCurrency)} · 목표 대비 ${signed(cash.excess_pct, 1, '%p')}`
-          : '예수금·예금처럼 투자 대기 중인 돈. 목표비중은 현금까지 포함한 전체 자금 기준입니다.'}
-      </p>
-    </div>
-  )
-}
 
 /* ---------- 리뷰 — 설정(주기·날짜)과 기록(지금 상태 남기기) ---------- */
 
@@ -359,66 +287,6 @@ function useSettingsUpdate(onSaved: () => void, onError: (e: unknown) => void) {
   return { busy, update }
 }
 
-function ReviewSettings({
-  settings,
-  onSaved,
-  onError,
-}: {
-  settings: Settings
-  onSaved: () => void
-  onError: (e: unknown) => void
-}) {
-  const [override, setOverride] = useState(settings.review_date_override ?? '')
-  const { busy, update } = useSettingsUpdate(onSaved, onError)
-
-  return (
-    <div className="kpi">
-      <div className="kpi-head">
-        <span className="kpi-title">리뷰 주기</span>
-      </div>
-      <label className="field">
-        <span>리뷰 주기</span>
-        <select
-          value={settings.review_period}
-          disabled={busy}
-          onChange={(e) => void update({ review_period: e.target.value as ReviewPeriod })}
-        >
-          {(Object.keys(REVIEW_PERIOD_LABEL) as ReviewPeriod[]).map((p) => (
-            <option key={p} value={p}>
-              {REVIEW_PERIOD_LABEL[p]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        <span>다음 리뷰일 직접 정하기</span>
-        <div className="input-with-button tight">
-          <input type="date" value={override} onChange={(e) => setOverride(e.target.value)} aria-label="다음 리뷰일" />
-          <button
-            className="sm"
-            disabled={busy || override === (settings.review_date_override ?? '')}
-            onClick={() => void update({ review_date_override: override === '' ? null : override })}
-          >
-            적용
-          </button>
-          {settings.review_date_override && (
-            <button
-              className="sm ghost"
-              disabled={busy}
-              onClick={() => {
-                setOverride('')
-                void update({ review_date_override: null })
-              }}
-            >
-              주기로
-            </button>
-          )}
-        </div>
-      </label>
-      <p className="kpi-foot">직접 정한 날 무렵 기록을 남기면 다시 주기로 돌아갑니다.</p>
-    </div>
-  )
-}
 
 function RecordPanel({
   review,
@@ -456,7 +324,7 @@ function RecordPanel({
           </div>
           <p className="kpi-foot">
             {review.override ? '직접 정한 날' : `${REVIEW_PERIOD_LABEL[review.period]} 마지막 거래일`}
-            {review.last_snapshot_at && ` · 마지막 기록 ${review.last_snapshot_at.slice(0, 10)}`}
+            {review.last_snapshot_at && `, 마지막 기록 ${review.last_snapshot_at.slice(0, 10)}`}
           </p>
         </div>
       </div>
@@ -478,7 +346,7 @@ function RecordPanel({
           aria-label="기록 메모"
         />
         <button className="primary" onClick={() => void record()} disabled={busy}>
-          {busy ? '기록 중…' : '지금 상태 기록하기'}
+          {busy ? '기록 중…' : '현재 상태 기록'}
         </button>
       </div>
     </div>
@@ -497,7 +365,7 @@ export function ValueRecordLine({ record }: { record: ValueRecord | null | undef
   if (!record?.enabled) return null
   return (
     <p className="hint value-record-line">
-      리뷰 기록과 따로, 서버가 매일 아침 평가금액과 보유 모습(수량·평단가·종가·현금·환율)을 남깁니다.{' '}
+      이와 따로 서버가 매일 아침 평가금액과 보유 모습을 남깁니다.{' '}
       {record.days > 0 && record.since ? (
         <>
           {/* 날짜가 줄 끝에서 "2026-" / "10-12" 로 갈라지지 않게 */}
@@ -540,8 +408,8 @@ function SnapshotList({
   if (snapshots.length === 0) {
     return (
       <p className="hint">
-        아직 리뷰 기록이 없습니다. 리뷰할 때 "지금 상태 기록하기"를 누르면 그날의 수량·가격·비중이 그대로
-        남아, 다음 리뷰 때 지난번과 비교할 수 있습니다.
+        아직 기록이 없습니다. 리뷰 날 "현재 상태 기록"을 누르면 그날의 수량, 가격, 비중이 남아 다음 리뷰 때
+        비교할 수 있습니다.
       </p>
     )
   }
@@ -607,8 +475,8 @@ function SnapshotList({
             </div>
             <div className="snapshot-foot">
               <span className="hint">
-                {snapshot.review_date && `리뷰 마감 ${snapshot.review_date} 기준 · `}
-                {pnl !== null && `평가손익 ${signedAmount(pnl, base)} · `}
+                {snapshot.review_date && `리뷰 마감 ${snapshot.review_date} 기준, `}
+                {pnl !== null && `평가손익 ${signedAmount(pnl, base)}, `}
                 {CURRENCY_META[base].label} 환산
               </span>
               <button className="sm danger" onClick={() => setDeleting(snapshot)}>
@@ -809,7 +677,6 @@ export function RebalancePanel() {
   // 디자인 4차 목업 12c — 줄을 누르면 연 종목 · 목표 · 밴드 시트 · 폰의 새로 넣을 돈 · 유지 펼침
   const [openTicker, setOpenTicker] = useState<string | null>(null)
   const [targetsOpen, setTargetsOpen] = useState(false)
-  const [moneyOpen, setMoneyOpen] = useState(false)
   const [holdOpen, setHoldOpen] = useState(false)
   const [targetNote, setTargetNote] = useState<string | null>(null)
   // 저장할 때마다 하나씩 — 같은 줄 수면 글이 같아 저장 줄을 다시 끌어오지 않았다(묶음 4 검토 8 조건 1)
@@ -819,11 +686,8 @@ export function RebalancePanel() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState<Settings | null>(null)
   const [snapshots, setSnapshots] = useState<RebalanceSnapshot[]>([])
-  const [bandInput, setBandInput] = useState('')
   const [error, setError] = useState<unknown>(null)
 
-  /** 통화별로 직접 입력한 환율 (빈 문자열이면 자동 조회값을 쓴다) */
-  const [fxInputs, setFxInputs] = useState<Partial<Record<Currency, string>>>({})
   const [fxBusy, setFxBusy] = useState(false)
 
   /** 이번에 새로 넣을 돈 (계산만 한다 — 저장하지 않는다) */
@@ -848,8 +712,6 @@ export function RebalancePanel() {
   /** 보유·목표 칸에서 고치는 중인 값 */
   const [drafts, setDrafts] = useState<Record<string, HoldingDraft>>({})
   const [saving, setSaving] = useState(false)
-  // 환율 효과 켜기 — 누르는 즉시 표시를 바꾼다(저장 뒤 다시 받을 때까지 기다리면 눌러도 안 바뀐 것 같다)
-  const [fxEffectDraft, setFxEffectDraft] = useState<boolean | null>(null)
   // 저장에 실패한 줄은 다시 받아 와도 고치던 값을 남긴다 — 나머지 줄만 서버 값으로 돌아간다
   const keepDrafts = useRef<Record<string, HoldingDraft>>({})
   // 저장하지 않은 목표 · 밴드 — 다시 받아 올 때(거래 반영 · 새로고침) 남기려고 그릴 때마다 지금 값을 쥔다
@@ -877,7 +739,7 @@ export function RebalancePanel() {
       }))
       setRows(nextRows)
       // 고치던 목표 · 밴드는 다시 받아 와도 남긴다 — 실패한 줄, 그리고 저장하지 않고 시트를 닫은 채 거래를 반영한 줄(묶음 4 검토 조건 6).
-      // 수량 · 평단가 · 산 환율은 리밸런싱에서 고치지 않으니 서버 값으로 — 옛 수량을 다시 보내지 않게
+      // 수량 · 평단가 · 매수 환율은 리밸런싱에서 고치지 않으니 서버 값으로 — 옛 수량을 다시 보내지 않게
       const kept = { ...unsavedRef.current, ...keepDrafts.current }
       setDrafts(
         Object.fromEntries(
@@ -891,14 +753,7 @@ export function RebalancePanel() {
       keepDrafts.current = {}
       setCurrent(cur)
       setSettings(s)
-      setFxEffectDraft(null)
       setSnapshots(snaps)
-      setBandInput(String(s.default_rebalance_band_pct))
-      setFxInputs(
-        Object.fromEntries(
-          Object.entries(s.fx_overrides ?? {}).map(([code, rate]) => [code, String(rate)]),
-        ),
-      )
     },
     setError,
     [refreshKey],
@@ -915,41 +770,13 @@ export function RebalancePanel() {
   const orderSaved = (row: Row) => (done?: { side: TradeSide; qty: number }) => {
     if (done)
       setTradeNote(
-        `${shortLabel(row)} ${done.qty.toLocaleString('ko-KR')}주 ${done.side === 'buy' ? '산' : '판'} 것을 반영했습니다 — 주문 가이드를 바뀐 보유로 다시 계산했습니다. 남은 주문이 줄거나 다른 종목의 사기·팔기가 바뀔 수 있습니다.${done.side === 'sell' ? ' 판 돈은 현금에 저절로 더해지지 않습니다 — "리밸런싱 설정"의 "현금"에 적으면 전체 자금에 들어갑니다.' : ''}`,
+        `${shortLabel(row)} ${done.qty.toLocaleString('ko-KR')}주 ${done.side === 'buy' ? '산' : '판'} 것을 반영했습니다. 주문 가이드를 바뀐 보유로 다시 계산했습니다. 남은 주문이 줄거나 다른 종목의 사기·팔기가 바뀔 수 있습니다.${done.side === 'sell' ? ' 판 돈은 현금에 저절로 더해지지 않습니다. "리밸런싱 설정"의 "현금"에 적으면 전체 자금에 들어갑니다.' : ''}`,
       )
     handleSaved()
   }
 
-  const { busy: settingsBusy, update: updateSettings } = useSettingsUpdate(handleSaved, setError)
+  const { busy: settingsBusy } = useSettingsUpdate(handleSaved, setError)
 
-  const toggleFxEffect = async (next: boolean) => {
-    setFxEffectDraft(next)
-    try {
-      await api.updateSettings({ include_fx_effect: next })
-      handleSaved()
-    } catch (e) {
-      setFxEffectDraft(null)
-      setError(e)
-    }
-  }
-
-  const saveBand = () => void updateSettings({ default_rebalance_band_pct: Number(bandInput) })
-
-  const saveFxOverride = async (currency: Currency) => {
-    setFxBusy(true)
-    try {
-      const trimmed = (fxInputs[currency] ?? '').trim()
-      // 보낸 통화만 바뀐다 — 엔을 고치다 달러 설정이 날아가면 안 된다
-      await api.updateSettings({
-        fx_overrides: { [currency]: trimmed === '' ? null : Number(trimmed) },
-      })
-      handleSaved()
-    } catch (e) {
-      setError(e)
-    } finally {
-      setFxBusy(false)
-    }
-  }
 
   const refreshFx = async () => {
     setFxBusy(true)
@@ -996,7 +823,7 @@ export function RebalancePanel() {
     notifyDataChanged()
     if (firstError) setError(firstError.reason)
     const saved = dirtyTickers.length - failed.length
-    setTargetNote(saved > 0 ? `${saved}줄을 저장했습니다 — 주문 가이드를 새 목표로 다시 계산했습니다.` : null)
+    setTargetNote(saved > 0 ? `${saved}줄을 저장했습니다. 주문 가이드를 새 목표로 다시 계산했습니다.` : null)
     setTargetSaves((n) => n + 1)
   }
 
@@ -1029,7 +856,7 @@ export function RebalancePanel() {
     return (['USD', 'JPY'] as Currency[]).filter((c) => c !== baseCurrency && held.has(c))
   }, [rows, baseCurrency])
 
-  /** 산 환율 칸 — 외화 종목이 하나라도 있을 때만 */
+  /** 매수 환율 칸 — 외화 종목이 하나라도 있을 때만 */
   const showFxColumn = rows.some((r) => r.current.currency !== 'KRW')
 
   /** 현금 칸 — 원·달러는 늘, 엔은 일본 종목이나 엔 현금이 있을 때만 */
@@ -1044,7 +871,6 @@ export function RebalancePanel() {
   /** 지금 추정치를 쓰고 있는 통화 — 경고에 어느 환율이 문제인지 적는다 */
   const estimatedCurrencies = fxCurrencies.filter((c) => fx?.rates?.[c]?.is_estimate)
 
-  const signalled = rows.filter((r) => r.current.rebalance_signal.active)
   const targetOk = Math.abs(plan.targetSum - 100) < 0.01
   const fxNowOf = (currency: Currency) => (currency === 'KRW' ? null : (fx?.rates?.[currency]?.krw_rate ?? null))
 
@@ -1057,40 +883,35 @@ export function RebalancePanel() {
     )
   }
 
-  const newMoneyBlock = (
-    <div className="new-money">
-      <label htmlFor="new-money">이번에 새로 넣을 돈 (선택)</label>
-      <div className="input-with-button">
-        <span className="unit">{CURRENCY_META[baseCurrency].symbol}</span>
-        <NumberInput
-          id="new-money"
-          value={newMoney}
-          onChange={setNewMoney}
-          placeholder="0"
-          allowDecimal={baseCurrency === 'USD'}
-        />
-      </div>
-      {/* 예전 글 "모자란 종목부터 채우는 주문"은 실제(전체를 다시 맞춘다, 명세 6.4)와 달랐다 (0.42.0) */}
-      <span className="hint">
-        {/* 계산에 쓴 금액을 칸 바로 아래에도 — 폰에서는 위의 반영 줄이 치는 동안 화면 밖이었다(0.45.2 A4). 읽기는 위 줄(status)만 */}
-        {plan.newMoney > 0 && (
-          <>
-            새로 넣을 돈 <b>{amount(plan.newMoney, baseCurrency)}</b> 반영 —{' '}
-          </>
-        )}
-        {buyOnly
-          ? '팔지 않고, 새로 넣을 돈만 목표에 모자란 만큼에 비례해 나눕니다. 저장되지 않습니다.'
-          : '새로 넣을 돈까지 더한 전체 자금으로 목표 비중을 다시 맞춘 주문이 나옵니다(파는 주문도 있을 수 있습니다). 저장되지 않습니다.'}
-      </span>
-      <label className="check-line">
-        <input type="checkbox" checked={buyOnly} onChange={(e) => setBuyOnly(e.target.checked)} />
-        팔지 않고 새 돈만 나누기
+
+  /** PC 요약 띠의 새로 넣을 돈 칸 (디자인 5차 목업 05 가) — 긴 풀이는 빼고, 넣으면 표 위 한 줄이 무엇을 했는지 말한다 */
+  const newMoneyCell = (
+    <>
+      <label className="rb-strip-k" htmlFor="new-money">
+        이번에 새로 넣을 돈
       </label>
-    </div>
+      <div className="rb-strip-v rb-money-line">
+        <div className="input-with-button">
+          <span className="unit">{CURRENCY_META[baseCurrency].symbol}</span>
+          <NumberInput
+            id="new-money"
+            value={newMoney}
+            onChange={setNewMoney}
+            placeholder="0"
+            allowDecimal={baseCurrency === 'USD'}
+          />
+        </div>
+        <label
+          className="check-line"
+          title="켜면 팔지 않고, 새로 넣을 돈만 목표에 모자란 만큼에 비례해 나눕니다. 끄면 새로 넣을 돈까지 더한 전체 자금으로 목표 비중을 다시 맞춥니다. 저장되지 않습니다."
+        >
+          <input type="checkbox" checked={buyOnly} onChange={(e) => setBuyOnly(e.target.checked)} />
+          팔지 않고 새 돈만 나누기
+        </label>
+      </div>
+    </>
   )
 
-  /** 사거나 팔 주문 수 — 유지는 빼고 (디자인 2차: 머리말이 "비중조절 신호 3종목"뿐이라 주문 14개와 어긋나 보였다) */
-  const orderCount = plan.orders.filter((o) => o.action !== 'hold').length
   // 목표 0% 라서 생긴 팔기 (0.45.4 C) — 하나면 그 줄에 풀이, 둘 이상이면 위에 한 줄로 모으고 줄마다는 짧게
   const zeroSells = plan.orders.filter((o) => {
     const r = rowByTicker.get(o.ticker)?.current
@@ -1114,9 +935,9 @@ export function RebalancePanel() {
         새로 넣을 돈 <b>{amount(plan.newMoney, baseCurrency)}</b>{' '}
         {plan.buyOnly
           ? `— 목표에 모자란 만큼에 비례해 나눴습니다${plan.leftover > 0.5 ? ` (남는 ${amount(plan.leftover, baseCurrency)}은 현금)` : ''}${
-              underOne > 0 ? ` · ${underOne}종목은 1주 미만이라 소수 주를 못 사면 그 몫이 현금에 남습니다` : ''
+              underOne > 0 ? `, ${underOne}종목은 1주 미만이라 소수 주를 못 사면 그 몫이 현금에 남습니다` : ''
             }`
-          : '반영 — 전체 자금으로 목표 비중을 다시 맞춘 주문입니다'}
+          : '반영. 전체 자금으로 목표 비중을 다시 맞춘 주문입니다'}
       </p>
     ) : null
 
@@ -1141,7 +962,8 @@ export function RebalancePanel() {
       action: order.action,
       shares: rowShares(order),
       money: signedAmount(order.adjust, baseCurrency),
-      weights: `${num(weightNowOf(row), 1)}% → ${num(row.current.target_weight_pct, 0)}%`,
+      // "현재 33.2%, 목표 6%" — 어느 쪽이 목표인지 글자로 (주인, 디자인 5차 ④)
+      weights: `현재 ${num(weightNowOf(row), 1)}%, 목표 ${num(row.current.target_weight_pct, 0)}%`,
       weightSignal: row.current.rebalance_signal.active,
       spoken: [
         orderTitle(label, order),
@@ -1150,7 +972,7 @@ export function RebalancePanel() {
         order.action === 'hold' ? '' : signedAmount(order.adjust, baseCurrency),
       ]
         .filter(Boolean)
-        .join(' · '),
+        .join(', '),
     }
   }
   // 큰 것부터 — 무엇을 먼저 할지 (목업 12c). 계산은 그대로, 보이는 순서만
@@ -1165,58 +987,7 @@ export function RebalancePanel() {
   const openOrder = openTicker ? plan.orders.find((o) => o.ticker === openTicker) : undefined
   const openRow = openTicker ? rowByTicker.get(openTicker) : undefined
 
-  /** 목업 12d α — 세 카드 대신 목록 한 장(설정 탭처럼). 오른쪽에 지금 값 */
-  const moreList = (
-    <ul className="rb-list" aria-label="리밸런싱 더 보기">
-      <li>
-        <button type="button" onClick={() => setTargetsOpen(true)}>
-          <Icon name="edit" />
-          <span>목표 · 밴드 고치기</span>
-          <small className="mono">합계 {num(plan.targetSum, 1)}%</small>
-          <Icon name="forward" size={18} className="rb-list-go" />
-        </button>
-      </li>
-      <li>
-        <button type="button" onClick={() => setRecordsOpen(true)}>
-          <Icon name="doc" />
-          <span>리뷰 · 기록</span>
-          <small className="mono">
-            {reviewCountdown(current.review)} · {snapshots.length}건
-          </small>
-          <Icon name="forward" size={18} className="rb-list-go" />
-        </button>
-      </li>
-      <li>
-        <button type="button" onClick={() => setSettingsOpen(true)}>
-          <Icon name="settings" />
-          <span>리밸런싱 설정</span>
-          <small>주기, 현금, 환율, 밴드</small>
-          <Icon name="forward" size={18} className="rb-list-go" />
-        </button>
-      </li>
-    </ul>
-  )
 
-  const newMoneyToggle = (
-    <button
-      type="button"
-      className="rb-line"
-      aria-expanded={moneyOpen}
-      aria-controls={moneyOpen ? 'new-money-block' : undefined}
-      onClick={() => {
-        setMoneyOpen((o) => !o)
-        // 펼친 칸의 "팔지 않고 새 돈만 나누기"가 아래 탭 뒤에 걸렸다(사용자 확인 4) — 칸 전체가 보이게
-        requestAnimationFrame(() =>
-          document.getElementById('new-money-block')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }),
-        )
-      }}
-    >
-      <span>새로 넣을 돈</span>
-      <b className="mono">{plan.newMoney > 0 ? amount(plan.newMoney, baseCurrency) : `0${CURRENCY_META[baseCurrency].label}`}</b>
-      {plan.buyOnly && <span className="hint">팔지 않고 나누기</span>}
-      <Icon name="forward" size={18} className={`rb-line-go${moneyOpen ? ' open' : ''}`} />
-    </button>
-  )
 
   /** PC 비중 차이 칩 — 밴드 밖이면 많음(줄일 색) · 적음(늘릴 색), 안이면 회색 (목업 12d 3 세 칸, 주인: "막대가 와닿지 않아") */
   const driftChip = (row: Row) => {
@@ -1242,53 +1013,69 @@ export function RebalancePanel() {
         onError={setError}
       >
         <td>
-          {/* 구분 칩은 이름 옆(대시보드 표와 같게). 이름 = 티커면 아래에 다시 쓰지 않는다 (디자인 2차) */}
-          <div className={`ticker-cell order-stripe is-${order.action}`}>
+          {/* 한 줄 (디자인 5차 목업 05 가) — 수량 · 가격 · 평가는 이름에 마우스를 올리면 */}
+          <div
+            className={`ticker-cell order-stripe is-${order.action}`}
+            title={[
+              labelOf(row) !== row.ticker ? row.ticker : '',
+              `${qty(row.current.quantity)}주`,
+              price(row.current.last_close, native),
+              `평가 ${amount(row.current.current_value_base, baseCurrency)}`,
+              isForeign ? `현지 ${amount(row.current.current_value, native)}` : '',
+            ]
+              .filter(Boolean)
+              .join(', ')}
+          >
             <div className="stock-line">
-              {row.stock?.category && <span className="cat-tag">{row.stock.category}</span>}
               <span className="ticker-name">{labelOf(row)}</span>
+              {row.stock?.category && <span className="rb-kind">{row.stock.category}</span>}
             </div>
-            <span className="ticker-sub">
-              {labelOf(row) !== row.ticker && <>{row.ticker} · </>}
-              <span className="nowrap">{qty(row.current.quantity)}주</span> ·{' '}
-              <span className="nowrap">{price(row.current.last_close, native)}</span> ·{' '}
-              <span className="nowrap">
-                평가 <span>{amount(row.current.current_value_base, baseCurrency)}</span>
-              </span>
-              {isForeign && <span className="nowrap"> · 현지 {amount(row.current.current_value, native)}</span>}
-            </span>
           </div>
         </td>
         <td className="num-cell mono">{num(now, 1)}%</td>
         <td className="num-cell mono">{num(row.current.target_weight_pct, 0)}%</td>
         <td className="num-cell">{driftChip(row)}</td>
-        <td className={`num-cell order-shares tone-${order.action}`} aria-label={orderTitle(shortLabel(row), order)}>
+        <td
+          className={`num-cell order-shares tone-${order.action}`}
+          aria-label={orderTitle(shortLabel(row), order)}
+          title={isZeroTargetSell(order, row.current.target_weight_pct) ? ZERO_TARGET_NOTE : undefined}
+        >
           {rowShares(order)}
-          {zeroNote(order, row.current.target_weight_pct)}
+          {/* 한 줄을 지키려고 목표 0% 풀이는 짧게, 긴 말은 마우스를 올리면 */}
+          {isZeroTargetSell(order, row.current.target_weight_pct) && <small className="zero-target-note rb-zero"> {ZERO_TARGET_SHORT}</small>}
         </td>
-        <td className={`num-cell${order.adjust > 0 ? ' tone-buy' : order.adjust < 0 ? ' tone-sell' : ''}`}>
-          <div className="metric">
-            <span className="metric-value">{order.action === 'hold' ? '—' : signedAmount(order.adjust, baseCurrency)}</span>
-            {isForeign && order.action !== 'hold' && (
-              <span className="metric-note">주문 {signedAmount(order.adjustNative, native)}</span>
-            )}
-            <span className="metric-note">
-              목표 <span>{amount(order.targetValue, baseCurrency)}</span>
+        <td
+          className={`num-cell mono${order.adjust > 0 ? ' tone-buy' : order.adjust < 0 ? ' tone-sell' : ''}`}
+          title={[
+            isForeign && order.action !== 'hold' ? `주문 ${signedAmount(order.adjustNative, native)}` : '',
+            `목표 ${amount(order.targetValue, baseCurrency)}`,
+          ]
+            .filter(Boolean)
+            .join(', ')}
+        >
+          {order.action === 'hold' ? '—' : signedAmount(order.adjust, baseCurrency)}
+        </td>
+        <td className="rb-sig-cell">
+          {/* 신호는 둘만: 밴드 밖은 차이 칸 색, 매도 신호는 이 칸 (목업 05) */}
+          {row.current.shoulder_signal_fired_in_period ? (
+            <span className="rb-sell-mark" title={`${PERIOD_NOW[current.review.period]} 어깨매도 시그널(참고)이 한 번 이상 떴습니다. 주문 수량과는 상관없습니다.`}>
+              있음
             </span>
-          </div>
-        </td>
-        <td>
-          <SignalBadges current={row.current} />
+          ) : (
+            <span className="hint">—</span>
+          )}
         </td>
       </OrderTableRow>
     )
   }
-  const groupRow = (title: string, orders: OrderLine[], total?: string) =>
-    orders.length > 0 && (
-      <tr className="order-group-row">
+  // 묶음 소제목 — 매도 · 매수는 색, 개수는 옅게 (주인: 대제목과 구분이 안 된다)
+  const groupRow = (title: string, orders: OrderLine[] | null, kind: 'sell' | 'buy' | 'hold' | 'cash') =>
+    (orders === null || orders.length > 0) && (
+      <tr className={`order-group-row is-${kind}`}>
         <th colSpan={8} scope="colgroup">
-          {title} {orders.length}
-          {total && <span className="mono"> · {total}</span>}
+          {title}
+          {orders && ' '}
+          {orders && <span className="order-group-count">{orders.length}종목</span>}
         </th>
       </tr>
     )
@@ -1303,7 +1090,9 @@ export function RebalancePanel() {
     return {
       ticker: row.ticker,
       label: shortLabel(row),
-      sub: `${qty(row.current.quantity)}주 · 지금 ${num(weightNowOf(row), 1)}%`,
+      sub: `${qty(row.current.quantity)}주, 현재 ${num(weightNowOf(row), 1)}%`,
+      qty: `${qty(row.current.quantity)}주`,
+      now: `${num(weightNowOf(row), 1)}%`,
       target: draft.target,
       band: draft.band,
       dirty: changesOf(row, draft).target,
@@ -1312,24 +1101,25 @@ export function RebalancePanel() {
 
   return (
     <div className="rebalance">
-      <div className="page-head rb-head">
-        <div>
-          <h2>리밸런싱</h2>
-          <PageIntro
-            line={
-              <>
-                목표는 <b>현금을 포함한 전체 자금</b> 중의 비중입니다.
-              </>
-            }
-            firstVisit={loading ? null : rows.length === 0}
-          >
-            주문은 지금 가격으로 목표 비중에 맞추려면 무엇을 얼마나 사고팔지 보여주는 참고입니다(−는 줄이기, +는 늘리기). 실제로
-            사고파는 것은 리뷰 때 정합니다. 줄을 누르면 자세히와 거래 입력이, &ldquo;목표 · 밴드&rdquo;에서 목표 비중을 한 번에 고칩니다.
-          </PageIntro>
+    {/* 머리 (디자인 5차 목업 05 가, 폰은 목업 16 ⑦) — 제목 옆 다음 리뷰, 도구는 오른쪽 위 글 단추 */}
+      <div className="page-head rb-head rb-head-pc">
+        <h2>
+          리밸런싱
+          <button type="button" className="rb-review-chip" onClick={() => setRecordsOpen(true)}>
+            다음 리뷰 <b className="mono">{reviewCountdown(current.review)}</b>
+          </button>
+        </h2>
+        <div className="rb-tools">
+          <button type="button" onClick={() => setTargetsOpen(true)}>
+            목표 수정
+          </button>
+          <button type="button" onClick={() => setRecordsOpen(true)}>
+            리뷰 기록
+          </button>
+          <button type="button" onClick={() => setSettingsOpen(true)}>
+            설정
+          </button>
         </div>
-        <button type="button" className="rb-pill rb-review" onClick={() => setRecordsOpen(true)}>
-          다음 리뷰 <b className="mono">{reviewCountdown(current.review)}</b>
-        </button>
       </div>
 
       <ErrorNotice error={error} onDismiss={() => setError(null)} />
@@ -1346,27 +1136,23 @@ export function RebalancePanel() {
         </div>
       )}
 
-      <div className="rb-top">
-        <RebalanceSummary
-          total={amount(current.total_value_base, baseCurrency)}
-          cash={amount(cash?.value_base ?? 0, baseCurrency)}
-          band={`±${num(settings?.default_rebalance_band_pct ?? 0, 1)}%p`}
-          targetSum={`${num(plan.targetSum, 1)}%`}
-          targetOk={targetOk}
-          notes={`현금 포함, ${CURRENCY_META[baseCurrency].label} 기준${plan.cash.targetPct > 0 ? `, 현금 목표 ${num(plan.cash.targetPct, 0)}%` : ''}`}
-          onTargets={() => setTargetsOpen(true)}
-        />
-        {!narrow && (
-          <div className="rb-money-box" id="new-money-block">
-            {newMoneyBlock}
-          </div>
-        )}
-      </div>
+      {/* 요약 띠 — PC 는 한 줄 다섯 칸, 폰은 둘씩 (목업 16 ⑦) */}
+      <RebalanceStrip
+        total={amount(current.total_value_base, baseCurrency)}
+        sellCount={sells.length}
+        sellText={signedAmount(-sellTotal, baseCurrency)}
+        buyCount={buys.length}
+        buyText={signedAmount(buyTotal, baseCurrency)}
+        targetSum={`${num(plan.targetSum, 1)}%`}
+        targetGap={targetOk ? null : plan.targetSum < 100 ? `${num(100 - plan.targetSum, 1)}%p 비어 있음` : `${num(plan.targetSum - 100, 1)}%p 넘침`}
+        onTargets={() => setTargetsOpen(true)}
+        money={newMoneyCell}
+      />
 
       {/* 저장하지 않고 시트를 닫으면 아무 표시가 없었다(묶음 4 검토 조건 6) */}
       {!targetsOpen && dirtyTickers.length > 0 && (
         <p className="rb-unsaved" role="status">
-          목표 · 밴드에 저장하지 않은 변경 {dirtyTickers.length}줄 ({dirtyTickers.map((t) => shortLabel(rowByTicker.get(t)!)).join(', ')}){' '}
+          목표 수정에 저장하지 않은 변경 {dirtyTickers.length}줄 ({dirtyTickers.map((t) => shortLabel(rowByTicker.get(t)!)).join(', ')}){' '}
           <button type="button" className="link-like" onClick={() => setTargetsOpen(true)}>
             열어서 저장
           </button>
@@ -1374,31 +1160,7 @@ export function RebalancePanel() {
       )}
 
 
-      <section className="section rb-orders" aria-labelledby="orders-title">
-        <div className="section-head">
-          <h3 id="orders-title">주문 가이드</h3>
-          <span className="hint">
-            주문 {orderCount} · 비중조절 신호 {signalled.length}종목 · {plan.buyOnly ? '나눈 몫이 새로 넣을 돈의' : '조정 금액이 전체의'}{' '}
-            {NOISE_THRESHOLD_PCT}% 미만이면 &ldquo;유지&rdquo;
-          </span>
-        </div>
-        <OrderSplit
-          money={
-            narrow ? (
-              <>
-                {newMoneyToggle}
-                {moneyOpen && <div id="new-money-block">{newMoneyBlock}</div>}
-              </>
-            ) : undefined
-          }
-          sellCount={sells.length}
-          buyCount={buys.length}
-          holdCount={holds.length}
-          sellTotal={sellTotal}
-          buyTotal={buyTotal}
-          sellText={signedAmount(-sellTotal, baseCurrency)}
-          buyText={signedAmount(buyTotal, baseCurrency)}
-        />
+      <section className="section rb-orders" aria-label="주문 가이드">
         {newMoneyLine}
         {tradeNote && (
           <p className="new-money-line" role="status">
@@ -1413,7 +1175,7 @@ export function RebalancePanel() {
         {compact ? (
           <>
             <OrderGroup
-              title="줄일 종목"
+              title="매도"
               tone="sell"
               total={signedAmount(-sellTotal, baseCurrency)}
               items={items(sells)}
@@ -1421,7 +1183,7 @@ export function RebalancePanel() {
               onOpen={setOpenTicker}
             />
             <OrderGroup
-              title="늘릴 종목"
+              title="매수"
               tone="buy"
               total={signedAmount(buyTotal, baseCurrency)}
               items={items(buys)}
@@ -1438,7 +1200,7 @@ export function RebalancePanel() {
                 >
                   <span>
                     유지 {holds.length}
-                    {plan.buyOnly && ' (팔지 않고 나누기라 줄일 종목도 여기)'} · {holds.map((o) => (rowByTicker.get(o.ticker) ? shortLabel(rowByTicker.get(o.ticker)!) : o.ticker)).join(' · ')}
+                    {plan.buyOnly && ' (팔지 않고 나누기라 줄일 종목도 여기)'}, {holds.map((o) => (rowByTicker.get(o.ticker) ? shortLabel(rowByTicker.get(o.ticker)!) : o.ticker)).join(', ')}
                   </span>
                   <Icon name="forward" size={18} className={`rb-line-go${holdOpen ? ' open' : ''}`} />
                 </button>
@@ -1476,66 +1238,64 @@ export function RebalancePanel() {
             <table className="data-table sticky-first order-table">
               <thead>
                 <tr>
-                  <th style={{ minWidth: 220 }}>구분 / 종목</th>
-                  <th className="num-cell" style={{ minWidth: 64 }}>지금</th>
+                  <th style={{ minWidth: 220 }}>종목</th>
+                  <th className="num-cell" style={{ minWidth: 64 }}>현재</th>
                   <th className="num-cell" style={{ minWidth: 56 }}>목표</th>
-                  <th className="num-cell" style={{ minWidth: 80 }}>차이</th>
-                  <th style={{ minWidth: 110 }}>주문</th>
-                  <th style={{ minWidth: 150 }}>조정 금액</th>
-                  <th style={{ minWidth: 150 }}>비중조절 신호</th>
+                  <th className="num-cell" style={{ minWidth: 80 }} title="색이 있으면 비중이 밴드 밖">차이</th>
+                  <th className="num-cell" style={{ minWidth: 110 }}>주문</th>
+                  <th className="num-cell" style={{ minWidth: 150 }}>금액</th>
+                  <th style={{ minWidth: 110 }} title="어깨매도 시그널(참고)이 이 기간에 한 번이라도 떴는지. 주문 수량과는 상관없습니다.">
+                    {PERIOD_NOW[current.review.period]} 매도 시그널
+                  </th>
                   {/* 열린 "거래 칸 닫기"(한 줄) 폭까지 처음부터 — 열 때 열이 96 → 100px 로 넓어져 다른 칸이 꺾였다(검토 9 조건 1) */}
-                  <th style={{ minWidth: 104 }}>거래</th>
+                  <th style={{ minWidth: 104 }}>
+                    <span className="sr-only">거래</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {groupRow('줄일 종목', sells, signedAmount(-sellTotal, baseCurrency))}
+                {groupRow('매도', sells, 'sell')}
                 {sells.map(tableRow)}
-                {groupRow('늘릴 종목', buys, signedAmount(buyTotal, baseCurrency))}
+                {groupRow('매수', buys, 'buy')}
                 {buys.map(tableRow)}
-                {groupRow('유지', holds)}
+                {groupRow('유지', holds, 'hold')}
                 {holds.map(tableRow)}
+                {groupRow('현금', null, 'cash')}
                 <tr className="cash-row">
                   <td>
-                    <div className="ticker-cell">
-                      <span className="ticker-name">현금</span>
-                      <span className="ticker-sub">
-                        {plan.newMoney > 0
-                          ? `지금 ${amount(cash?.value_base ?? 0, baseCurrency)} + 새로 넣을 돈`
-                          : '예수금·예금'}
-                      </span>
+                    <div
+                      className="ticker-cell"
+                      title={plan.newMoney > 0 ? `현재 ${amount(cash?.value_base ?? 0, baseCurrency)} + 새로 넣을 돈` : undefined}
+                    >
+                      <div className="stock-line">
+                        <span className="ticker-name">예수금</span>
+                      </div>
                     </div>
                   </td>
                   <td className="num-cell mono">{num(plan.total > 0 ? (plan.cash.current / plan.total) * 100 : 0, 1)}%</td>
                   <td className="num-cell mono">{num(plan.cash.targetPct, 0)}%</td>
                   <td />
                   <td />
-                  <td className={`num-cell ${plan.cash.adjust > 0 ? 'tone-buy' : plan.cash.adjust < 0 ? 'tone-sell' : ''}`}>
-                    <div className="metric">
-                      <span className="metric-value">{signedAmount(plan.cash.adjust, baseCurrency)}</span>
-                      <span className="metric-note">
-                        <span>{amount(plan.cash.current, baseCurrency)}</span> → <span>{amount(plan.cash.targetValue, baseCurrency)}</span>
-                      </span>
-                    </div>
-                  </td>
-                  <td colSpan={2}>
-                    <span className="hint">
-                      {plan.cash.adjust < 0
-                        ? '목표보다 많은 현금 — 매수 재원입니다.'
+                  <td
+                    className={`num-cell mono ${plan.cash.adjust > 0 ? 'tone-buy' : plan.cash.adjust < 0 ? 'tone-sell' : ''}`}
+                    title={`${amount(plan.cash.current, baseCurrency)} → ${amount(plan.cash.targetValue, baseCurrency)}. ${
+                      plan.cash.adjust < 0
+                        ? '목표보다 많은 현금, 매수 재원입니다.'
                         : plan.cash.adjust > 0
-                          ? '목표보다 적은 현금 — 매도 대금이 여기로 옵니다.'
-                          : '목표와 같습니다.'}
-                    </span>
+                          ? '목표보다 적은 현금, 매도 대금이 여기로 옵니다.'
+                          : '목표와 같습니다.'
+                    }`}
+                  >
+                    {signedAmount(plan.cash.adjust, baseCurrency)}
                   </td>
+                  <td colSpan={2} />
                 </tr>
               </tbody>
               <tfoot>
                 <tr>
-                  <td>합계 ({CURRENCY_META[baseCurrency].symbol})</td>
-                  <td className="num-cell" colSpan={3}>
-                    {amount(plan.total, baseCurrency)}
-                  </td>
-                  <td />
-                  <td className="num-cell">
+                  <td>합계</td>
+                  <td colSpan={4} />
+                  <td className="num-cell mono">
                     {signedAmount(plan.orders.reduce((s, o) => s + o.adjust, 0) + plan.cash.adjust, baseCurrency)}
                   </td>
                   <td colSpan={2} />
@@ -1544,7 +1304,6 @@ export function RebalancePanel() {
             </table>
           </div>
         )}
-        {moreList}
         <p className="hint rb-foot">지금 가격으로 목표에 맞추는 참고입니다. 실제로 사고파는 것은 리뷰 때 정합니다.</p>
       </section>
 
@@ -1557,8 +1316,8 @@ export function RebalancePanel() {
           onClose={() => setOpenTicker(null)}
           sub={
             <>
-              {openRow.stock?.category && <>구분 {openRow.stock.category} · </>}
-              {qty(openRow.current.quantity)}주 · {price(openRow.current.last_close, openRow.current.currency)}
+              {openRow.stock?.category && <>구분 {openRow.stock.category}, </>}
+              {qty(openRow.current.quantity)}주, {price(openRow.current.last_close, openRow.current.currency)}
             </>
           }
         >
@@ -1570,7 +1329,7 @@ export function RebalancePanel() {
                 openOrder.shares !== null &&
                 Math.abs(openOrder.shares) >= 1 &&
                 !Number.isInteger(Number(Math.abs(openOrder.shares).toFixed(2))) && (
-                  <small className="hint">계산으로는 {num(Math.abs(openOrder.shares), 2)}주 · 1주 단위로 내림</small>
+                  <small className="hint">계산으로는 {num(Math.abs(openOrder.shares), 2)}주, 1주 단위로 내림</small>
                 )}
             </b>
             <span>
@@ -1582,17 +1341,17 @@ export function RebalancePanel() {
           </div>
           <p className="order-sheet-say">
             {openOrder.action === 'hold'
-              ? `${shortLabel(openRow)} 유지 — 조정이 전체의 ${NOISE_THRESHOLD_PCT}% 미만입니다`
-              : `${orderTitle(shortLabel(openRow), openOrder)} — 지금 가격으로 목표에 맞추는 참고입니다`}
+              ? `${shortLabel(openRow)} 유지. 조정이 전체의 ${NOISE_THRESHOLD_PCT}% 미만입니다`
+              : `${orderTitle(shortLabel(openRow), openOrder)}. 지금 가격으로 목표에 맞추는 참고입니다`}
           </p>
           <dl className="order-sheet-kv">
             <div>
               <dt>비중</dt>
               <dd className="mono">
-                {num(weightNowOf(openRow), 1)}% → 목표 {num(openRow.current.target_weight_pct, 0)}%
+                현재 {num(weightNowOf(openRow), 1)}%, 목표 {num(openRow.current.target_weight_pct, 0)}%
                 <small>
                   밴드 ±{num(openRow.current.band_pct, 1)}%p{' '}
-                  {openRow.current.rebalance_signal.active ? '밖 — 리뷰 때 맞출 종목' : '안'}
+                  {openRow.current.rebalance_signal.active ? '밖. 리뷰 때 맞출 종목' : '안'}
                 </small>
               </dd>
             </div>
@@ -1608,7 +1367,7 @@ export function RebalancePanel() {
               <dd>
                 <SignalBadges current={openRow.current} />
                 {openRow.current.shoulder_signal_fired_in_period && (
-                  <small>참고 = 이번 리뷰 기간에 매도 시그널이 뜬 적 있음 · 주문 수량에는 영향이 없습니다</small>
+                  <small>참고 = 이번 리뷰 기간에 매도 시그널이 뜬 적 있음, 주문 수량에는 영향이 없습니다</small>
                 )}
               </dd>
             </div>
@@ -1622,7 +1381,7 @@ export function RebalancePanel() {
                 setTargetsOpen(true)
               }}
             >
-              목표 · 밴드 고치기
+              목표 수정
             </button>
             <Link className="link-button" to={`/stocks/${encodeURIComponent(openRow.ticker)}`}>
               종목 화면 열기
@@ -1638,7 +1397,7 @@ export function RebalancePanel() {
               onError={setError}
             />
           </div>
-          <p className="hint">수량 · 평단가는 종목 화면의 &ldquo;보유&rdquo; 탭에서 고칩니다.</p>
+          <p className="hint">수량, 평단가는 종목 화면의 &ldquo;보유&rdquo; 탭에서 고칩니다.</p>
         </Sheet>
       )}
 
@@ -1647,7 +1406,7 @@ export function RebalancePanel() {
           lines={targetLines}
           sum={`${num(draftSum, 1)}%`}
           sumOk={draftOk}
-          cashNote={`현금 목표 ${num(plan.cash.targetPct, 0)}% 포함(설정에서)`}
+          cashNote={`현금 목표 ${num(plan.cash.targetPct, 0)}% 포함`}
           defaultBand={String(settings?.default_rebalance_band_pct ?? '')}
           dirtyCount={dirtyTickers.length}
           saving={saving}
@@ -1662,6 +1421,7 @@ export function RebalancePanel() {
           noteSeq={targetSaves}
           onSave={() => void saveAll()}
           onReset={resetDrafts}
+          center={!compact}
           onClose={() => {
             setTargetsOpen(false)
             setTargetNote(null)
@@ -1671,167 +1431,62 @@ export function RebalancePanel() {
 
       {recordsOpen && (
         <Sheet
-          title={`리뷰 · 기록${snapshots.length > 0 ? ` ${snapshots.length}건` : ''}`}
-          label="리뷰 · 기록"
-          closeLabel="리뷰 · 기록 닫기"
+          title={`리뷰 기록${snapshots.length > 0 ? ` ${snapshots.length}건` : ''}`}
+          label="리뷰 기록"
+          closeLabel="리뷰 기록 닫기"
           className="records-sheet"
-          sub="리뷰할 때 남긴 모습 그대로입니다. 종목을 지우거나 목표를 바꿔도 달라지지 않습니다."
+          center={!compact}
+          sub={compact ? '남긴 날의 모습 그대로입니다. 종목을 지우거나 목표를 바꿔도 달라지지 않습니다.' : undefined}
           onClose={() => setRecordsOpen(false)}
         >
-          <RecordPanel review={current.review} onSaved={handleSaved} onError={setError} />
-          <SnapshotList snapshots={snapshots} onDeleted={handleSaved} onError={setError} />
-          <ValueRecordLine record={current.value_record} />
+          <div className="sheet-body">
+            <RecordPanel review={current.review} onSaved={handleSaved} onError={setError} />
+            <SnapshotList snapshots={snapshots} onDeleted={handleSaved} onError={setError} />
+            {!compact && <p className="hint">남긴 날의 모습 그대로입니다. 종목을 지우거나 목표를 바꿔도 달라지지 않습니다.</p>}
+            <ValueRecordLine record={current.value_record} />
+          </div>
         </Sheet>
       )}
 
-      {settingsOpen && (
+      {settingsOpen && settings && (
         <Sheet
           title="리밸런싱 설정"
           label="리밸런싱 설정"
           closeLabel="설정 닫기"
           className="settings-sheet"
-          sub="리뷰 주기, 현금, 기준통화와 환율, 밴드"
+          center={!compact}
           onClose={() => setSettingsOpen(false)}
         >
-        <div className="kpi-grid">
-          {settings && (
-            <ReviewSettings
-              key={`${settings.review_period}-${settings.review_date_override ?? ''}`}
-              settings={settings}
-              onSaved={handleSaved}
-              onError={setError}
-            />
-          )}
-
-          {settings && (
-            <CashCard
-              key={JSON.stringify([settings.cash, settings.cash_target_pct, cashCurrencies])}
-              cash={cash}
-              settings={settings}
-              currencies={cashCurrencies}
-              baseCurrency={baseCurrency}
-              onSaved={handleSaved}
-              onError={setError}
-            />
-          )}
-
-          <div className="kpi">
-            <div className="kpi-head">
-              <span className="kpi-title">기준통화 · 적용 환율</span>
-            </div>
-            <div className="btn-group" style={{ marginBottom: 8 }}>
-              {(['KRW', 'USD', 'JPY'] as Currency[]).map((c) => (
-                <button
-                  key={c}
-                  className={`sm${baseCurrency === c ? ' primary' : ' ghost'}`}
-                  onClick={() => void updateSettings({ base_currency: c })}
-                  disabled={baseCurrency === c || settingsBusy}
-                >
-                  {CURRENCY_META[c].symbol} {c}
-                </button>
-              ))}
-            </div>
-            {fxCurrencies.length === 0 ? (
-              <p className="kpi-foot">
-                환산할 외화 종목이 없습니다.
-                <br />
-                해외 종목을 담으면 그 통화의 환율 칸이 여기 생깁니다.
-              </p>
-            ) : (
-              <>
-                {fxCurrencies.map((c) => {
-                  const quote = fx?.rates?.[c]
-                  const meta = CURRENCY_META[c]
-                  return (
-                    <div key={c}>
-                      <div className="input-with-button">
-                        <NumberInput
-                          placeholder={quote ? num(quote.krw_rate, 2) : '자동'}
-                          value={fxInputs[c] ?? ''}
-                          onChange={(v) => setFxInputs((prev) => ({ ...prev, [c]: v }))}
-                          aria-label={`원/${meta.label} 환율 직접 입력`}
-                        />
-                        <span className="unit">원/{meta.symbol}</span>
-                        <button className="primary sm" onClick={() => void saveFxOverride(c)} disabled={fxBusy}>
-                          적용
-                        </button>
-                      </div>
-                      <p className="kpi-foot">
-                        {quote
-                          ? `1${meta.label} = ${num(quote.krw_rate, 2)}원 · ${
-                              quote.source === 'override'
-                                ? '직접 입력한 값'
-                                : quote.source === 'fallback'
-                                  ? '조회 실패, 추정치'
-                                  : '자동 조회값'
-                            }`
-                          : '환율 정보 없음'}
-                      </p>
-                    </div>
-                  )
-                })}
-                {/* 환율은 전원이 같이 쓴다 — 다시 받는 건 관리자만. 직접 넣는 칸은 내 것이라 누구나 */}
-                {isAdmin && (
-                  <div className="btn-group tight">
-                    <button className="sm ghost" onClick={() => void refreshFx()} disabled={fxBusy}>
-                      전체 조회
-                    </button>
-                  </div>
-                )}
-                <p className="kpi-foot">비워두고 적용하면 자동 조회값으로 돌아갑니다.</p>
-              </>
-            )}
-            {showFxColumn && settings && (
-              <>
-                <label className={`toggle-line${baseCurrency !== 'KRW' ? ' disabled' : ''}`}>
-                  <input
-                    type="checkbox"
-                    checked={fxEffectDraft ?? !!settings.include_fx_effect}
-                    disabled={baseCurrency !== 'KRW' || settingsBusy}
-                    onChange={(e) => void toggleFxEffect(e.target.checked)}
-                  />
-                  수익률에 환율 효과 포함
-                </label>
-                <p className="kpi-foot">
-                  {baseCurrency !== 'KRW'
-                    ? '기준통화가 원일 때만 켤 수 있습니다 — 달러·엔 기준이면 "산 환율"의 뜻이 종목마다 달라집니다.'
-                    : '켜면 산 환율을 적은 외화 종목의 수익률·평가손익을 원화로 따집니다. 비중에는 영향이 없습니다.'}
-                </p>
-              </>
-            )}
-          </div>
-
-          <div className="kpi">
-            <div className="kpi-head">
-              <span className="kpi-title">전역 기본 밴드</span>
-            </div>
-            <div className="input-with-button">
-              <NumberInput value={bandInput} onChange={setBandInput} aria-label="전역 기본 밴드" />
-              <span className="unit">%p</span>
-              <button className="primary sm" onClick={saveBand} disabled={settingsBusy}>
-                저장
-              </button>
-            </div>
-            <p className="kpi-foot">
-              종목별 밴드를 비워두면 이 값이 적용됩니다. 현재 적용값 {settings?.default_rebalance_band_pct ?? '—'}%p
-            </p>
-          </div>
-
-          <div className="kpi">
-            <div className="kpi-head">
-              <span className="kpi-title">목표 비중 합계</span>
-            </div>
-            <div className="kpi-figure">
-              <span className={`big ${targetOk ? 'tone-good' : 'tone-bad'}`}>{num(plan.targetSum, 1)}%</span>
-            </div>
-            <p className="kpi-foot">
-              {plan.cash.targetPct > 0 && `현금 ${num(plan.cash.targetPct, 1)}% 포함 · `}
-              {targetOk ? '합계가 100%로 맞습니다.' : '100%가 되게 맞춰주세요.'}
-            </p>
-          </div>
-        </div>
+          <SettingsForm
+            key={JSON.stringify([settings, cashCurrencies, fxCurrencies])}
+            settings={settings}
+            cash={cash}
+            cashCurrencies={cashCurrencies}
+            fxCurrencies={fxCurrencies}
+            fx={fx}
+            showFxEffect={showFxColumn}
+            isAdmin={isAdmin}
+            busy={settingsBusy || fxBusy}
+            onRefreshFx={() => void refreshFx()}
+            onSave={(payload) =>
+              void (async () => {
+                setFxBusy(true)
+                try {
+                  await api.updateSettings(payload)
+                  setSettingsOpen(false)
+                  handleSaved()
+                } catch (e) {
+                  setError(e)
+                } finally {
+                  setFxBusy(false)
+                }
+              })()
+            }
+            onCancel={() => setSettingsOpen(false)}
+          />
         </Sheet>
       )}
+
     </div>
   )
 }

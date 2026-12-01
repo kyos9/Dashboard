@@ -19,7 +19,8 @@ google_on = gl.google_on
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "src"
 POLICY = (FRONTEND / "pages" / "Policy.tsx").read_text(encoding="utf-8")
-DASHBOARD = (FRONTEND / "pages" / "Dashboard.tsx").read_text(encoding="utf-8")
+# 첫 화면(종목 0개) — PC · 폰 모두 DesktopFirstSteps (디자인 5차 ④)
+DASHBOARD = (FRONTEND / "components" / "home" / "DesktopFirstSteps.tsx").read_text(encoding="utf-8")
 
 
 def _flat(text: str) -> str:

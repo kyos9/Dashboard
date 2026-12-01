@@ -22,7 +22,7 @@ export function IosInstallHint({ onClose, onDismiss }: { onClose: () => void; on
         </div>
 
         <div className="install-hint-body">
-          <p>아이폰·아이패드는 사파리에서 직접 추가해야 합니다.</p>
+          <p>아이폰과 아이패드는 사파리에서 직접 추가해야 합니다.</p>
           <ol>
             <li>
               아래쪽 <strong>공유</strong> 버튼을 누릅니다 (네모에서 화살표가 올라오는 모양).

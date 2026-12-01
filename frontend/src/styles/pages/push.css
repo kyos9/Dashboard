@@ -1,9 +1,6 @@
 /* ---------- 알림 설정 (PushModal) ---------- */
 
 /* 없는 티커 주소 한 줄 — 아주 긴 주소도 가로로 넘치지 않게 (BCD 검토 참고) */
-.history-unknown {
-  overflow-wrap: break-word;
-}
 
 .push-modal {
   width: min(560px, 100%);
@@ -47,7 +44,9 @@
 .push-blocked {
   padding: 8px 12px;
   border-radius: var(--radius-sm);
+  border: 1px solid var(--amber-line);
   background: var(--amber-soft);
+  color: var(--amber);
   line-height: 1.55;
 }
 

@@ -22,8 +22,4 @@
 }
 
 /* 종목 검색은 후보 목록이 붙으므로 다른 입력보다 넓게 잡는다 */
-.field-wide {
-  grid-column: span 2;
-  min-width: 240px;
-}
 

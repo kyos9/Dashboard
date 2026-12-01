@@ -21,23 +21,23 @@ function dayText(iso: string): string {
 export function refreshLine(state: RefreshStatus): string {
   const market = MARKET_TEXT[state.market] ?? state.market
   const sources = state.providers.length
-    ? ` (시세 출처 ${state.providers.map((p) => PROVIDER_TEXT[p] ?? p).join('·')})`
+    ? ` (시세 출처 ${state.providers.map((p) => PROVIDER_TEXT[p] ?? p).join(', ')})`
     : ''
   if (!state.blocked) {
     const names = state.failed > 0 && state.failed_tickers.length ? ` (${state.failed_tickers.join(', ')})` : ''
-    return `${market}: ${when(state.at)} 받음 · ${state.total}종목 중 실패 ${state.failed}${names}`
+    return `${market}: ${when(state.at)} 받음, ${state.total}종목 중 실패 ${state.failed}${names}`
   }
   if (state.reason === 'stale' && state.failed === 0) {
     const day = state.latest_date ? dayText(state.latest_date) : '?'
     return `${market}: 받았지만 시세가 ${day}에 멈춰 있습니다${sources}`
   }
   const last = state.last_ok_at ? `마지막으로 받은 때 ${when(state.last_ok_at)}` : '아직 제대로 받은 적이 없습니다'
-  return `${market}: 막힘 — ${last} · ${when(state.at)}에 받으려 했으나 ${state.total}종목 중 ${state.failed}개 실패${sources}`
+  return `${market}: 막힘. ${last}, ${when(state.at)}에 받으려 했으나 ${state.total}종목 중 ${state.failed}개 실패${sources}`
 }
 
 /** 진단의 어느 칸을 봐야 하나 — ⋯ 의 점 풀이에 붙인다. 없으면 null */
 export function diagnosticsReason(backup: boolean, refresh: boolean): string | null {
-  if (backup && refresh) return '백업 · 시세 받기'
+  if (backup && refresh) return '백업, 시세 받기'
   if (backup) return '백업'
   if (refresh) return '시세 받기'
   return null

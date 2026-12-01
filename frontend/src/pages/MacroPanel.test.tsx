@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetPhone, pretendPhone } from '../test/phone'
 import { api } from '../api/client'
 import { AppStateProvider } from '../AppState'
 import { AuthGate } from '../components/AuthGate'
@@ -56,9 +57,12 @@ function mockMacro(overview: Partial<MacroOverview> = {}) {
   })
 }
 
+// 아래 시험은 예전 한 목록(폭 1100 이하 · 폰) — PC 목록 + 차트는 맨 아래 'PC 매크로' (디자인 5차 목업 06 나)
 beforeEach(() => {
   vi.restoreAllMocks()
+  pretendPhone()
 })
+afterEach(() => forgetPhone())
 
 describe('지표 카드', () => {
   it('값과 직전 대비 변화를 보여준다', async () => {
@@ -228,17 +232,20 @@ describe('지표 목록 (목업 13 ② — 카드 열두 장 대신 한 목록)'
       ],
     })
     renderPanel()
-    const list = await screen.findByRole('list')
-    expect(within(list).getAllByRole('listitem')).toHaveLength(3)
+    // 폰은 소제목 묶음(주식, 금리 …)마다 목록 — 줄은 묶음 순서대로 (디자인 5차 ④)
+    await screen.findByRole('list', { name: '금리' })
+    const items = () => [...document.querySelectorAll<HTMLElement>('.macro-list > li')]
+    expect(items()).toHaveLength(3)
     expect(document.querySelector('.macro-card')).toBeNull()
     // 공통 줄은 목록 위에 한 번
     expect(screen.getByText(/^\d+\/\d+ \d{2}:\d{2}에 받음 \(출처 fred_api\)$/)).toBeInTheDocument()
-    const rows = within(list).getAllByRole('listitem')
+    const [vix, dgs10] = items()
     // 같은 줄은 시각 · 출처를 다시 쓰지 않는다
-    expect(rows[0]).not.toHaveTextContent(/확인|fred_api/)
-    expect(rows[0]).toHaveTextContent('장기 금리의 기준')
+    expect(dgs10).not.toHaveTextContent(/확인|fred_api/)
+    expect(dgs10).toHaveTextContent('장기 금리의 기준')
     // 다른 줄만 그 줄에
-    expect(rows[2]).toHaveTextContent(/\d+\/\d+ \d{2}:\d{2} 확인, 출처 yahoo/)
+    expect(vix).toHaveTextContent(/\d+\/\d+ \d{2}:\d{2} 확인, 출처 yahoo/)
+    const rows = items()
     // 띄어 쓴 가운뎃점으로 잇지 않는다
     for (const row of rows) expect(row.textContent).not.toMatch(/ · /)
   })
@@ -251,9 +258,9 @@ describe('지표 목록 (목업 13 ② — 카드 열두 장 대신 한 목록)'
       ],
     })
     renderPanel()
-    const rows = within(await screen.findByRole('list')).getAllByRole('listitem')
-    expect(rows[0]).toHaveTextContent('소비자 물가, 2026년 10월분')
-    expect(rows[1]).not.toHaveTextContent(/일간/)
+    const cpi = within(await screen.findByRole('list', { name: '그 밖' })).getAllByRole('listitem')[0]
+    expect(cpi).toHaveTextContent('소비자 물가, 2026년 10월분')
+    expect(within(screen.getByRole('list', { name: '금리' })).getAllByRole('listitem')[0]).not.toHaveTextContent(/일간/)
   })
 
   it('줄 단추의 읽는 이름에 풀이 · 값 · 변화가 같이 — 누르면 차트', async () => {
@@ -415,7 +422,7 @@ describe('홈에 올리는 ☆', () => {
     expect(screen.queryByRole('button', { name: /장단기 금리차/ })).toBeNull()
   })
 
-  it('★ 켠 지표는 맨 위 "내 지표"로 모이고 나머지는 "모든 지표" — 홈에 올리던 뜻은 없어졌다 (목업 14 ① 가)', async () => {
+  it('★ 켠 지표는 맨 위 "내 지표"로 모이고 나머지는 소제목 묶음 — 홈에 올리던 뜻은 없어졌다 (목업 14 ① 가)', async () => {
     mockMacro({
       series: [series({ code: 'DGS10', name: '미 10년물 금리' }), series({ code: 'VIX', name: 'VIX' })],
       pinned: ['VIX'],
@@ -423,7 +430,7 @@ describe('홈에 올리는 ☆', () => {
     renderPanel()
     const mine = await screen.findByRole('list', { name: '내 지표' })
     expect(within(mine).getAllByRole('listitem').map((li) => li.querySelector('b')?.firstChild?.textContent)).toEqual(['VIX'])
-    const all = screen.getByRole('list', { name: '모든 지표' })
+    const all = screen.getByRole('list', { name: '금리' })
     expect(within(all).getAllByRole('listitem').map((li) => li.querySelector('b')?.firstChild?.textContent)).toEqual(['미 10년물 금리'])
     expect(within(mine).getByRole('button', { name: 'VIX 내 지표로' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByText(/홈 화면/)).toBeNull()
@@ -432,7 +439,7 @@ describe('홈에 올리는 ☆', () => {
   it('★ 을 하나도 안 켰으면 "내 지표" 칸 없이 한 목록 — 별을 누르면 무엇이 되는지 한 줄', async () => {
     mockMacro({ pinned: [] })
     renderPanel()
-    expect(await screen.findByRole('list', { name: '지표' })).toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: '금리' })).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: '내 지표' })).toBeNull()
     expect(screen.getByText(/★ 을 누르면 그 지표가 맨 위 “내 지표”로 모입니다/)).toBeInTheDocument()
   })
@@ -457,7 +464,7 @@ describe('장단기 금리차 — 장식 없이 (목업 13 ④)', () => {
     mockMacro({ term_spread: { value: 0.28, as_of: '2026-11-18', long_code: 'DGS10', short_code: 'DGS2' } })
     renderPanel()
     const line = (await screen.findByText(/장단기 금리차 \+0\.28%p/)).closest('.callout')!
-    expect(line).toHaveTextContent('장단기 금리차 +0.28%p, 정상(장기 > 단기) (2026-11-18 기준)')
+    expect(line).toHaveTextContent('장단기 금리차 +0.28%p, 정상 (2026-11-18 기준)')
     expect(line.textContent).not.toMatch(/📐|DGS10| — /)
     // 날짜는 한 덩어리 — "(2026-" / "11-18 기준)"으로 갈라졌다 (검토 6 조건 4)
     expect(within(line as HTMLElement).getByText('(2026-11-18 기준)')).toHaveClass('nowrap')
@@ -500,7 +507,7 @@ describe('화면 전체', () => {
     renderPanel()
 
     expect(
-      await screen.findByText('여기 숫자는 매수·매도 시그널에 들어가지 않습니다.'),
+      await screen.findByText('여기 숫자는 매수, 매도 시그널에 들어가지 않습니다.'),
     ).toBeInTheDocument()
   })
 
@@ -538,7 +545,7 @@ describe('화면 전체', () => {
     renderPanel()
 
     await screen.findByText('미 10년물 금리')
-    await user.click(screen.getByRole('button', { name: '지금 받아오기' }))
+    await user.click(screen.getByRole('button', { name: '갱신' }))
 
     expect(refresh).toHaveBeenCalled()
     expect(api.getMacro).toHaveBeenCalledTimes(2)
@@ -867,9 +874,9 @@ describe('예상치 — 줄에는 한 마디, 입력은 차트 창 안 (목업 1
     // 다른 칸으로 옮긴 뒤 화면을 다시 읽는다(받아오기 — 누름은 포커스를 옮기지 않는 이벤트로)
     screen.getByRole('button', { name: '미 10년물 금리 내 지표로' }).focus()
     const calls = vi.mocked(api.getMacro).mock.calls.length
-    fireEvent.click(screen.getByRole('button', { name: '지금 받아오기' }))
+    fireEvent.click(screen.getByRole('button', { name: '갱신' }))
     await waitFor(() => expect(vi.mocked(api.getMacro).mock.calls.length).toBeGreaterThan(calls))
-    await waitFor(() => expect(screen.getByRole('button', { name: '지금 받아오기' })).not.toBeDisabled())
+    await waitFor(() => expect(screen.getByRole('button', { name: '갱신' })).not.toBeDisabled())
     expect(screen.getByRole('button', { name: '미 10년물 금리 내 지표로' })).toHaveFocus()
   })
 
@@ -1036,11 +1043,11 @@ describe('손님·사용자·관리자', () => {
     )
     expect(await screen.findByText('CPI')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /내 지표로/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '지금 받아오기' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '갱신' })).not.toBeInTheDocument()
     expect(screen.queryByRole('list', { name: '내 지표' })).toBeNull()
-    expect(screen.getByRole('list', { name: '지표' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: '물가' })).toBeInTheDocument()
     // AI 는 자기 키로 쓰는 사람만 — 손님에게는 버튼이 없다
-    expect(screen.queryByRole('button', { name: 'AI 매크로 정리' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'AI 정리' })).not.toBeInTheDocument()
     vi.spyOn(api, 'getMacroHistory').mockResolvedValue({ code: 'CPIAUCSL', name: 'CPI', unit: 'percent', transform: 'none', transform_label: null, points: [] })
     await userEvent.click(screen.getByRole('button', { name: /^CPI, .* — 차트$/ }))
     expect(within(await screen.findByRole('dialog')).queryByRole('button', { name: '예상치 입력' })).toBeNull()
@@ -1050,9 +1057,9 @@ describe('손님·사용자·관리자', () => {
     const analyze = vi.spyOn(api, 'aiAnalyzeStream')
     renderAs({ authenticated: true, user: { email: 'f@x.y', name: '친구', is_owner: false } })
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'AI 매크로 정리' }))
+    await user.click(await screen.findByRole('button', { name: 'AI 정리' }))
     const dialog = await screen.findByRole('dialog', { name: 'AI 매크로 정리' })
-    expect(within(dialog).getByText(/앞으로의 방향은 점치지 않도록/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/앞으로의 방향은 점치지 않습니다/)).toBeInTheDocument()
     expect(analyze).not.toHaveBeenCalled()
     await user.click(within(dialog).getByRole('button', { name: '닫기' }))
     expect(screen.queryByRole('dialog', { name: 'AI 매크로 정리' })).not.toBeInTheDocument()
@@ -1062,7 +1069,7 @@ describe('손님·사용자·관리자', () => {
     renderAs({ authenticated: true, user: { email: 'f@x.y', name: '친구', is_owner: false } })
     expect(await screen.findByText('CPI')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'CPI 내 지표로' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '지금 받아오기' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '갱신' })).not.toBeInTheDocument()
     // 차트 창을 열어도 예상치 입력이 없다
     vi.spyOn(api, 'getMacroHistory').mockResolvedValue({ code: 'CPIAUCSL', name: 'CPI', unit: 'percent', transform: 'none', transform_label: null, points: [] })
     await userEvent.click(screen.getByRole('button', { name: /^CPI, .* — 차트$/ }))
@@ -1073,10 +1080,37 @@ describe('손님·사용자·관리자', () => {
     renderAs({ authenticated: true, user: { email: 'me@x.y', name: '나', is_owner: true } })
     expect(await screen.findByText('CPI')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'CPI 내 지표로' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '지금 받아오기' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '갱신' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '예상치 입력' })).not.toBeInTheDocument()
     vi.spyOn(api, 'getMacroHistory').mockResolvedValue({ code: 'CPIAUCSL', name: 'CPI', unit: 'percent', transform: 'none', transform_label: null, points: [] })
     await userEvent.click(screen.getByRole('button', { name: /^CPI, .* — 차트$/ }))
     expect(within(await screen.findByRole('dialog')).getByRole('button', { name: '예상치 입력' })).toBeInTheDocument()
+  })
+})
+
+describe('PC 매크로 — 목록 + 차트 (디자인 5차 목업 06 나)', () => {
+  it('왼쪽은 내 지표와 묶음 목록, 오른쪽은 고른 지표의 차트 · 숫자 넷 — 창은 뜨지 않는다', async () => {
+    forgetPhone()
+    mockMacro()
+    vi.spyOn(api, 'getMacroHistory').mockResolvedValue({
+      code: 'DGS10',
+      name: '미 10년물 금리',
+      unit: 'percent',
+      transform: 'none',
+      transform_label: null,
+      points: [
+        { as_of: '2025-11-20', value: 4.0 },
+        { as_of: '2026-11-20', value: 4.2 },
+      ],
+    })
+    const user = userEvent.setup()
+    renderPanel()
+    const list = await screen.findByRole('listbox', { name: '지표' })
+    expect(screen.getByRole('region', { name: '국면' })).toHaveTextContent('여기 숫자는 매수, 매도 시그널에 들어가지 않습니다.')
+    await user.click(within(list).getByRole('button', { name: /^미 10년물 금리(?! 내 지표로)/ }))
+    const detail = await screen.findByRole('article', { name: '미 10년물 금리 차트' })
+    await waitFor(() => expect(detail).toHaveTextContent('1년 전4.00%'))
+    expect(within(detail).getByRole('button', { name: '5년' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })

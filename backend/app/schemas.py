@@ -732,6 +732,8 @@ class PerRange(BaseModel):
     min: float
     max: float
     median: float
+    # 지난 기간 날마다 PER 의 평균 (적자인 날 뺌)
+    mean: Optional[float] = None
     current: Optional[float] = None
     # 지난 기간 중 지금 PER 이하였던 날의 비율 (%)
     position_pct: Optional[float] = None
@@ -772,6 +774,8 @@ class FundamentalsOut(BaseModel):
     metrics: list[FundamentalMetric] = []
     per_range: Optional[PerRange] = None
     quarters: list[FundamentalQuarter] = []
+    # 최근 회계연도 (연간 보고서의 1년 값) — 행 모양은 분기와 같다. 목록 응답에는 빈다
+    years: list[FundamentalQuarter] = []
 
 
 # --- AI 정리 (3c) -----------------------------------------------------------

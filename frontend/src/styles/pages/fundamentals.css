@@ -84,152 +84,8 @@
 }
 
 /* PER 한눈에 — 모든 종목을 같은 로그 눈금 위에. 이름 · 그래프 · 값 세 칸. */
-.per-chart-head {
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-
-.per-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 0 0 8px;
-}
-
-.per-key-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.per-key-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.per-key-median {
-  width: 2px;
-  height: 12px;
-  background: var(--text-faint);
-}
-
-.per-key-track {
-  width: 22px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border-strong, var(--border));
-}
-
-.per-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.per-row,
-.per-axis {
-  display: grid;
-  grid-template-columns: minmax(96px, 10rem) minmax(0, 1fr) minmax(120px, 12rem);
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-}
-
-.per-row {
-  position: relative;
-  padding: 8px 8px;
-  background: none;
-  border: 0;
-  border-radius: 8px;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.per-row:hover,
-.per-row:focus-visible {
-  background: var(--panel-soft);
-}
-
-.per-row-name {
-  font-weight: 600;
-  overflow-wrap: break-word;
-}
-
-.per-row-value {
-  font-size: var(--fs-sub);
-  overflow-wrap: break-word;
-}
-
-.per-row-plot {
-  position: relative;
-  height: 18px;
-  margin: 0 8px;
-}
-
-.per-grid {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--border);
-  opacity: 0.6;
-}
-
-.per-bar {
-  position: absolute;
-  top: 7px;
-  height: 4px;
-  min-width: 4px;
-  border-radius: 2px;
-  background: var(--border-strong, var(--border));
-}
-
-.per-axis {
-  padding: 0 8px;
-}
-
-.per-axis-ticks {
-  position: relative;
-  height: 16px;
-  margin: 0 8px;
-  font-family: var(--font-num);
-  font-size: var(--fs-caption);
-  color: var(--text-faint);
-}
-
-.per-axis-ticks span {
-  position: absolute;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
 
 /* 폰 — 이름과 값을 한 줄에, 그래프는 그 아래 전체 폭 */
-@media (max-width: 640px) {
-  .per-row,
-  .per-axis {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 8px;
-  }
-
-  .per-row-plot,
-  .per-axis-ticks {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .per-row-value {
-    text-align: right;
-  }
-
-  .per-axis .per-row-name,
-  .per-axis .per-row-value {
-    display: none;
-  }
-}
 
 .fund-table {
   width: 100%;
@@ -268,57 +124,6 @@
 }
 
 /* "재무" 화면 목록 — PC 는 한 표. 칸이 많아 좁으면 표 안에서만 옆으로 민다 (페이지는 안 밀린다) */
-.fund-list {
-  min-width: 1080px;
-}
-
-.fund-list td,
-.fund-list thead th {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.fund-list thead th:first-child,
-.fund-list th[scope='row'] {
-  text-align: left;
-}
-
-.fund-list thead th {
-  word-break: keep-all;
-}
-
-.fund-list th[scope='row'] {
-  min-width: 120px;
-  white-space: normal;
-}
-
-.fund-list th[scope='row'] .hint {
-  display: block;
-  font-weight: 400;
-  font-size: var(--fs-caption);
-}
-
-.fund-foot {
-  margin-top: 8px;
-  overflow-wrap: break-word;
-}
-
-.fund-hidden {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.fund-hidden li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  overflow-wrap: break-word;
-}
 
 /* 폰에서는 여섯 칸이 한 줄에 안 들어간다 — 분기마다 작은 카드로 펼친다 */
 @media (max-width: 640px) {
@@ -366,56 +171,233 @@
 }
 
 /* 폰에서는 종목마다 카드 — 이름 줄 밑에 지표가 두 칸씩 */
-@media (max-width: 640px) {
-  .fund-list {
-    min-width: 0;
-  }
 
-  .fund-list thead {
-    display: none;
-  }
-
-  .fund-list,
-  .fund-list tbody {
-    display: block;
-  }
-
-  .fund-list tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px 16px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .fund-list th,
-  .fund-list td {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 2px 0;
-    border: none;
-    white-space: normal;
-    overflow-wrap: break-word;
-  }
-
-  .fund-list th[scope='row'] {
-    grid-column: 1 / -1;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 2px 8px;
-    padding-bottom: 4px;
-  }
-
-  .fund-list th[scope='row'] .hint {
-    display: inline;
-  }
-
-  .fund-list td::before {
-    content: attr(data-label);
-    color: var(--text-faint);
-    font-family: var(--font-sans);
-  }
+/* ── PC 재무 (디자인 5차 목업 04 나 · 04c) — 홈 시그널 탭의 sig-panel · sig-list · sig-detail 을 같이 쓴다 ── */
+.sig-panel.fd-panel {
+  grid-template-columns: 240px 1fr;
 }
 
+button.sig-item.fd-item {
+  font-weight: 600;
+  white-space: normal;
+  text-align: left;
+}
+
+button.sig-item.fd-item.active {
+  color: var(--accent);
+}
+
+button.sig-item.fd-item.off {
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+.fd-lists {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fd-group-title {
+  margin: 24px 0 8px 4px;
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.fd-detail .sig-detail-head {
+  align-items: baseline;
+}
+
+.fd-empty {
+  margin-top: 14px;
+}
+
+.fd-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.fd-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.fd-card h4 {
+  margin: 0;
+  padding: 9px 14px;
+  font-size: 14px;
+  background: var(--panel-soft);
+}
+
+.fd-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fd-card li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.fd-card li span {
+  color: var(--text-dim);
+}
+
+.fd-card li b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-sec {
+  margin-top: 16px;
+}
+
+.fd-sec h4 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.fd-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.fd-line h4 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.fd-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.fd-sec-head h4 {
+  margin: 0;
+}
+
+.seg.fd-seg > button {
+  min-height: 30px;
+  padding: 0 14px;
+}
+
+.seg.fd-seg > button.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+
+.fd-table-wrap {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: auto;
+}
+
+.fd-quarters {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.fd-quarters th,
+.fd-quarters td {
+  padding: 8px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fd-quarters thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: var(--panel-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.fd-quarters thead th:first-child,
+.fd-quarters tbody th {
+  text-align: left;
+  padding-left: 16px;
+}
+
+.fd-quarters tbody tr + tr > * {
+  border-top: 1px solid var(--border);
+}
+
+.fd-quarters tbody th {
+  font-weight: 600;
+}
+
+.fd-quarters tbody th small,
+.fd-quarters td small {
+  display: block;
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+.fd-quarters td b {
+  display: block;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-quarters td small {
+  margin-top: 2px;
+}
+
+.fd-quarters td small em {
+  font-style: normal;
+}
+
+/* 실적 머리의 "최근 분기 …" 와 아래 "더보기" (주인 요청) */
+.fd-sec-head h4 .fd-latest {
+  margin-left: 10px;
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  color: var(--text-dim);
+}
+.fd-more {
+  display: block;
+  margin: 10px auto 0;
+  font-size: var(--fs-sub);
+}
+
+/* 폰 재무 목록 (디자인 5차 ④ 목업 16 ⑤) — 흰 상자 안 두 줄 목록, 재무 없는 종목은 띄워서 따로 */
+.phone-list.phone-card-list {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.phone-card-list .pl-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.phone-card-list .pl-open > .icon {
+  flex: none;
+  color: var(--text-faint);
+}
+.phone-card-list span.pl-open .pl-sub {
+  white-space: normal;
+}

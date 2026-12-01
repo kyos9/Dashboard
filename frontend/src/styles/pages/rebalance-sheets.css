@@ -272,3 +272,177 @@ button.order-row:hover {
 .order-trade-toggle {
   white-space: nowrap;
 }
+
+/* ---- PC 가운데 창 셋 (디자인 5차 목업 07 가) ---- */
+.target-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.target-table th,
+.target-table td {
+  padding: 5px 8px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: var(--fs-body);
+}
+.target-table .l {
+  text-align: left;
+}
+.target-table thead th {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.target-table thead .hint {
+  font-weight: 400;
+}
+.target-table tbody th {
+  font-weight: 700;
+}
+.target-table tbody tr + tr > * {
+  border-top: 1px solid var(--border);
+}
+.target-table .input-with-button {
+  justify-content: center;
+}
+.target-table input {
+  width: 76px;
+}
+.target-table tr.dirty input:focus,
+.target-table tr.dirty .input-with-button input {
+  border-color: var(--accent);
+}
+
+.records-sheet.sheet-center .review-panel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.records-sheet.sheet-center .review-head {
+  flex: 1;
+}
+.records-sheet.sheet-center .record-row {
+  flex: 0 1 380px;
+  margin: 0;
+}
+
+.settings-sheet.sheet-center {
+  width: min(760px, calc(100vw - 48px));
+}
+/* 목업 15 가 줄 목록 — 왼쪽 이름과 짧은 풀이, 오른쪽 고치는 칸, 위에서 아래로 한 줄씩 */
+.settings-form {
+  display: flex;
+  flex-direction: column;
+}
+.sf-sec {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.sf-sec:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.sf-key h4 {
+  margin: 0 0 4px;
+  font-size: var(--fs-body);
+}
+.sf-key .hint {
+  margin: 0;
+}
+.sf-ctl .hint {
+  margin: 6px 0 0;
+}
+.sf-seg {
+  margin-bottom: 8px;
+}
+.sf-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sf-row input {
+  width: 150px;
+  flex: 0 0 150px;
+}
+.sf-k {
+  flex: 0 0 2.6em;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+.sf-tag {
+  margin: 0 !important;
+}
+.target-table .input-with-button {
+  display: inline-flex;
+  flex-wrap: nowrap;
+}
+.target-table .input-with-button input {
+  width: 76px;
+  flex: 0 0 76px;
+  min-height: 34px;
+}
+.sf-seg > button {
+  min-height: 36px;
+  min-width: 52px;
+  white-space: nowrap;
+}
+/* 고른 것이 흐려 보여 골라진 것인지 몰랐다(주인) — 설정 창에서는 채워서 */
+.settings-form .seg.sf-seg > button.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+/* 현금과 환율 칸은 둘씩 나란히: 창이 길어 아래가 가려지지 않게 */
+.sf-pairs {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0 20px;
+}
+.sf-pairs .sf-row input {
+  width: 120px;
+  flex: 0 0 120px;
+}
+
+/* 폰 · 좁은 화면 — 설정 창은 아래 시트, 줄마다 이름과 풀이 위 · 고치는 칸 아래 (목업 16 ⑧) */
+@media (max-width: 1100px) {
+  .sf-sec {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sf-key {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .sf-key .hint {
+    text-align: right;
+  }
+  .sf-pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  .sf-row {
+    flex-wrap: nowrap;
+  }
+  .sf-row .sf-k {
+    flex: 0 0 auto;
+    min-width: 1.4em;
+  }
+  .sf-pairs .sf-row input,
+  .sf-row input {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .sf-row input[type='date'] {
+    flex: 0 1 170px;
+  }
+}

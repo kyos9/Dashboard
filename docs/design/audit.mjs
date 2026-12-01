@@ -59,159 +59,96 @@ function conditions() {
    who: 누구로 들어가나 (null = 손님). path: 주소. act: 열고 나서 할 일(팝업 열기 등). */
 
 // 2차: 폰 시그널 보기는 보기·설정 단추를 "보기·설정 ⋯" 안에 접는다(주인 결정). 접혀 있으면 펴고 누른다
-async function clickViewTool(page, name, exact = false) {
-  const target = page.getByRole('button', { name, exact }).first()
-  if (!(await target.isVisible().catch(() => false))) {
-    const fold = page.getByRole('button', { name: /^보기·설정/ })
-    if (await fold.count()) await fold.first().click()
-  }
-  await page.getByRole('button', { name, exact }).first().click()
+const clickExact = (name) => async (page) => {
+  await page.getByRole('button', { name, exact: true }).first().click()
 }
 
-const clickText = (re) => async (page) => {
-  await page.getByRole('button', { name: re }).first().click()
-}
-// 4차 묶음 2: 머리줄 ⋯ 메뉴는 설정 탭(/settings)이 되었다 — 설정 줄을 누른다
 async function openMenu(page, label) {
   await page.locator('.settings-row', { has: page.locator('.settings-label', { hasText: label }) }).first().click()
 }
 
 const SCREENS = [
+  // 디자인 5차: 종목 탭(/stocks)과 예전 폰 홈 · 시그널 보기가 없어졌다. 홈은 보기 탭 셋(?view=watch · signal),
+  // 종목은 홈 목록에서 종목 안(/stocks/:ticker)으로. narrowOnly = 폭 1100 이하에서만 있는 것(탭 · 창)
+  // 손님 · 처음 온 사람
   { name: 'guest-home', who: null, path: '/' },
+  { name: 'guest-fundamentals', who: null, path: '/fundamentals' },
   { name: 'guest-rebalance', who: null, path: '/rebalance' },
   { name: 'guest-macro', who: null, path: '/macro' },
+  { name: 'guest-settings', who: null, path: '/settings' },
+  { name: 'policy', who: null, path: '/policy' },
   { name: 'pending', who: 'pending@example.com', path: '/' },
-  { name: 'new-dashboard', who: 'new@example.com', path: '/' },
-  { name: 'new-stocks', who: 'new@example.com', path: '/stocks' },
-  { name: 'friend-dashboard', who: 'friend@example.com', path: '/' },
-  { name: 'dash-portfolio', who: 'owner@example.com', path: '/', view: 'portfolio' },
-  { name: 'dash-signal', who: 'owner@example.com', path: '/', view: 'signal' },
-  {
-    name: 'dash-holding-open',
-    phoneOnly: true, // PC 는 표라 펼칠 줄이 없다
-    who: 'owner@example.com',
-    path: '/',
-    view: 'portfolio',
-    act: async (page) => page.locator('.holding-toggle').nth(1).click(),
-  },
+  { name: 'new-home', who: 'new@example.com', path: '/' },
+  { name: 'new-fundamentals', who: 'new@example.com', path: '/fundamentals' },
+  { name: 'new-rebalance', who: 'new@example.com', path: '/rebalance' },
+  { name: 'friend-home', who: 'friend@example.com', path: '/' },
+  // 홈 보기 탭 셋
+  { name: 'home-held', who: 'owner@example.com', path: '/' },
+  { name: 'home-watch', who: 'owner@example.com', path: '/?view=watch' },
+  { name: 'home-signal', who: 'owner@example.com', path: '/?view=signal' },
+  { name: 'home-edit', who: 'owner@example.com', path: '/', act: clickExact('종목 수정') },
+  { name: 'modal-add', who: 'owner@example.com', path: '/', act: clickExact('종목 추가') },
   {
     name: 'modal-stock-edit',
     who: 'owner@example.com',
     path: '/',
-    view: 'portfolio',
-    act: clickText(/종목 한 번에 수정/),
+    act: async (page) => {
+      await clickExact('종목 수정')(page)
+      await page.getByRole('checkbox', { name: /고르기$/ }).nth(1).check()
+      await page.getByRole('button', { name: /^수정 \(/ }).click()
+    },
   },
   {
     name: 'modal-chart',
+    pcOnly: true, // 폰은 이름을 누르면 종목 안으로 간다
     who: 'owner@example.com',
     path: '/',
-    view: 'signal',
     act: async (page) => {
       await page.locator('button.stock-name').first().click()
       await page.waitForSelector('canvas', { timeout: 15000 }).catch(() => {})
     },
   },
-  // 4차 묶음 2: AI 정리는 창이 아니라 화면
+  { name: 'modal-thresholds', who: 'owner@example.com', path: '/?view=signal', act: clickExact('기준') },
+  // 조건이 하나 늘었다고 가정 (PROMPT 0장) — 규칙과 카드 응답에 긴 이름의 매수 조건을 하나 더한다.
+  // DOM 에 끼워 넣지 않고 응답을 바꾼다: 칸 없는 조건이 그려지지 않는 문제(cond-missing)까지 잡으려고
+  { name: 'home-watch-xcond', who: 'owner@example.com', path: '/?view=watch', xcond: true },
+  { name: 'home-signal-xcond', who: 'owner@example.com', path: '/?view=signal', xcond: true },
+  // AI 정리 화면
   { name: 'ai-portfolio', who: 'owner@example.com', path: '/ai/portfolio' },
   { name: 'ai-watchlist', who: 'owner@example.com', path: '/ai/watchlist' },
-  { name: 'settings', who: 'owner@example.com', path: '/settings' },
-  { name: 'guest-settings', who: null, path: '/settings' },
-  { name: 'fundamentals', who: 'owner@example.com', path: '/fundamentals' },
-  { name: 'rebalance', who: 'owner@example.com', path: '/rebalance' },
-  { name: 'macro', who: 'owner@example.com', path: '/macro' },
-  // 4차 묶음 3: 차트 탭(/history)은 종목 안의 탭이 됐다 — 종목 안(/stocks/:ticker)의 탭 넷을 잰다
+  // 종목 안 — 이름이 가장 긴 종목(TIGER 미국필라델피아…)으로, 머리와 탭이 좁은 폭에서 깨지는지
   { name: 'stock-detail', who: 'owner@example.com', path: '/stocks/AAPL' },
+  { name: 'stock-detail-long', who: 'owner@example.com', path: '/stocks/381180.KS' },
   ...['신호', '재무', '보유'].map((tab) => ({
     name: `stock-detail-${{ 신호: 'signal', 재무: 'fund', 보유: 'holding' }[tab]}`,
+    narrowOnly: true, // PC 종목 안은 두 단이라 탭이 없다
     who: 'owner@example.com',
-    path: '/stocks',
+    path: tab === '재무' ? '/stocks/AAPL' : '/stocks/381180.KS',
     act: async (page) => {
-      // 이름이 가장 긴 종목(TIGER 미국필라델피아…)으로 — 머리·탭이 좁은 폭에서 깨지는지
-      await page.locator('a.stock-row', { hasText: 'TIGER' }).first().click()
       await page.waitForSelector('[role=tab]')
       await page.getByRole('tab', { name: new RegExp('^' + tab) }).click()
     },
   })),
-  {
-    name: 'stocks-card',
-    who: 'owner@example.com',
-    path: '/stocks',
-    act: async (page) => {
-      const more = page.getByRole('button', { name: '보기·설정' })
-      if (await more.isVisible().catch(() => false)) await more.click()
-      await page.getByRole('button', { name: '카드 보기' }).click()
-      await page.waitForTimeout(800)
-    },
-  },
-  {
-    name: 'stocks-sheet',
-    who: 'owner@example.com',
-    path: '/stocks',
-    act: async (page) => {
-      await page.getByPlaceholder(/종목 이름이나 코드/).fill('삼성')
-      await page.locator('.symbol-option').nth(2).click()
-      await page.waitForSelector('.add-sheet')
-    },
-  },
-  { name: 'stocks', who: 'owner@example.com', path: '/stocks' },
-  { name: 'policy', who: null, path: '/policy' },
-  // 2차에서 더한 화면 — 차트 팝업의 다른 탭, 카드 보기, 시그널 기준, 매크로 차트, 종목 설정 표
-  {
-    name: 'dash-signal-cards',
-    who: 'owner@example.com',
-    path: '/',
-    view: 'signal',
-    act: async (page) => clickViewTool(page, '카드 보기', true),
-  },
-  {
-    name: 'dash-signal-edit',
-    who: 'owner@example.com',
-    path: '/',
-    view: 'signal',
-    act: async (page) => clickViewTool(page, /종목 설정/),
-  },
-  {
-    name: 'modal-thresholds',
-    who: 'owner@example.com',
-    path: '/',
-    view: 'signal',
-    act: async (page) => clickViewTool(page, /^시그널 기준/),
-  },
+  // 재무
+  { name: 'fundamentals', who: 'owner@example.com', path: '/fundamentals' },
+  { name: 'fundamentals-detail', who: 'owner@example.com', path: '/fundamentals?ticker=AAPL' },
+  // 리밸런싱 — 창 셋
+  { name: 'rebalance', who: 'owner@example.com', path: '/rebalance' },
   ...[
-    ['modal-chart-fund', /재무/],
-    ['modal-chart-ai', /AI/],
-  ].map(([name, tab]) => ({
+    ['modal-rb-targets', '목표 수정'],
+    ['modal-rb-records', '리뷰 기록'],
+    ['modal-rb-settings', '설정'],
+  ].map(([name, label]) => ({
     name,
     who: 'owner@example.com',
-    path: '/',
-    view: 'signal',
-    act: async (page) => {
-      // 재무 탭은 재무가 있는 종목에만 있다(ETF 는 없다) — 탭이 있는 종목을 찾을 때까지 연다
-      const names = page.locator('button.stock-name')
-      for (let i = 0, n = await names.count(); i < n; i++) {
-        await names.nth(i).click()
-        await page.waitForSelector('[role=dialog] [role=tab]', { timeout: 15000 })
-        // 4차 묶음 3: AI 분석은 탭이 아니라 아래 한 줄(단추)
-        const want = page.locator('[role=dialog]').getByRole(String(tab) === String(/AI/) ? 'button' : 'tab', { name: tab })
-        if (await want.count()) return want.first().click()
-        await page.locator('[role=dialog]').getByRole('button', { name: '닫기' }).first().click()
-      }
-    },
+    path: '/rebalance',
+    act: async (page) => page.locator('.rb-tools').getByRole('button', { name: label, exact: true }).click(),
   })),
-  // 조건이 하나 늘었다고 가정 (PROMPT 0장) — 규칙과 카드 응답에 긴 이름의 매수 조건을 하나 더한다.
-  // DOM 에 끼워 넣지 않고 응답을 바꾼다: 칸 없는 조건이 그려지지 않는 문제(cond-missing)까지 잡으려고
-  ...['dash-signal', 'dash-signal-cards'].map((base) => ({
-    name: base + '-xcond',
-    who: 'owner@example.com',
-    path: '/',
-    view: 'signal',
-    xcond: true,
-    act: base.endsWith('cards')
-      ? async (page) => clickViewTool(page, '카드 보기', true)
-      : undefined,
-  })),
+  // 매크로 — PC 는 목록 옆에 차트, 폭 1100 이하는 줄을 누르면 차트 창
+  { name: 'macro', who: 'owner@example.com', path: '/macro' },
   {
     name: 'modal-macro-chart',
+    narrowOnly: true,
     who: 'owner@example.com',
     path: '/macro',
     act: async (page) => {
@@ -219,11 +156,15 @@ const SCREENS = [
       await page.waitForSelector('canvas', { timeout: 15000 }).catch(() => {})
     },
   },
-  { name: 'menu-display', who: 'owner@example.com', path: '/settings', act: (p) => openMenu(p, '화면') },
-  { name: 'menu-ai-key', who: 'owner@example.com', path: '/settings', act: (p) => openMenu(p, 'AI 키') },
-  { name: 'menu-push', who: 'owner@example.com', path: '/settings', act: (p) => openMenu(p, '알림') },
-  { name: 'menu-diagnostics', who: 'owner@example.com', path: '/settings', act: (p) => openMenu(p, '서버 상태') },
-  { name: 'menu-users', who: 'owner@example.com', path: '/settings', act: (p) => openMenu(p, '사용자') },
+  // 설정 — PC 는 한 장(왼쪽 목차), 폭 1100 이하는 줄마다 창
+  { name: 'settings', who: 'owner@example.com', path: '/settings' },
+  ...[
+    ['menu-display', '화면'],
+    ['menu-ai-key', 'AI 키'],
+    ['menu-push', '알림'],
+    ['menu-diagnostics', '서버 상태'],
+    ['menu-users', '사용자'],
+  ].map(([name, label]) => ({ name, narrowOnly: true, who: 'owner@example.com', path: '/settings', act: (p) => openMenu(p, label) })),
 ]
 
 /* ---------- 브라우저 안에서 재는 것 ---------- */
@@ -624,35 +565,31 @@ async function routeExtraCondition(page) {
   })
 }
 
-// 카드마다 그려진 매수 조건 칩 수가 규칙의 조건 수와 같은가 + 카드 높이
+// 매수 조건 칸 수가 규칙의 조건 수와 같은가 (디자인 5차 — 카드 보기는 없어졌다)
+// 관심 표: 줄마다 점(.cond-dots i), 시그널 탭(PC): 매수 조건 카드의 줄(.sig-card.buy .sig-line)
 async function cardChecks(page) {
   return page.evaluate(async () => {
-    // 시그널 카드만(매크로 카드도 .stock-card 다) — 그 밖의 화면에서는 규칙을 받지 않는다(손님은 401)
-    // 폰의 접힌 카드(.folded)는 조건 칩을 그리지 않는다 — 펼친 카드만 잰다 (4차 묶음 2 재검토 조건 2)
-    const cards = [...document.querySelectorAll('article.stock-card[data-ticker]:not(.folded)')].filter((c) => c.getBoundingClientRect().height > 0)
-    if (!cards.length && !document.querySelector('.cond-mark')) return { issues: [], heights: [] }
+    const visible = (el) => el.getBoundingClientRect().height > 0
+    const dots = [...document.querySelectorAll('.cond-dots')].filter(visible)
+    const buyCards = [...document.querySelectorAll('.sig-card.buy')].filter(visible)
+    if (!dots.length && !buyCards.length) return { issues: [], heights: [] }
     let want = null
     try {
       const rules = await (await fetch('/api/signal-rules')).json()
       want = rules.rules?.find((r) => r.key === 'buy')?.conditions.length ?? null
     } catch {}
     const issues = []
-    // 표 보기: 줄마다 조건 표시(.cond-mark) 수
-    const rows = [...document.querySelectorAll('tr[data-ticker], tbody tr')].filter(
-      (tr) => tr.querySelector('.cond-mark') && tr.getBoundingClientRect().height > 0,
-    )
-    for (const tr of rows) {
-      const got = tr.querySelectorAll('.cond-mark').length
-      if (want !== null && got !== want)
-        issues.push({ check: 'cond-missing', where: 'tr', text: tr.dataset.ticker || tr.textContent.trim().slice(0, 20), got, want })
+    if (want === null) return { issues, heights: [] }
+    for (const d of dots) {
+      const got = d.querySelectorAll('i').length
+      const tr = d.closest('tr')
+      if (got !== want) issues.push({ check: 'cond-missing', where: 'tr .cond-dots', text: tr?.dataset.ticker || '', got, want })
     }
-    for (const c of cards) {
-      const got = c.querySelectorAll('.cond').length
-      if (want !== null && got !== want)
-        issues.push({ check: 'cond-missing', where: 'article.stock-card', text: c.dataset.ticker || '', got, want })
+    for (const c of buyCards) {
+      const got = c.querySelectorAll('.sig-line').length
+      if (got !== want) issues.push({ check: 'cond-missing', where: '.sig-card.buy', text: '', got, want })
     }
-    const heights = cards.map((c) => Math.round(c.getBoundingClientRect().height)).sort((a, b) => a - b)
-    return { issues, heights }
+    return { issues, heights: [] }
   })
 }
 
@@ -679,7 +616,8 @@ async function main() {
   for (const cond of conditions()) {
     const tag = `${cond.vp.name}-${cond.theme}${cond.rise === 'red' ? '-risered' : ''}`
     for (const s of screens) {
-      if (s.phoneOnly && !cond.vp.phone) continue
+      if (s.narrowOnly && cond.vp.width > 1100) continue
+      if (s.pcOnly && cond.vp.phone) continue
       const ctx = await browser.newContext({
         storageState: s.who ? states[s.who] : undefined,
         viewport: { width: cond.vp.width, height: cond.vp.height },
@@ -690,15 +628,14 @@ async function main() {
         reducedMotion: 'reduce',
       })
       await ctx.addInitScript(
-        ([theme, rise, view]) => {
+        ([theme, rise]) => {
           try {
             localStorage.setItem('dashboard.theme', theme)
             localStorage.setItem('dashboard.rise', rise)
-            if (view) localStorage.setItem('dashboard.view', view)
             localStorage.setItem('dashboard.install-hint-dismissed', '1')
           } catch {}
         },
-        [cond.theme, cond.rise, s.view || null],
+        [cond.theme, cond.rise],
       )
       const page = await ctx.newPage()
       if (s.xcond) await routeExtraCondition(page)
@@ -709,8 +646,7 @@ async function main() {
       let failed = null
       let heights = []
       try {
-        // 4차 묶음 2: 대시보드 위 탭이 없어졌다 — 시그널 목록은 주소(?view=signal)로 연다
-        await page.goto(BASE + s.path + (s.view === 'signal' ? '?view=signal' : ''), { waitUntil: 'networkidle' })
+        await page.goto(BASE + s.path, { waitUntil: 'networkidle' })
         if (s.act) {
           await s.act(page)
           if (s.name.startsWith('modal-') || s.name.startsWith('menu-'))
@@ -769,12 +705,6 @@ function summarize(results) {
     `| 화면 | 조건 | 상태 | ${CHECKS.join(' | ')} |`,
     `| --- | --- | --- | ${CHECKS.map(() => '---').join(' | ')} |`,
     ...rows,
-    '',
-    '## 카드 높이 (px, 시그널 카드 보기)',
-    '',
-    '| 화면 | 조건 | 카드 수 | 중앙값 | 범위 |',
-    '| --- | --- | --- | --- | --- |',
-    ...cardRows,
     '',
   ].join('\n')
 }

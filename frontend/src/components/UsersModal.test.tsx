@@ -1,7 +1,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetPhone, pretendMidWidth } from '../test/phone'
 import { AppStateProvider } from '../AppState'
 import { ApiError, api } from '../api/client'
 import type { AdminUser, AuthStatus } from '../types'
@@ -51,7 +52,11 @@ function renderApp(status: AuthStatus, body: React.ReactNode = null) {
   )
 }
 
+afterEach(() => forgetPhone())
+
+// 설정 탭의 예전 목록 + 창 배치를 본다 — PC 설정(왼쪽 메뉴 + 오른쪽 내용)은 SettingsPage.pc.test
 beforeEach(() => {
+  pretendMidWidth()
   vi.restoreAllMocks()
   resetBackToClose() // 앞 시험이 닫은 팝업의 기록 칸 빼기가 다음 시험의 목록을 닫지 않게
   localStorage.clear()
@@ -99,8 +104,8 @@ describe('관리자 헤더', () => {
       locked: true, authenticated: true, mode: 'google', config_problem: null, pending_count: 2,
       user: { email: 'me@example.com', name: '나', is_owner: true, status: 'active' },
     })
-    // 설정 탭을 열지 않아도 보인다 — 탭 아이콘에 수를 붙인다 (예전 메뉴 단추의 수)
-    expect(await screen.findByLabelText('가입 신청 2건', { selector: '.tab-badge' })).toHaveTextContent('2')
+    // 설정 탭을 열지 않아도 보인다 — PC 톱니는 점 하나(주인: 숫자와 점을 같이 두지 않는다), 몇 건인지는 읽기 이름에
+    expect(await screen.findByLabelText('가입 신청 2건', { selector: '.tab-dot' })).toHaveTextContent('')
     const button = screen.getByRole('button', { name: /^사용자/ })
     expect(within(button).getByLabelText('가입 신청 2건')).toHaveTextContent('2')
   })
@@ -144,14 +149,14 @@ describe('관리자 헤더', () => {
       </MemoryRouter>,
     )
 
-    await screen.findByLabelText('가입 신청 1건', { selector: '.tab-badge' })
+    await screen.findByLabelText('가입 신청 1건', { selector: '.tab-dot' })
     await userEvent.click(screen.getByRole('button', { name: /^사용자/ }))
     const row = await screen.findByTestId('user-7')
     await userEvent.click(within(row).getByRole('button', { name: '승인' }))
 
     expect(api.setUserStatus).toHaveBeenCalledWith(7, 'active')
     await waitFor(() => expect(within(row).getByText('사용 중')).toBeInTheDocument())
-    await waitFor(() => expect(document.querySelector('.tab-badge')).toBeNull())
+    await waitFor(() => expect(document.querySelector('.tab-dot')).toBeNull())
   })
 })
 
@@ -178,9 +183,9 @@ describe('사용자 목록', () => {
   it('반년 넘게 안 들어온 사람은 수집을 쉬고 있다고 표시한다 (차단 버튼은 그대로)', async () => {
     open([FRIEND, person({ id: 8, name: '오래된 친구', dormant: true }), OWNER])
     const away = await screen.findByTestId('user-8')
-    expect(within(away).getByText('반년 미접속 · 수집 쉼')).toBeInTheDocument()
+    expect(within(away).getByText('반년 미접속, 수집 쉼')).toBeInTheDocument()
     expect(within(away).getByRole('button', { name: '차단' })).toBeInTheDocument()
-    expect(within(screen.getByTestId('user-3')).queryByText('반년 미접속 · 수집 쉼')).not.toBeInTheDocument()
+    expect(within(screen.getByTestId('user-3')).queryByText('반년 미접속, 수집 쉼')).not.toBeInTheDocument()
   })
 
   it('상태마다 할 수 있는 것만 — 관리자 줄에는 버튼이 없다', async () => {
@@ -230,7 +235,7 @@ describe('사용자 목록', () => {
     expect(del).not.toHaveBeenCalled()
     const dialog = screen.getByRole('alertdialog', { name: '계정을 지울까요?' })
     expect(dialog).toHaveTextContent('차단된 사람 (b@example.com) 님의 계정과 기록(종목 3개 포함)을 지웁니다. 되돌릴 수 없습니다.')
-    expect(dialog).toHaveTextContent(/거절·차단은 기록을 남겨 다시 신청하지 못하게 하고, 지우기는/)
+    expect(dialog).toHaveTextContent(/거절과 차단은 기록을 남겨 다시 신청하지 못하게 합니다. 지우기는/)
     expect(dialog).toHaveTextContent(/서버 설정에 미리 넣어 둔 이메일이면 승인 없이 바로 들어옵니다/)
     await userEvent.click(within(dialog).getByRole('button', { name: '지우기' }))
 
@@ -281,7 +286,7 @@ describe('사용자에게 AI 진단·종목 분석 열기 (9-15)', () => {
       .mockImplementation(async (settings) => settings)
     const user = userEvent.setup()
     render(<UsersModal onClose={() => {}} onChanged={() => {}} />)
-    const box = await screen.findByRole('checkbox', { name: /사용자에게 AI 포트폴리오 점검·종목 분석 열기/ })
+    const box = await screen.findByRole('checkbox', { name: /사용자에게 AI 포트폴리오 점검과 종목 분석 열기/ })
     expect(box).toBeChecked()
     await user.click(box)
     expect(save).toHaveBeenLastCalledWith({ ai_advice_for_users: false })

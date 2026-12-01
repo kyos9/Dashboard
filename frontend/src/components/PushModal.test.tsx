@@ -7,7 +7,8 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetPhone, pretendMidWidth } from '../test/phone'
 
 vi.mock('../lib/push', async (importOriginal) => {
   const real = await importOriginal<typeof import('../lib/push')>()
@@ -34,7 +35,11 @@ import { PushModal } from './PushModal'
 
 const USER_SETTINGS: PushSettings = { kinds: ['buy', 'band', 'review'], available: ['buy', 'band', 'review'], devices: 0 }
 
+afterEach(() => forgetPhone())
+
+// 설정 탭의 예전 목록 + 창 배치를 본다 — PC 설정(왼쪽 메뉴 + 오른쪽 내용)은 SettingsPage.pc.test
 beforeEach(() => {
+  pretendMidWidth()
   vi.restoreAllMocks()
   vi.mocked(pushState).mockReset().mockResolvedValue('off')
   vi.mocked(enablePush).mockReset().mockResolvedValue(undefined)
@@ -273,7 +278,7 @@ describe('받을 때 · 종목별 알림 (0.45.0)', () => {
     const morning = await screen.findByRole('checkbox', { name: /아침 \(7:30쯤\)/ })
     const afternoon = screen.getByRole('checkbox', { name: /오후 \(4시쯤\)/ })
     expect(morning).toBeChecked()
-    const note = screen.getByText(/끈 때 생긴 신호는 버리지 않고 다음에 받는 때 알려 드립니다\(그때까지 켜져 있으면\)/)
+    const note = screen.getByText(/꺼 둔 때 생긴 신호는 다음 알림 때 함께 옵니다/)
     // 가입 신청 알림은 관리자만 받는다 — 사용자에게는 그 말이 없다
     expect(note.textContent).not.toMatch(/가입 신청/)
 
@@ -282,7 +287,7 @@ describe('받을 때 · 종목별 알림 (0.45.0)', () => {
     await waitFor(() => expect(morning).not.toBeChecked())
     expect(afternoon).toBeDisabled()
     // 왜 못 끄는지 말한다
-    expect(afternoon.closest('label')).toHaveTextContent('(하나는 받아야 합니다)')
+    expect(afternoon.closest('label')).toHaveTextContent('하나는 받아야 합니다')
     expect(morning.closest('label')).not.toHaveTextContent('하나는 받아야')
   })
 
@@ -302,14 +307,14 @@ describe('받을 때 · 종목별 알림 (0.45.0)', () => {
     expect(morning).toBeChecked()
   })
 
-  it('종목별 알림 — 접혀 있고 끈 수만, 펼치면 내 종목(숨긴 것은 빼고)', async () => {
+  it('종목별 알림 접혀 있고 끈 수만, 펼치면 내 종목(숨긴 것은 빼고)', async () => {
     // OLD 는 숨긴 종목인데 끈 채로 남아 있다 — 목록에도 수에도 넣지 않는다
     vi.spyOn(api, 'getPushSettings').mockResolvedValue({ ...NEW, muted: ['SCHD', 'OLD'] })
     vi.spyOn(api, 'listStocks').mockResolvedValue([stock('VOO'), stock('SCHD'), stock('005930.KS', '삼성전자'), stock('OLD', null, false)])
     const save = vi.spyOn(api, 'setPushPrefs').mockResolvedValue({ ...NEW, muted: ['SCHD', 'VOO'] })
     renderModal()
     const summary = await screen.findByText('종목별 알림')
-    expect(summary.closest('summary')).toHaveTextContent('종목별 알림 — 1종목 끔')
+    expect(summary.closest('summary')).toHaveTextContent('종목별 알림 1종목 끔')
     const box = summary.closest('details') as HTMLDetailsElement
     expect(box.open).toBe(false)
     await userEvent.click(summary)
@@ -324,7 +329,7 @@ describe('받을 때 · 종목별 알림 (0.45.0)', () => {
     vi.spyOn(api, 'getPushSettings').mockResolvedValue(NEW)
     vi.spyOn(api, 'listStocks').mockResolvedValue([stock('VOO')])
     renderModal()
-    expect((await screen.findByText('종목별 알림')).closest('summary')).toHaveTextContent('종목별 알림 — 모두 받음')
+    expect((await screen.findByText('종목별 알림')).closest('summary')).toHaveTextContent('종목별 알림 모두 받음')
   })
 
   it('옛 서버(칸 없음)면 두 칸이 없다', async () => {
@@ -355,7 +360,7 @@ describe('받을 때 · 종목별 알림 (0.45.0)', () => {
     vi.spyOn(api, 'listStocks').mockResolvedValue([stock('VOO'), stock('OLD', null, false)])
     renderModal()
     const summary = await screen.findByText('종목별 알림')
-    expect(summary.closest('summary')).toHaveTextContent('종목별 알림 — 모두 받음')
+    expect(summary.closest('summary')).toHaveTextContent('종목별 알림 모두 받음')
     expect(screen.queryByRole('button', { name: '모두 다시 받기' })).toBeNull()
   })
 

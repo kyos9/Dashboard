@@ -28,7 +28,7 @@ const FIELDS: { key: SignalThresholdKey; label: string; unit: string; help: stri
     label: '거래량비 기준',
     unit: '배',
     decimal: true,
-    help: "거래량비 = 최근 5일 평균 거래량 ÷ 20일 평균(5일·20일은 정해진 값으로, 아래 '비교 기간'과 다릅니다). 이 값보다 크면 '거래가 붙는다'로 봅니다. 매수 조건 '변동성·거래량'에 쓰입니다 — 변동성이 줄었으면 거래량비와 상관없이 ✓ 입니다.",
+    help: "거래량비는 최근 5일 평균 거래량을 20일 평균으로 나눈 값입니다. 5일과 20일은 정해져 있어 아래 '비교 기간'과 다릅니다. 이 값보다 크면 '거래가 붙는다'로 봅니다. 매수 조건 '변동성·거래량'에 쓰이고, 변동성이 줄었으면 거래량비와 상관없이 충족입니다.",
   },
   {
     key: 'disparity_below',
@@ -107,7 +107,7 @@ export function SignalThresholdsModal({
 
   const finish = (next: SignalRules) => {
     setSignalRules(next)
-    onSaved(next.custom ? '시그널 기준을 저장했습니다 — 내 기준으로 다시 그립니다' : '기본 기준으로 되돌렸습니다')
+    onSaved(next.custom ? '시그널 기준을 저장했습니다. 내 기준으로 다시 그립니다' : '기본 기준으로 되돌렸습니다')
     onClose()
   }
 
@@ -139,6 +139,48 @@ export function SignalThresholdsModal({
     }
   }
 
+  const fieldRow = (f: (typeof FIELDS)[number]) => {
+    const id = `threshold-${f.key}`
+    const changed = Number(draft[f.key]) !== defaults[f.key]
+    return (
+      <section key={f.key} className="threshold-row">
+        <label htmlFor={id}>{f.label}</label>
+        <div className="threshold-input">
+          <NumberInput
+            id={id}
+            inputMode="decimal"
+            value={draft[f.key]}
+            allowDecimal={f.decimal}
+            allowNegative={f.negative}
+            aria-describedby={`${id}-help`}
+            aria-invalid={problems[f.key] ? true : undefined}
+            onChange={(v) => setDraft((d) => ({ ...d, [f.key]: v }))}
+          />
+          {f.unit && <span className="unit">{f.unit}</span>}
+          {/* 기본값은 입력칸 옆에 글로, 넣을 수 있는 범위는 칸 아래 줄로 — 자리로 구분한다 (디자인 5차, 주인: 둘 다 흐린 글자라 구분이 안 됐다 · 네모 꼬리표는 별로) */}
+          <span className={`threshold-default${changed ? ' changed' : ''}`}>
+            기본값 <b>{show(defaults[f.key])}{f.unit}</b>
+            {changed && ' 에서 바꿈'}
+          </span>
+        </div>
+        {/* 넣을 수 있는 범위를 틀리기 전에 보이게 (0.42.0 사용자 확인) */}
+        {limits?.[f.key] && (
+          <p className="hint threshold-range">
+            {show(limits[f.key].min)} ~ {show(limits[f.key].max)} 사이로 넣을 수 있습니다
+          </p>
+        )}
+        {problems[f.key] && (
+          <p className="field-error" role="alert">
+            {problems[f.key]}
+          </p>
+        )}
+        <p className="hint" id={`${id}-help`}>
+          {f.help}
+        </p>
+      </section>
+    )
+  }
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
@@ -159,51 +201,36 @@ export function SignalThresholdsModal({
         </div>
 
         <p className="hint">
-          매수·매도 시그널의 조건은 그대로 두고 기준 숫자만 바꿉니다. 내 화면·차트·알림·리밸런싱·AI 가 모두 이 기준을
-          따르고, 다른 사람에게는 영향이 없습니다. 바꾼 순간 이미 켜진 매수는 알림을 보내지 않습니다.
+          매수, 매도 조건은 그대로 두고 기준 숫자만 바꿉니다. 화면, 차트, 알림, 리밸런싱, AI 가 모두 이 기준을 따르고
+          다른 사람에게는 영향이 없습니다. 바꾼 순간 이미 켜진 매수는 알림을 보내지 않습니다.
         </p>
 
-        {FIELDS.map((f) => {
-          const id = `threshold-${f.key}`
-          const changed = Number(draft[f.key]) !== defaults[f.key]
-          return (
-            <section key={f.key} className="threshold-row">
-              <label htmlFor={id}>{f.label}</label>
-              <div className="threshold-input">
-                <NumberInput
-                  id={id}
-                  inputMode="decimal"
-                  value={draft[f.key]}
-                  allowDecimal={f.decimal}
-                  allowNegative={f.negative}
-                  aria-describedby={`${id}-help`}
-                  aria-invalid={problems[f.key] ? true : undefined}
-                  onChange={(v) => setDraft((d) => ({ ...d, [f.key]: v }))}
-                />
-                {f.unit && <span className="unit">{f.unit}</span>}
-                <span className={`hint${changed ? ' changed' : ''}`}>
-                  기본 {show(defaults[f.key])}
-                  {f.unit}
-                  {changed && ' · 바꿈'}
-                </span>
-                {/* 넣을 수 있는 범위를 틀리기 전에 보이게 (0.42.0 사용자 확인) */}
-                {limits?.[f.key] && (
-                  <span className="hint">
-                    {show(limits[f.key].min)} ~ {show(limits[f.key].max)}
-                  </span>
-                )}
-              </div>
-              {problems[f.key] && (
-                <p className="field-error" role="alert">
-                  {problems[f.key]}
-                </p>
-              )}
-              <p className="hint" id={`${id}-help`}>
-                {f.help}
-              </p>
-            </section>
-          )
-        })}
+        {/* 매수 · 매도 · 비중조절을 색 띠 머리로 나눈다 (디자인 5차 목업 02e — 주인: 머리가 구분 없이 보였다) */}
+        <section className="threshold-group buy" aria-label="매수 조건">
+          <h4 className="threshold-group-head">매수 조건</h4>
+          <p className="threshold-fixed">
+            <span>하락 우세</span>
+            <span>−DI 가 +DI 보다 클 때</span>
+          </p>
+          {FIELDS.filter((f) => f.key !== 'lookback_days').map(fieldRow)}
+          {FIELDS.filter((f) => f.key === 'lookback_days').map(fieldRow)}
+        </section>
+        <section className="threshold-group sell" aria-label="매도 조건">
+          <h4 className="threshold-group-head">매도 조건 (참고)</h4>
+          <p className="threshold-fixed">
+            <span>MA50 대비</span>
+            <span>종가가 MA50 보다 클 때</span>
+          </p>
+          <p className="threshold-fixed">
+            <span>ADX 오름</span>
+            <span>비교 기간 전보다 클 때</span>
+          </p>
+          <p className="threshold-fixed">
+            <span>5일 거래량</span>
+            <span>20일 평균보다 클 때</span>
+          </p>
+          <p className="hint threshold-group-note">매도 조건의 기준은 지금 바꿀 수 없습니다.</p>
+        </section>
 
         {error && (
           <p className="field-error" role="alert">

@@ -2,14 +2,14 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Fragment } from 'react'
 import { BrowserRouter, Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { forgetPhone, pretendMidWidth } from '../test/phone'
 import { AppStateProvider } from '../AppState'
 import { api } from '../api/client'
 import { clearCache } from '../lib/cache'
 import { dashCard } from '../test/cardFixture'
 import { FUNDAMENTALS } from '../test/fundamentalsFixture'
 import { cardSignals } from '../lib/portfolio'
-import { Sparkline } from '../components/stock/Sparkline'
 import { StockDetailPage } from './StockDetailPage'
 import type { Stock } from '../types'
 import { ApiError } from '../api/client'
@@ -87,6 +87,8 @@ function renderAt(path: string) {
 beforeEach(() => {
   vi.restoreAllMocks()
   clearCache()
+  // 아래 탭 테스트들은 1100 이하 폭(탭 그대로). PC 두 단은 맨 아래 묶음 (디자인 5차 목업 10 나)
+  pretendMidWidth()
   vi.spyOn(api, 'getHistory').mockResolvedValue({
     ticker: 'VOO',
     prices: [{ date: '2026-09-16', close: 100 }],
@@ -97,6 +99,8 @@ beforeEach(() => {
   vi.spyOn(api, 'listStocks').mockResolvedValue([stock('VOO'), stock('QQQ'), stock('GOOG'), stock('NEW')])
   vi.spyOn(api, 'listHoldings').mockResolvedValue([])
 })
+
+afterEach(() => forgetPhone())
 
 describe('종목 안 화면 (/stocks/:ticker — 묶음 3, 목업 11 가)', () => {
   it('머리에 현재가 · 등락 · 신호 배지, 위 탭 넷 — 신호가 있으면 신호 탭이 알린다', async () => {
@@ -133,13 +137,13 @@ describe('종목 안 화면 (/stocks/:ticker — 묶음 3, 목업 11 가)', () =
     expect(screen.getByRole('tab', { name: '재무' })).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('‹ 는 종목 목록으로 — 바로 열었으면 종목 탭으로 간다', async () => {
+  it('‹ 는 뒤로 — 바로 열었으면 홈으로 간다 (종목 탭은 없어졌다, 디자인 5차 ④)', async () => {
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'VOO' })])
     const user = userEvent.setup()
     renderAt('/stocks/VOO')
     await screen.findByText('$100.00')
-    await user.click(screen.getByRole('button', { name: '종목 목록으로' }))
-    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/stocks$/))
+    await user.click(screen.getByRole('button', { name: '뒤로' }))
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/))
   })
 
   it('시세를 아직 못 받은 종목 — 머리에 값이 없고 신호 탭은 안내만, 화면은 깨지지 않는다', async () => {
@@ -148,7 +152,7 @@ describe('종목 안 화면 (/stocks/:ticker — 묶음 3, 목업 11 가)', () =
     renderAt('/stocks/NEW')
     expect(await screen.findByRole('heading', { name: 'NEW' })).toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: '신호' }))
-    expect(screen.getByText(/시세를 받으면 이 종목의 매수·매도 조건이/)).toBeInTheDocument()
+    expect(screen.getByText(/시세를 받으면 이 종목의 매수, 매도 조건이/)).toBeInTheDocument()
   })
 })
 
@@ -169,14 +173,14 @@ describe('종목 안 · 사용자 확인 보완 (묶음 3)', () => {
   it('오늘 매수·매도가 아니면 머리에 한 줄 — "매수 조건 n/4"가 사라는 뜻으로 읽히지 않게', async () => {
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'VOO' })])
     renderAt('/stocks/VOO')
-    expect(await screen.findByText(/오늘은 매수·매도 신호가 없습니다/)).toBeInTheDocument()
+    expect(await screen.findByText(/오늘은 매수, 매도 신호가 없습니다/)).toBeInTheDocument()
   })
 
   it('매수 신호가 뜬 날은 그 한 줄이 없다', async () => {
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'VOO', knee_buy_v2: true })])
     renderAt('/stocks/VOO')
     await screen.findByText('$100.00')
-    expect(screen.queryByText(/오늘은 매수·매도 신호가 없습니다/)).toBeNull()
+    expect(screen.queryByText(/오늘은 매수, 매도 신호가 없습니다/)).toBeNull()
   })
 
   it('AI 분석은 머리의 단추 — 첫 화면에 있고, 뒤로가기는 AI 만 닫아 차트로 (사용자 확인 찾지 못한 것 1)', async () => {
@@ -217,18 +221,18 @@ describe('종목 안 · 사용자 확인 보완 (묶음 3)', () => {
     expect(idxIn).toBeGreaterThan(0)
     await user.click(screen.getByRole('button', { name: 'AI 분석' }))
     expect(screen.getByRole('region', { name: 'AI 분석' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: '종목 목록으로' }))
+    await user.click(screen.getByRole('button', { name: '뒤로' }))
     await waitFor(() => expect(window.location.pathname).toBe('/stocks'))
     // 목록 칸으로 돌아왔다 — AI 칸·종목 안 칸이 둘 다 빠졌다(앞으로 가는 칸이 아니라 뒤로)
     await waitFor(() => expect(window.history.state?.idx).toBe(idxIn - 1))
     expect(await screen.findByRole('link', { name: 'VOO 열기' })).toBeInTheDocument()
   })
 
-  it('재무 탭에서 여러 종목 재무로 가는 길이 있다 (사용자 확인 찾지 못한 것 2)', async () => {
+  it('재무 탭에서 재무 화면의 이 종목 자세히로 가는 길이 있다 (사용자 확인 찾지 못한 것 2)', async () => {
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'GOOG' })])
     renderAt('/stocks/GOOG?tab=fundamentals')
     await screen.findByText('28.1배')
-    expect(screen.getByRole('link', { name: /여러 종목 재무 한눈에/ })).toHaveAttribute('href', '/fundamentals')
+    expect(screen.getByRole('link', { name: /재무 자세히/ })).toHaveAttribute('href', expect.stringMatching(/^\/fundamentals\?ticker=/))
   })
 
   it('신호 탭의 비중조절 — 지금 · 목표 · 허용 폭 숫자 (목업 11 의 비중 줄)', async () => {
@@ -243,13 +247,13 @@ describe('종목 안 · 사용자 확인 보완 (묶음 3)', () => {
     await user.click(screen.getByRole('tab', { name: /^신호/ }))
     expect(await screen.findByText('17.2%')).toBeInTheDocument()
     // ② 주인 답 — "지금" 대신 "현재"
-    expect(document.querySelector('.detail-weight')).toHaveTextContent(/^현재 17\.2% · 목표 18\.0%/)
+    expect(document.querySelector('.detail-weight')).toHaveTextContent(/^현재 17\.2%, 목표 18\.0%/)
     expect(screen.getByText('(허용 ±3.0%p)')).toBeInTheDocument()
   })
 })
 
 describe('주소의 종목 — 옛 차트 화면(0.45.1 B2·BCD)이 하던 일을 종목 안이 잇는다 (묶음 3 검토 조건 1)', () => {
-  it('담은 종목에 없는 티커면 영어 오류·빈 범례 대신 한 줄로 말하고, 종목 탭으로 가는 길을 준다', async () => {
+  it('담은 종목에 없는 티커면 영어 오류·빈 범례 대신 한 줄로 말하고, 홈으로 가는 길을 준다', async () => {
     vi.spyOn(api, 'listStocks').mockResolvedValue([stock('005930.KS', '삼성전자')])
     vi.spyOn(api, 'getDashboard').mockResolvedValue([])
     vi.spyOn(api, 'getHistory').mockRejectedValue(new ApiError(404, null, 'stock not found'))
@@ -257,12 +261,9 @@ describe('주소의 종목 — 옛 차트 화면(0.45.1 B2·BCD)이 하던 일�
     expect(await screen.findByRole('heading', { name: '담은 종목에 없는 종목입니다' })).toBeInTheDocument()
     expect(screen.queryByText(/stock not found/)).toBeNull()
     expect(screen.queryByText(/매수 0일/)).toBeNull()
-    expect(screen.getByRole('link', { name: '종목 탭으로' })).toHaveAttribute('href', '/stocks')
+    expect(screen.getByRole('link', { name: '홈으로' })).toHaveAttribute('href', '/')
     // 담을 길이 없는 종목에 AI 분석 단추를 두지 않는다(사용자 확인 막힌 곳 1)
     expect(screen.queryByRole('button', { name: /AI 분석/ })).toBeNull()
-    // 누르면 찾기 칸에 바로 친다 (묶음 6 사용자 확인 · 검토 6-2 조건 3)
-    await userEvent.click(screen.getByRole('link', { name: '종목 탭으로' }))
-    expect(await screen.findByText('종목 목록 (찾기 칸 커서)')).toBeInTheDocument()
   })
 
   it('없는 티커의 시세는 부르지 않는다 — 목록을 받기 전에도', async () => {
@@ -318,14 +319,24 @@ describe('종목 탭 · 부품', () => {
     // 옛 서버 — 비중 신호 칸이 없어도 넘어지지 않는다
     expect(cardSignals({ ...dashCard({ ticker: 'A' }), rebalance_signal: undefined } as never)).toEqual([])
   })
+})
 
-  it('스파크라인 — 오르면 up, 내리면 down, 값이 하나뿐이면 빈 칸', () => {
-    const { container, rerender } = render(<Sparkline values={[1, 2, 3]} />)
-    expect(container.querySelector('svg')).toHaveClass('up')
-    rerender(<Sparkline values={[3, 2, 1]} />)
-    expect(container.querySelector('svg')).toHaveClass('down')
-    rerender(<Sparkline values={[5]} />)
-    expect(container.querySelector('svg')).toBeNull()
-    expect(container.querySelector('.sparkline-empty')).not.toBeNull()
+describe('PC 종목 안 — 두 단 (디자인 5차 목업 10 나)', () => {
+  it('경로 줄 "홈 › 이름", 탭 없이 차트 · 보유 · 비중 · 재무 요약이 한 화면, 자세히는 재무 화면으로', async () => {
+    forgetPhone()
+    vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'VOO', name: 'Vanguard S&P 500' })])
+    vi.spyOn(api, 'getRebalanceCurrent').mockRejectedValue(new Error('x'))
+    vi.spyOn(api, 'getSettings').mockRejectedValue(new Error('x'))
+    renderAt('/stocks/VOO')
+    const crumbs = await screen.findByRole('navigation', { name: '경로' })
+    expect(within(crumbs).getByRole('link', { name: '홈' })).toHaveAttribute('href', '/')
+    expect(crumbs).toHaveTextContent('Vanguard S&P 500')
+    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('button', { name: '뒤로' })).toBeNull()
+    expect(screen.getByRole('group', { name: '기간' })).toBeInTheDocument()
+    const side = screen.getByRole('complementary', { name: '이 종목' })
+    expect(within(side).getByRole('region', { name: '재무 요약' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: '재무 자세히' })).toBeNull()
+    expect(screen.queryByRole('region', { name: '실적' })).toBeNull()
   })
 })

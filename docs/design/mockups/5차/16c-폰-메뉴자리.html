@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5차 폰 메뉴 자리</title>
+<!--
+  디자인 5차 목업 16c: 폰 메뉴 자리 (주인: "메뉴가 하단에 있는 게 일반적이지 않은 거 같아").
+  셋: 가 아래 탭 그림 + 이름 / 나 아래 탭 이름만(목업 14 나) / 다 위 탭(머리 줄 아래 한 줄, PC 위 메뉴와 같은 결).
+-->
+<link rel="stylesheet" href="../../../../frontend/src/styles/tokens.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#5f646b}
+body{font-family:var(--font-sans);word-break:keep-all;padding:28px 20px 40px;color:#fff;font-size:14px}
+.part{max-width:1300px;margin:0 auto 6px;font-size:22px;font-weight:700}
+.part small{display:block;font-size:14px;font-weight:400;opacity:.9;margin-top:6px;line-height:1.55}
+.grid{max-width:1300px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:30px 26px;align-items:flex-start}
+.cell{width:390px}
+.cap{font-size:16px;font-weight:700;margin:0 0 8px}
+.cap small{display:block;font-size:12px;font-weight:400;opacity:.86;margin-top:3px;line-height:1.5}
+.ph{width:390px;height:760px;background:var(--bg);color:var(--text);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.top{height:56px;background:var(--brand);color:var(--on-brand);display:flex;align-items:center;gap:10px;padding:0 16px;flex:0 0 auto}
+.top .logo{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:700}
+.top b{font-size:17px;flex:1}
+.top .st{font-size:12px;color:var(--on-brand-dim)}
+.main{flex:1;padding:14px 16px;overflow:hidden}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
+.dim{color:var(--text-dim)}.sm{font-size:12px}
+.big{font-size:28px;font-weight:800;margin-top:6px}
+.up{color:var(--up)}.down{color:var(--down)}
+.vt{display:flex;gap:4px;margin:16px 0 4px;border-bottom:1px solid var(--border)}
+.vt b{padding:10px 10px;font-size:15px;color:var(--text-dim);border-bottom:3px solid transparent;margin-bottom:-1px}
+.vt b.on{color:var(--text);border-bottom-color:var(--accent)}
+.li{padding:12px 0;display:flex;justify-content:space-between}
+.li .n{font-size:16px;font-weight:600}.li .q{font-size:14px;color:var(--text-dim);margin-top:3px}
+.li .r{text-align:right}.li .v{font-size:16px;font-weight:700}.li .p{font-size:14px;margin-top:3px}
+/* 아래 탭 */
+.btabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--border);padding:4px 0 14px;flex:0 0 auto}
+.btabs span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:54px;font-size:12px;font-weight:600;color:var(--text-dim)}
+.btabs span.on{color:var(--text);font-weight:800}
+.btabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.btabs span.on svg{fill:currentColor}
+.btabs.txt span{font-size:14px}
+.btabs.txt span.on{color:var(--accent)}
+.btabs.txt span.on::before{content:'';position:absolute;inset:10px 4px;border-radius:99px;background:var(--accent-soft)}
+.btabs.txt span i{position:relative;font-style:normal}
+/* 위 탭 */
+.ttabs{display:flex;gap:2px;background:var(--brand);padding:0 8px;flex:0 0 auto;overflow:hidden}
+.ttabs span{padding:10px 12px 11px;font-size:15px;font-weight:600;color:var(--on-brand-dim);border-bottom:3px solid transparent;white-space:nowrap}
+.ttabs span.on{color:var(--on-brand);border-bottom-color:var(--on-brand)}
+.note{font-size:12px;color:var(--text-faint);margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="part">폰 메뉴 자리: 아래 탭 그대로 둘까, 위로 올릴까
+<small>폰 앱은 보통 아래 탭이 기본이다(주인이 보낸 증권 앱, 토스, 카카오뱅크 모두 아래에 그림 + 이름). 엄지가 닿는 자리라서.<br>
+목업 14 나(이름만)가 낯설어 보였다면 가처럼 그림을 되살리는 길이 있고, PC 처럼 위에 두려면 다.</small>
+</div>
+<div class="grid" id="g"></div>
+<script>
+const T=['홈','재무','리밸런싱','매크로','설정']
+const ic=[
+ '<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>',
+ '<svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+ '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg>',
+ '<svg viewBox="0 0 24 24"><path d="M3 17a9 9 0 0 1 18 0z"/><path d="M12 17l4-5"/></svg>',
+ '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>']
+const body=`<div class="card"><div class="dim" style="font-size:13px">총 평가금액</div><div class="big">₩533,365,786</div><div class="up" style="font-size:13px;margin-top:4px">+₩58,302,927 +12.3%</div></div>
+<div class="vt"><b class="on">보유</b><b>관심</b><b>시그널</b></div>
+${[['TIGER 미국필라델피아…','2,000주','185,300,000원','+22,236,000원(+13.6%)'],['삼성전자','1,500주','71,911,500원','-5,758,500원(-7.4%)'],['AAPL','17주','35,346,561원','+6,840,201원(+24.0%)'],['삼성전자우','1,000주','39,648,769원','+2,104,000원(+5.6%)']].map(([n,q,v,p])=>`<div class="li"><div><div class="n">${n}</div><div class="q">${q}</div></div><div class="r"><div class="v">${v}</div><div class="p ${p[0]=='-'?'down':'up'}">${p}</div></div></div>`).join('')}`
+const topBar='<div class="top"><span class="logo">₩</span><b>자산관리</b><span class="st">방금 받음</span><span style="margin-left:8px">↻</span></div>'
+const A=`${topBar}<div class="main">${body}</div><div class="btabs">${T.map((t,i)=>`<span class="${i==0?'on':''}">${ic[i]}${t}</span>`).join('')}</div>`
+const B=`${topBar}<div class="main">${body}</div><div class="btabs txt">${T.map((t,i)=>`<span class="${i==0?'on':''}"><i>${t}</i></span>`).join('')}</div>`
+const C=`${topBar}<div class="ttabs">${T.map((t,i)=>`<span class="${i==0?'on':''}">${t}</span>`).join('')}</div><div class="main">${body}<p class="note">아래 탭 자리가 비어 목록이 한 줄 더 보인다. 대신 메뉴를 누르려면 엄지를 화면 위까지 올려야 하고, 내려 읽다 보면 메뉴가 같이 올라가 사라진다(붙여 두면 화면 위쪽이 그만큼 줄어든다).</p></div>`
+const cell=(cap,sub,h)=>`<div class="cell"><div class="cap">${cap}<small>${sub}</small></div><div class="ph">${h}</div></div>`
+g.innerHTML=[
+ cell('가 아래 탭, 그림 + 이름','증권 앱과 같은 흔한 모양. 고른 탭은 그림이 채워지고 글자가 진해진다.',A),
+ cell('나 아래 탭, 이름만','목업 14 나(지금 목업 16). 그림 없이 고른 탭에 알약 바탕.',B),
+ cell('다 위 탭','머리 줄 바로 아래 한 줄, PC 위 메뉴와 같은 결. 아래 탭 없음.',C),
+].join('')
+</script>
+</body>
+</html>

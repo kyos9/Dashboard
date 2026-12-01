@@ -17,7 +17,6 @@ const loaders = {
   rebalance: () => import('../pages/RebalancePanel'),
   macro: () => import('../pages/MacroPanel'),
   fundamentals: () => import('../pages/FundamentalsPage'),
-  stocks: () => import('../pages/StockManager'),
   stockDetail: () => import('../pages/StockDetailPage'),
   policy: () => import('../pages/Policy'),
   settings: () => import('../pages/SettingsPage'),
@@ -27,7 +26,6 @@ const loaders = {
 export const RebalancePanel = lazyChunk(loaders.rebalance, 'RebalancePanel')
 export const MacroPanel = lazyChunk(loaders.macro, 'MacroPanel')
 export const FundamentalsPage = lazyChunk(loaders.fundamentals, 'FundamentalsPage')
-export const StockManager = lazyChunk(loaders.stocks, 'StockManager')
 export const StockDetailPage = lazyChunk(loaders.stockDetail, 'StockDetailPage')
 export const Policy = lazyChunk(loaders.policy, 'Policy')
 export const SettingsPage = lazyChunk(loaders.settings, 'SettingsPage')
@@ -62,7 +60,7 @@ export function preloadPages(): void {
   preloaded = true
   const run = () => {
     const popups = [popupLoaders.display, popupLoaders.push, popupLoaders.aiKey]
-    for (const load of [loaders.rebalance, loaders.macro, loaders.fundamentals, loaders.stocks, ...popups]) {
+    for (const load of [loaders.rebalance, loaders.macro, loaders.fundamentals, loaders.stockDetail, ...popups]) {
       void load().catch(() => {})
     }
   }

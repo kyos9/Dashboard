@@ -202,6 +202,7 @@ def test_per_history_uses_eps_known_on_each_day():
     # 2025년 분기가 하나씩 공시될 때마다 TTM 이 5, 6, 7, 8 로 오른다 → PER 10 … 5
     assert got["max"] == pytest.approx(10.0)
     assert got["min"] == pytest.approx(5.0)
+    assert got["min"] < got["mean"] < got["max"]
     assert 0 < got["position_pct"] < 50
     assert got["since"] >= D(2024, 1, 1)
 
@@ -238,3 +239,21 @@ def test_annual_growth_only_when_there_are_no_quarters():
     snap = c.snapshot(facts, None)
     assert snap["revenue_yoy"]["value"] is None and snap["revenue_yoy"]["note"] is None
     assert snap["revenue_yoy"]["period_end"] == dt.date(2026, 3, 31)
+
+
+def test_annual_table_lists_same_quarter_each_year():
+    """연 실적은 최신 분기와 같은 분기를 해마다 — 26년 2분기, 25년 2분기 …"""
+    from app.services import fundamental_calc as c
+
+    ends = [dt.date(2024, 6, 30), dt.date(2024, 9, 30), dt.date(2024, 12, 31), dt.date(2025, 3, 31),
+            dt.date(2025, 6, 30), dt.date(2025, 9, 30), dt.date(2025, 12, 31), dt.date(2026, 3, 31),
+            dt.date(2026, 6, 30)]
+    facts = []
+    for i, end in enumerate(ends):
+        start = (end - dt.timedelta(days=89)).replace(day=1)
+        facts.append(c.Fact("revenue", start, end, 100.0 + 10 * i, end + dt.timedelta(days=30)))
+    rows = c.annual_table(facts)
+    assert [r["period_end"] for r in rows] == [dt.date(2026, 6, 30), dt.date(2025, 6, 30), dt.date(2024, 6, 30)]
+    assert [r["revenue"] for r in rows] == [180, 140, 100]
+    assert rows[0]["filed_at"] == dt.date(2026, 7, 30)
+    assert rows[0]["net_income"] is None

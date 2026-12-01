@@ -1,12 +1,11 @@
+import { ModalOrPane } from './ui/ModalOrPane'
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, api } from '../api/client'
-import { useBackToClose } from '../lib/backToClose'
 import { disablePush, enablePush, pushState, type PushState } from '../lib/push'
 import { kindText, STATE_TEXT } from '../lib/pushText'
 import { stockLabel } from '../lib/display'
 import type { PushKind, PushSettings, PushSlot, Stock } from '../types'
 import { ErrorNotice } from './ErrorNotice'
-import { lockBodyScroll } from '../lib/scrollLock'
 
 /**
  * 알림 설정 — 이 기기에서 켜고 끄기, 받을 종류, 시험 알림 (ROADMAP 6단계).
@@ -22,7 +21,7 @@ import { lockBodyScroll } from '../lib/scrollLock'
 const SLOT_TEXT: Record<PushSlot, { label: string; hint: string }> = {
   // 두 번 모두 **모든 종목**을 본다 — "미국 종목"이라 쓰면 아침을 끄면 미국 종목 알림이 끊기는 것으로 읽혔다(B 사용자 확인)
   morning: { label: '아침 (7:30쯤)', hint: '밤사이 미국 장 시세를 받은 뒤' },
-  afternoon: { label: '오후 (4시쯤)', hint: '일본·한국 장 시세를 받은 뒤' },
+  afternoon: { label: '오후 (4시쯤)', hint: '일본, 한국 장 시세를 받은 뒤' },
 }
 const SLOTS: PushSlot[] = ['morning', 'afternoon']
 
@@ -38,7 +37,7 @@ function load(account: string): Promise<[PushState, PushSettings]> {
   return Promise.all([pushState(account).catch(() => 'unsupported' as const), api.getPushSettings()])
 }
 
-export function PushModal({ account, onClose }: { account: string; onClose: () => void }) {
+export function PushModal({ account, onClose, inline = false }: { account: string; onClose: () => void; inline?: boolean }) {
   const [state, setState] = useState<PushState | null>(null)
   const [settings, setSettings] = useState<PushSettings | null>(null)
   const [busy, setBusy] = useState(false)
@@ -85,18 +84,6 @@ export function PushModal({ account, onClose }: { account: string; onClose: () =
     }
   }, [])
 
-  // 폰의 뒤로가기로도 닫힌다
-  useBackToClose(onClose)
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    const release = lockBodyScroll()
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      release()
-    }
-  }, [onClose])
 
   async function run(action: () => Promise<void>, done?: string) {
     setBusy(true)
@@ -148,25 +135,14 @@ export function PushModal({ account, onClose }: { account: string; onClose: () =
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal push-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label="알림"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="modal-head">
-          <div className="modal-title">
-            <h3>알림</h3>
-            {settings && settings.devices > 0 && (
-              <span className="hint">알림을 켜 둔 기기 {settings.devices}대</span>
-            )}
-          </div>
-          <button className="icon-btn" onClick={onClose} aria-label="닫기">
-            ✕
-          </button>
-        </div>
+    <ModalOrPane
+      inline={inline}
+      label="알림"
+      className="push-modal"
+      title="알림"
+      sub={settings && settings.devices > 0 && <span className="hint">알림을 켜 둔 기기 {settings.devices}대</span>}
+      onClose={onClose}
+    >
 
         <ErrorNotice error={error} onDismiss={() => setError(null)} />
 
@@ -228,7 +204,7 @@ export function PushModal({ account, onClose }: { account: string; onClose: () =
                 />
                 <span>
                   <b>{text.label}</b>
-                  <span className="hint"> — {text.hint}</span>
+                  <span className="hint push-hint">{text.hint}</span>
                 </span>
               </label>
               )
@@ -257,15 +233,15 @@ export function PushModal({ account, onClose }: { account: string; onClose: () =
                   />
                   <span>
                     <b>{SLOT_TEXT[slot].label}</b>
-                    <span className="hint"> — {SLOT_TEXT[slot].hint}</span>
+                    <span className="hint push-hint">{SLOT_TEXT[slot].hint}</span>
                     {/* 눌리지 않는 까닭 — 없으면 고장으로 보였다(B 사용자 확인) */}
-                    {last && <span className="hint"> (하나는 받아야 합니다)</span>}
+                    {last && <span className="hint"> 하나는 받아야 합니다</span>}
                   </span>
                 </label>
               )
             })}
             <p className="hint">
-              끈 때 생긴 신호는 버리지 않고 다음에 받는 때 알려 드립니다(그때까지 켜져 있으면).
+              꺼 둔 때 생긴 신호는 다음 알림 때 함께 옵니다.
               {settings.available.includes('signup') && ' 가입 신청 알림은 바로 갑니다.'}
             </p>
           </section>
@@ -278,7 +254,7 @@ export function PushModal({ account, onClose }: { account: string; onClose: () =
               <span className="hint">
                 {' '}
                 {/* 보이는 목록의 것만 센다 — 숨긴 종목을 끈 채로 두면 "1종목 끔"인데 목록에 꺼진 줄이 없었다(B 검토) */}
-                — {(() => {
+                {(() => {
                   const off = stocks.filter((s) => settings.muted!.includes(s.ticker)).length
                   return off > 0 ? `${off}종목 끔` : '모두 받음'
                 })()}
@@ -314,7 +290,7 @@ export function PushModal({ account, onClose }: { account: string; onClose: () =
                 <span>{stockLabel(stock)}</span>
               </label>
             ))}
-            <p className="hint">끈 종목은 매수 시그널·비중 알림이 오지 않습니다. 리뷰 알림은 종목과 상관없이 옵니다.</p>
+            <p className="hint">끈 종목은 매수 시그널과 비중 알림이 오지 않습니다. 리뷰 알림은 종목과 상관없이 옵니다.</p>
           </details>
         )}
         {/* 처음 온 사람(종목 0개)에게도 이 기능이 있다는 것을 — 목록을 받았고 서버가 끈 종목을 아는(0.45 이후) 때만 (0.45.1 D2) */}
@@ -323,11 +299,9 @@ export function PushModal({ account, onClose }: { account: string; onClose: () =
         )}
 
         <p className="hint push-foot">
-          장 마감 뒤 시세를 받은 다음에 옵니다 — 아침은 밤사이 미국 장, 오후는 일본·한국 장을 받은 뒤(두 번 모두 모든 종목을 봅니다). 같은
-          신호로 매일 울리지 않고, 새로 생겼을 때 한 번만 옵니다. 나가기를 누르면 이 기기의 알림도
-          꺼집니다.
+          장 마감 뒤 시세를 받은 다음에 옵니다. 아침은 밤사이 미국 장, 오후는 일본과 한국 장을 받은 뒤이고, 두 번 모두 모든 종목을
+          봅니다. 같은 신호는 새로 생겼을 때 한 번만 옵니다. 나가기를 누르면 이 기기의 알림도 꺼집니다.
         </p>
-      </div>
-    </div>
+    </ModalOrPane>
   )
 }

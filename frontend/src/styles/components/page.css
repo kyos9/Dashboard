@@ -1,7 +1,9 @@
 /* ---------- 페이지 ---------- */
 
 .page {
-  max-width: 1440px;
+  /* 본문 폭은 모든 화면이 1240 하나 — 홈 · 종목 안 · 설정과 리밸런싱 · 매크로 · 재무가 달라 보였다 (주인: 통일) */
+  max-width: calc(1240px + var(--gutter-left) + var(--gutter-right));
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 24px var(--gutter-right) calc(72px + env(safe-area-inset-bottom, 0px)) var(--gutter-left);
 }
@@ -25,57 +27,10 @@
 }
 
 /* 안내는 한 줄 + "자세히" (8-4). 한 줄 전체가 누르는 자리다 */
-.page-intro summary {
-  display: block;
-  cursor: pointer;
-  list-style: none;
-}
-
-.page-intro summary::-webkit-details-marker {
-  display: none;
-}
-
-.intro-more {
-  color: var(--accent);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.page-intro p {
-  margin: 4px 0 0;
-}
-
-@media (max-width: 720px) {
-  .page-intro summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 4px;
-    min-height: 44px;
-  }
-}
 
 /* 제목 옆 버튼 여럿 — 좁으면 줄을 바꾼다 */
-.page-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 
 .section {
   margin-top: 24px;
-}
-
-.section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.section-head h3 {
-  margin: 0;
-  font-size: var(--fs-strong);
 }
 
