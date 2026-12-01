@@ -128,7 +128,7 @@ function Card({ title, lines }: { title: string; lines: { label: string; value: 
 /**
  * 고른 종목의 재무 — PER · 가치 · 수익성 · 성장 · 안정 카드와 실적.
  */
-function FundamentalsDetail({ row }: { row: FundamentalsResponse }) {
+export function FundamentalsDetail({ row }: { row: FundamentalsResponse }) {
   const results = useResults(row)
   const [mode, setMode] = useState<Mode>('quarter')
   if (row.metrics.length === 0) {

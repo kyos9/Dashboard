@@ -636,3 +636,25 @@ button.sig-item.fd-item.off {
   margin: 10px auto 0;
   font-size: var(--fs-sub);
 }
+
+/* 폰 재무 목록 (디자인 5차 ④ 목업 16 ⑤) — 흰 상자 안 두 줄 목록, 재무 없는 종목은 띄워서 따로 */
+.phone-card-list {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.phone-card-list .pl-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.phone-card-list .pl-open > .icon {
+  flex: none;
+  color: var(--text-faint);
+}
+.phone-card-list span.pl-open .pl-sub {
+  white-space: normal;
+}
