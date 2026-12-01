@@ -23,7 +23,7 @@ const GROUP_OF: Record<string, string> = {
 }
 const GROUPS = ['주식', '금리', '물가', '고용', '그 밖']
 
-function macroGroups(series: MacroSeriesInfo[]): [string, MacroSeriesInfo[]][] {
+export function macroGroups(series: MacroSeriesInfo[]): [string, MacroSeriesInfo[]][] {
   return GROUPS.map((g) => [g, series.filter((s) => (GROUP_OF[s.code] ?? '그 밖') === g)] as [string, MacroSeriesInfo[]]).filter(
     ([, list]) => list.length > 0,
   )

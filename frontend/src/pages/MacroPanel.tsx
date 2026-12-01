@@ -11,7 +11,7 @@ import { useCachedLoad } from '../lib/cache'
 import { PageSkeleton } from '../components/Skeleton'
 import { pushAccount } from '../lib/push'
 import { useMedia, useNarrow } from '../lib/narrow'
-import { DesktopMacro, RegimeStrip } from '../components/macro/DesktopMacro'
+import { DesktopMacro, macroGroups, RegimeStrip } from '../components/macro/DesktopMacro'
 import {
   checkedLabel,
   macroChange,
@@ -387,28 +387,28 @@ export function MacroPanel() {
     )
   }
 
+  // 폰 · 좁은 화면 (디자인 5차 ④ 목업 16 ⑨) — PC 와 같은 머리 · 국면 한 줄 · 소제목 묶음, 차트는 누르면 창으로
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h2>매크로 지표</h2>
-          {/* 이 한 줄이 이 화면의 전부다. 여기 숫자는 매수·매도 판정에 들어가지 않는다 */}
-          <p className="hint">여기 숫자는 매수·매도 시그널에 들어가지 않습니다.</p>
-        </div>
-        <div className="page-actions">
-          {/* 지표를 AI 가 글로 (3c-2). 손님·승인 대기는 AI 를 쓰지 않는다 — 키도 계정에 묶여 있다 */}
+      <div className="page-head macro-head-pc">
+        <h2>매크로 지표</h2>
+        <div className="rb-tools">
           {!guest && !pending && series.length > 0 && (
-            <button className="ghost" onClick={() => setAiOpen(true)}>
-              AI 매크로 정리
+            <button type="button" onClick={() => setAiOpen(true)}>
+              AI 정리
             </button>
           )}
           {isAdmin && (
-            <button className="primary" onClick={() => void refresh()} disabled={refreshing}>
+            <button type="button" onClick={() => void refresh()} disabled={refreshing}>
               {refreshing ? '갱신 중…' : '갱신'}
             </button>
           )}
         </div>
       </div>
+      {/* 이 한 줄이 이 화면의 전부다. 여기 숫자는 매수·매도 판정에 들어가지 않는다 */}
+      <p className="hint macro-sub">
+        <span>{received}</span>. <span>여기 숫자는 매수, 매도 시그널에 들어가지 않습니다.</span>
+      </p>
 
       {aiOpen && (
         <Suspense fallback={null}>
@@ -436,40 +436,27 @@ export function MacroPanel() {
         </div>
       ) : (
         <>
-          {badges.length > 0 ? (
-            <RegimeBadges badges={badges} />
-          ) : (
-            /* 이 화면은 국면을 보러 오는 곳이라, 조용하면 조용하다고 적어야 한다.
-               빈 자리는 "아직 안 불러왔나"로 보인다. */
-            <p className="hint regime-quiet">지금 눈에 띄는 국면은 없습니다.</p>
-          )}
+          {/* 폰은 국면마다 왜 떴는지까지 (배지 + 금리차 한 줄) — PC 의 한 줄 띠보다 칸이 넉넉하다 */}
+          {badges.length > 0 ? <RegimeBadges badges={badges} /> : <p className="hint regime-quiet">지금 눈에 띄는 국면은 없습니다.</p>}
           <TermSpreadLine spread={data?.term_spread ?? null} />
           <p className="sr-only" role="status">
             {pinNote}
           </p>
-          {/* "언제 받아본 것인가"는 "값이 언제 것인가"와 다른 질문이다 — 대부분 같아서 위에 한 번, 다른 줄만 줄에 적는다 */}
-          {mine.length > 0 && (
-            <>
-              <div className="macro-list-head">
-                <h3 id="macro-mine">내 지표</h3>
-                <span className="hint">★ 을 끄면 아래로</span>
-              </div>
-              <ul className="macro-list" aria-labelledby="macro-mine">
-                {mine.map(row)}
-              </ul>
-            </>
-          )}
-          <div className="macro-list-head">
-            <h3 id="macro-all">{mine.length > 0 ? '모든 지표' : '지표'}</h3>
-            <span className="hint">
-              {commonChecked ? `${commonChecked}에 받음` : '아직 받지 않음'}
-              {commonSource && ` (출처 ${commonSource})`}
-            </span>
-          </div>
           {!guest && mine.length === 0 && <p className="hint macro-mine-hint">★ 을 누르면 그 지표가 맨 위 &ldquo;내 지표&rdquo;로 모입니다.</p>}
-          <ul className="macro-list" aria-labelledby="macro-all">
-            {rest.map(row)}
-          </ul>
+          {/* 소제목(내 지표, 주식, 금리, 물가, 고용)은 굵게 + 줄 (PC 와 같게, 주인) */}
+          {[['내 지표', mine] as [string, typeof mine], ...macroGroups(rest)].map(
+            ([title, list], i) =>
+              list.length > 0 && (
+                <section key={title} className="macro-group-sec">
+                  <h3 className="macro-group-title" id={`macro-g${i}`}>
+                    {title}
+                  </h3>
+                  <ul className="macro-list" aria-labelledby={`macro-g${i}`}>
+                    {list.map(row)}
+                  </ul>
+                </section>
+              ),
+          )}
         </>
       )}
 

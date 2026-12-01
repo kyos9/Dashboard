@@ -232,17 +232,20 @@ describe('지표 목록 (목업 13 ② — 카드 열두 장 대신 한 목록)'
       ],
     })
     renderPanel()
-    const list = await screen.findByRole('list')
-    expect(within(list).getAllByRole('listitem')).toHaveLength(3)
+    // 폰은 소제목 묶음(주식, 금리 …)마다 목록 — 줄은 묶음 순서대로 (디자인 5차 ④)
+    await screen.findByRole('list', { name: '금리' })
+    const items = () => [...document.querySelectorAll<HTMLElement>('.macro-list > li')]
+    expect(items()).toHaveLength(3)
     expect(document.querySelector('.macro-card')).toBeNull()
     // 공통 줄은 목록 위에 한 번
     expect(screen.getByText(/^\d+\/\d+ \d{2}:\d{2}에 받음 \(출처 fred_api\)$/)).toBeInTheDocument()
-    const rows = within(list).getAllByRole('listitem')
+    const [vix, dgs10] = items()
     // 같은 줄은 시각 · 출처를 다시 쓰지 않는다
-    expect(rows[0]).not.toHaveTextContent(/확인|fred_api/)
-    expect(rows[0]).toHaveTextContent('장기 금리의 기준')
+    expect(dgs10).not.toHaveTextContent(/확인|fred_api/)
+    expect(dgs10).toHaveTextContent('장기 금리의 기준')
     // 다른 줄만 그 줄에
-    expect(rows[2]).toHaveTextContent(/\d+\/\d+ \d{2}:\d{2} 확인, 출처 yahoo/)
+    expect(vix).toHaveTextContent(/\d+\/\d+ \d{2}:\d{2} 확인, 출처 yahoo/)
+    const rows = items()
     // 띄어 쓴 가운뎃점으로 잇지 않는다
     for (const row of rows) expect(row.textContent).not.toMatch(/ · /)
   })
@@ -255,9 +258,9 @@ describe('지표 목록 (목업 13 ② — 카드 열두 장 대신 한 목록)'
       ],
     })
     renderPanel()
-    const rows = within(await screen.findByRole('list')).getAllByRole('listitem')
-    expect(rows[0]).toHaveTextContent('소비자 물가, 2026년 10월분')
-    expect(rows[1]).not.toHaveTextContent(/일간/)
+    const cpi = within(await screen.findByRole('list', { name: '그 밖' })).getAllByRole('listitem')[0]
+    expect(cpi).toHaveTextContent('소비자 물가, 2026년 10월분')
+    expect(within(screen.getByRole('list', { name: '금리' })).getAllByRole('listitem')[0]).not.toHaveTextContent(/일간/)
   })
 
   it('줄 단추의 읽는 이름에 풀이 · 값 · 변화가 같이 — 누르면 차트', async () => {
@@ -419,7 +422,7 @@ describe('홈에 올리는 ☆', () => {
     expect(screen.queryByRole('button', { name: /장단기 금리차/ })).toBeNull()
   })
 
-  it('★ 켠 지표는 맨 위 "내 지표"로 모이고 나머지는 "모든 지표" — 홈에 올리던 뜻은 없어졌다 (목업 14 ① 가)', async () => {
+  it('★ 켠 지표는 맨 위 "내 지표"로 모이고 나머지는 소제목 묶음 — 홈에 올리던 뜻은 없어졌다 (목업 14 ① 가)', async () => {
     mockMacro({
       series: [series({ code: 'DGS10', name: '미 10년물 금리' }), series({ code: 'VIX', name: 'VIX' })],
       pinned: ['VIX'],
@@ -427,7 +430,7 @@ describe('홈에 올리는 ☆', () => {
     renderPanel()
     const mine = await screen.findByRole('list', { name: '내 지표' })
     expect(within(mine).getAllByRole('listitem').map((li) => li.querySelector('b')?.firstChild?.textContent)).toEqual(['VIX'])
-    const all = screen.getByRole('list', { name: '모든 지표' })
+    const all = screen.getByRole('list', { name: '금리' })
     expect(within(all).getAllByRole('listitem').map((li) => li.querySelector('b')?.firstChild?.textContent)).toEqual(['미 10년물 금리'])
     expect(within(mine).getByRole('button', { name: 'VIX 내 지표로' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByText(/홈 화면/)).toBeNull()
@@ -436,7 +439,7 @@ describe('홈에 올리는 ☆', () => {
   it('★ 을 하나도 안 켰으면 "내 지표" 칸 없이 한 목록 — 별을 누르면 무엇이 되는지 한 줄', async () => {
     mockMacro({ pinned: [] })
     renderPanel()
-    expect(await screen.findByRole('list', { name: '지표' })).toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: '금리' })).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: '내 지표' })).toBeNull()
     expect(screen.getByText(/★ 을 누르면 그 지표가 맨 위 “내 지표”로 모입니다/)).toBeInTheDocument()
   })
@@ -504,7 +507,7 @@ describe('화면 전체', () => {
     renderPanel()
 
     expect(
-      await screen.findByText('여기 숫자는 매수·매도 시그널에 들어가지 않습니다.'),
+      await screen.findByText('여기 숫자는 매수, 매도 시그널에 들어가지 않습니다.'),
     ).toBeInTheDocument()
   })
 
@@ -1042,9 +1045,9 @@ describe('손님·사용자·관리자', () => {
     expect(screen.queryByRole('button', { name: /내 지표로/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '갱신' })).not.toBeInTheDocument()
     expect(screen.queryByRole('list', { name: '내 지표' })).toBeNull()
-    expect(screen.getByRole('list', { name: '지표' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: '물가' })).toBeInTheDocument()
     // AI 는 자기 키로 쓰는 사람만 — 손님에게는 버튼이 없다
-    expect(screen.queryByRole('button', { name: 'AI 매크로 정리' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'AI 정리' })).not.toBeInTheDocument()
     vi.spyOn(api, 'getMacroHistory').mockResolvedValue({ code: 'CPIAUCSL', name: 'CPI', unit: 'percent', transform: 'none', transform_label: null, points: [] })
     await userEvent.click(screen.getByRole('button', { name: /^CPI, .* — 차트$/ }))
     expect(within(await screen.findByRole('dialog')).queryByRole('button', { name: '예상치 입력' })).toBeNull()
@@ -1054,7 +1057,7 @@ describe('손님·사용자·관리자', () => {
     const analyze = vi.spyOn(api, 'aiAnalyzeStream')
     renderAs({ authenticated: true, user: { email: 'f@x.y', name: '친구', is_owner: false } })
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'AI 매크로 정리' }))
+    await user.click(await screen.findByRole('button', { name: 'AI 정리' }))
     const dialog = await screen.findByRole('dialog', { name: 'AI 매크로 정리' })
     expect(within(dialog).getByText(/앞으로의 방향은 점치지 않도록/)).toBeInTheDocument()
     expect(analyze).not.toHaveBeenCalled()
