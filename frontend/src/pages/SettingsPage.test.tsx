@@ -30,8 +30,8 @@ it('만든 것들을 펼치면 글꼴 · 토스페이스의 저작권과 라이�
   expect(credits).toHaveTextContent('© Viva Republica')
   const links = within(credits).getAllByRole('link', { name: '전문' }).map((a) => a.getAttribute('href'))
   expect(links).toEqual(['/licenses/pretendard.txt', '/licenses/spoqa-han-sans-neo.txt', '/licenses/tossface.txt'])
-  // 설정 줄의 그림은 토스페이스 원본 SVG — 글자가 아니라 그림이라 화면 읽기에는 빈 이름
-  expect(document.querySelectorAll('img.settings-face[alt=""]').length).toBeGreaterThan(0)
+  // 설정 줄 앞 그림은 뺐다 (디자인 5차 ④ 목업 16 ⑩) — 토스페이스는 빈 화면 새싹 그림에 남아 저작권 줄은 그대로
+  expect(document.querySelectorAll('img.settings-face').length).toBe(0)
 })
 
 it('PC 는 한 장 + 왼쪽 목차 — 창 없이 모두 펼치고, 목차를 누르면 그 자리로 (디자인 5차 목업 08b 나)', async () => {

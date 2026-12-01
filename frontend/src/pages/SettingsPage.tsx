@@ -15,15 +15,6 @@ import { pushAccount } from '../lib/push'
 import { PALETTES, setPalette, setRise, setThemeChoice, usePrefs, type Rise, type ThemeChoice } from '../lib/prefs'
 import { useMedia, useNarrow } from '../lib/narrow'
 import type { HealthInfo } from '../types'
-import tfScreen from '../assets/tossface/u1F5A5.svg'
-import tfBell from '../assets/tossface/u1F514.svg'
-import tfKey from '../assets/tossface/u1F511.svg'
-import tfDiag from '../assets/tossface/u1FA7A.svg'
-import tfUsers from '../assets/tossface/u1F465.svg'
-import tfDoor from '../assets/tossface/u1F6AA.svg'
-import tfDoc from '../assets/tossface/u1F4C4.svg'
-import tfScroll from '../assets/tossface/u1F4DC.svg'
-import tfInstall from '../assets/tossface/u1F4F2.svg'
 
 const THEME_CHOICES: { key: ThemeChoice; label: string }[] = [
   { key: 'system', label: '기기 설정' },
@@ -37,7 +28,6 @@ const RISE_CHOICES: { key: Rise; label: string }[] = [
 
 /** 설정의 한 줄 — 토스페이스 그림 · 이름 · 지금 값 · › (디자인 4차 목업 09) */
 function Row({
-  face,
   label,
   value,
   badge,
@@ -47,7 +37,6 @@ function Row({
   href,
   title,
 }: {
-  face?: string
   label: ReactNode
   value?: ReactNode
   badge?: ReactNode
@@ -59,7 +48,7 @@ function Row({
 }) {
   const body = (
     <>
-      {face ? <img className="settings-face" src={face} alt="" width={24} height={24} /> : <span className="settings-face" />}
+      {/* 줄 앞 그림은 뺐다 — 아래 탭을 그림 + 이름으로 바꾸며 글줄은 글만 (디자인 5차 ④ 목업 16 ⑩) */}
       <span className="settings-label">
         {label}
         {badge}
@@ -574,17 +563,21 @@ export function SettingsPage() {
       )}
 
       <Group title="보기">
-        <Row face={tfScreen} label="화면" value={displayValue} title="테마, 색, 상승 색" onClick={() => setShowDisplay(true)} />
-        {member && <Row face={tfBell} label="알림" onClick={() => setShowPush(true)} />}
-        {install.available && <Row face={tfInstall} label="앱 설치" title="홈 화면에 앱으로 추가합니다" onClick={install.start} />}
+        <Row label="화면" value={displayValue} title="테마, 색, 상승 색" onClick={() => setShowDisplay(true)} />
+        {member && <Row label="알림" onClick={() => setShowPush(true)} />}
+        {install.available && <Row label="앱 설치" title="홈 화면에 앱으로 추가합니다" onClick={install.start} />}
       </Group>
 
-      {(member || isAdmin || canLogout || canWithdraw) && (
-        <Group title="AI와 계정">
-          {member && <Row face={tfKey} label="AI 키" onClick={() => setShowAi(true)} />}
+      {member && (
+        <Group title="AI">
+          {member && <Row label="AI 키" onClick={() => setShowAi(true)} />}
+        </Group>
+      )}
+
+      {isAdmin && (
+        <Group title="관리">
           {isAdmin && (
             <Row
-              face={tfDiag}
               label="서버 상태"
               title={diagDot ?? '서버가 남긴 경고·오류 보기'}
               badge={diagDot && <span className="badge badge-amber count-badge" aria-label={diagDot}>!</span>}
@@ -593,7 +586,6 @@ export function SettingsPage() {
           )}
           {isAdmin && mode === 'google' && (
             <Row
-              face={tfUsers}
               label="사용자"
               title={pendingCount > 0 ? `가입 신청 ${pendingCount}건이 기다리고 있습니다` : '사용자 목록'}
               badge={
@@ -606,17 +598,21 @@ export function SettingsPage() {
               onClick={() => setShowUsers(true)}
             />
           )}
-          {canLogout && <Row face={tfDoor} label="나가기" title="이 기기에서 나가기" onClick={() => setConfirmLogout(true)} />}
+        </Group>
+      )}
+
+      {(canLogout || canWithdraw) && (
+        <Group title="계정">
+          {canLogout && <Row label="나가기" title="이 기기에서 나가기" onClick={() => setConfirmLogout(true)} />}
           {canLogoutAll && <Row label="모든 기기에서 나가기" onClick={() => setConfirmEverywhere(true)} />}
           {canWithdraw && <Row label="탈퇴" danger onClick={() => setConfirmWithdraw(true)} />}
         </Group>
       )}
 
       <Group title="정보">
-        <Row face={tfDoc} label="개인정보처리방침과 이용약관" to={POLICY_PATH} />
+        <Row label="개인정보처리방침과 이용약관" to={POLICY_PATH} />
         <details className="settings-credits">
           <summary className="settings-row">
-            <img className="settings-face" src={tfScroll} alt="" width={24} height={24} />
             <span className="settings-label">만든 이와 글꼴</span>
             <Icon name="chevronDown" size={18} className="settings-go" />
           </summary>
