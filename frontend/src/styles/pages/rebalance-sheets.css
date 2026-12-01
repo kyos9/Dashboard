@@ -409,3 +409,40 @@ button.order-row:hover {
   width: 120px;
   flex: 0 0 120px;
 }
+
+/* 폰 · 좁은 화면 — 설정 창은 아래 시트, 줄마다 이름과 풀이 위 · 고치는 칸 아래 (목업 16 ⑧) */
+@media (max-width: 1100px) {
+  .sf-sec {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sf-key {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .sf-key .hint {
+    text-align: right;
+  }
+  .sf-pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  .sf-row {
+    flex-wrap: nowrap;
+  }
+  .sf-row .sf-k {
+    flex: 0 0 auto;
+    min-width: 1.4em;
+  }
+  .sf-pairs .sf-row input,
+  .sf-row input {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .sf-row input[type='date'] {
+    flex: 0 1 170px;
+  }
+}

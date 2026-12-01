@@ -184,16 +184,6 @@ describe('리밸런싱 · 통화 표기', () => {
     expect(screen.queryByText('₩801,000')).not.toBeInTheDocument()
   })
 
-  it('적용 중인 환율과 출처를 밝힌다', async () => {
-    // 칸마다 저장하는 예전 설정 창은 폰에 남았다 — PC 는 한 번에 저장(아래 'PC 설정 창')
-    pretendPhone()
-    onTestFinished(forgetPhone)
-    mockApi()
-    renderPanel()
-    await openSettings()
-    expect(await screen.findByText(/1달러 = 1,300.00원, 자동 조회값/)).toBeInTheDocument()
-  })
-
   it('환율이 추정치면 통화가 섞였을 때 경고한다', async () => {
     mockApi({
       ...CURRENT,
@@ -238,40 +228,6 @@ describe('리밸런싱 · 통화 표기', () => {
     expect(screen.queryByText(/환율을 받아오지 못해 추정치/)).not.toBeInTheDocument()
   })
 
-  it('일본 종목이 있으면 엔 환율 칸이 생긴다', async () => {
-    // 칸마다 저장하는 예전 설정 창은 폰에 남았다 — PC 는 한 번에 저장(아래 'PC 설정 창')
-    pretendPhone()
-    onTestFinished(forgetPhone)
-    mockApi({
-      ...CURRENT,
-      fx: {
-        rates: {
-          USD: { currency: 'USD', krw_rate: 1300, source: 'stored', updated_at: null, is_estimate: false },
-          JPY: { currency: 'JPY', krw_rate: 9.3, source: 'stored', updated_at: null, is_estimate: false },
-        },
-        is_estimate: false,
-      },
-      rows: [...CURRENT.rows, row({ ticker: '7203.T', name: '도요타', currency: 'JPY' })],
-    })
-    renderPanel()
-    await openSettings()
-
-    expect(await screen.findByLabelText('원/엔 환율 직접 입력')).toBeInTheDocument()
-    expect(screen.getByText(/1엔 = 9.30원/)).toBeInTheDocument()
-  })
-
-  it('일본 종목이 없으면 엔 칸은 뜨지 않는다 — 쓰지 않는 환율은 안 보여준다', async () => {
-    // 칸마다 저장하는 예전 설정 창은 폰에 남았다 — PC 는 한 번에 저장(아래 'PC 설정 창')
-    pretendPhone()
-    onTestFinished(forgetPhone)
-    mockApi()
-    renderPanel()
-    await openSettings()
-
-    expect(await screen.findByLabelText('원/달러 환율 직접 입력')).toBeInTheDocument()
-    expect(screen.queryByLabelText('원/엔 환율 직접 입력')).not.toBeInTheDocument()
-  })
-
   it('종목이 없으면 안내를 보여준다', async () => {
     mockApi({ ...CURRENT, rows: [], total_value_base: 0 })
     renderPanel()
@@ -301,28 +257,6 @@ describe('리밸런싱 · 현금', () => {
     // 현금도 한 줄로 나온다 — 지금 90만, 목표 30%도 90만 (풀이는 마우스를 올리면)
     const cash = await orderRow('예수금')
     expect(within(cash).getByText('₩0').closest('td')).toHaveAttribute('title', '₩900,000 → ₩900,000. 목표와 같습니다.')
-  })
-
-  it('현금을 저장하면 통화별로 보낸다 — 비운 칸은 지운다', async () => {
-    // 칸마다 저장하는 예전 설정 창은 폰에 남았다 — PC 는 한 번에 저장(아래 'PC 설정 창')
-    pretendPhone()
-    onTestFinished(forgetPhone)
-    mockApi()
-    const update = vi.spyOn(api, 'updateSettings').mockResolvedValue(SETTINGS)
-    const user = userEvent.setup()
-    renderPanel()
-    await openSettings()
-
-    await user.type(await screen.findByLabelText('원 현금'), '3000000')
-    await user.type(screen.getByLabelText('현금 목표 비중'), '10')
-    const cashCard = screen.getByLabelText('원 현금').closest('.kpi') as HTMLElement
-    await user.click(within(cashCard).getByRole('button', { name: '저장' }))
-
-    await waitFor(() => expect(update).toHaveBeenCalled())
-    expect(update).toHaveBeenCalledWith({
-      cash: { KRW: 3_000_000, USD: null },
-      cash_target_pct: 10,
-    })
   })
 
   it('새로 넣을 돈을 적으면 그 돈까지 더해 주문을 낸다 — 저장은 하지 않는다', async () => {
@@ -495,20 +429,6 @@ describe('리밸런싱 · 리뷰와 기록', () => {
     await user.click(screen.getByRole('button', { name: '현재 상태 기록' }))
 
     await waitFor(() => expect(create).toHaveBeenCalledWith('3분기 리뷰'))
-  })
-
-  it('리뷰 주기를 바꾸면 바로 저장한다', async () => {
-    // 칸마다 저장하는 예전 설정 창은 폰에 남았다 — PC 는 한 번에 저장(아래 'PC 설정 창')
-    pretendPhone()
-    onTestFinished(forgetPhone)
-    mockApi()
-    const update = vi.spyOn(api, 'updateSettings').mockResolvedValue(SETTINGS)
-    const user = userEvent.setup()
-    renderPanel()
-    await openSettings()
-
-    await user.selectOptions(await screen.findByLabelText('리뷰 주기'), '연 1회')
-    await waitFor(() => expect(update).toHaveBeenCalledWith({ review_period: 'annual' }))
   })
 
   it('지난 기록을 펼쳐 그날의 비중과 수익률을 본다', async () => {
@@ -705,18 +625,6 @@ describe('리밸런싱 · 매수 환율과 환율 효과', () => {
     expect(screen.queryByRole('dialog', { name: '목표 수정' })).toBeNull()
   })
 
-  it('원화 종목만 있으면 매수 환율 칸도 환율 효과 설정도 없다', async () => {
-    // 칸마다 저장하는 예전 설정 창은 폰에 남았다 — PC 는 한 번에 저장(아래 'PC 설정 창')
-    pretendPhone()
-    onTestFinished(forgetPhone)
-    mockApi({ ...CURRENT, rows: [CURRENT.rows[0]] })
-    renderPanel()
-    await openSettings()
-    await screen.findByRole('region', { name: '주문 가이드' })
-    expect(screen.queryByText('매수 환율')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('수익률에 환율 효과 포함')).not.toBeInTheDocument()
-  })
-
   it('외화 종목을 사면 그날 환율(기본은 지금 환율)로 매수 환율을 금액 가중 평균한다', async () => {
     mockApi(JP)
     const holding = vi.spyOn(api, 'updateHolding').mockResolvedValue({} as never)
@@ -741,53 +649,6 @@ describe('리밸런싱 · 매수 환율과 환율 효과', () => {
     expect(fx).toBeCloseTo(2_400_000 / 1_800, 9)
   })
 
-  it('환율 효과는 원 기준일 때만 켤 수 있다', async () => {
-    // 칸마다 저장하는 예전 설정 창은 폰에 남았다 — PC 는 한 번에 저장(아래 'PC 설정 창')
-    pretendPhone()
-    onTestFinished(forgetPhone)
-    mockApi(JP, { ...SETTINGS, include_fx_effect: false })
-    let answer: (value: Settings) => void = () => {}
-    const update = vi
-      .spyOn(api, 'updateSettings')
-      .mockReturnValue(new Promise<Settings>((resolve) => (answer = resolve)))
-    const user = userEvent.setup()
-    renderPanel()
-    await openSettings()
-    await user.click(await screen.findByLabelText('수익률에 환율 효과 포함'))
-    expect(update).toHaveBeenCalledWith({ include_fx_effect: true })
-    // 서버가 답하기 전에도 켜진 것으로 보인다 — 다시 받을 때까지 꺼진 채로 있으면 안 눌린 것 같다
-    expect(screen.getByLabelText('수익률에 환율 효과 포함')).toBeChecked()
-    vi.spyOn(api, 'getSettings').mockResolvedValue({ ...SETTINGS, include_fx_effect: true })
-    answer({ ...SETTINGS, include_fx_effect: true })
-    await waitFor(() => expect(api.getSettings).toHaveBeenCalled())
-    expect(screen.getByLabelText('수익률에 환율 효과 포함')).toBeChecked()
-  })
-
-  it('켜기가 실패하면 원래대로 돌아가고 이유를 보인다', async () => {
-    // 칸마다 저장하는 예전 설정 창은 폰에 남았다 — PC 는 한 번에 저장(아래 'PC 설정 창')
-    pretendPhone()
-    onTestFinished(forgetPhone)
-    mockApi(JP, { ...SETTINGS, include_fx_effect: false })
-    vi.spyOn(api, 'updateSettings').mockRejectedValue(new Error('환율 효과 저장 실패'))
-    const user = userEvent.setup()
-    renderPanel()
-    await openSettings()
-    await user.click(await screen.findByLabelText('수익률에 환율 효과 포함'))
-    expect(await screen.findByText(/환율 효과 저장 실패/)).toBeInTheDocument()
-    expect(screen.getByLabelText('수익률에 환율 효과 포함')).not.toBeChecked()
-  })
-
-  it('달러 기준이면 흐리게 두고 이유를 적는다', async () => {
-    // 칸마다 저장하는 예전 설정 창은 폰에 남았다 — PC 는 한 번에 저장(아래 'PC 설정 창')
-    pretendPhone()
-    onTestFinished(forgetPhone)
-    mockApi({ ...JP, base_currency: 'USD' }, { ...SETTINGS, base_currency: 'USD', include_fx_effect: true })
-    renderPanel()
-    await openSettings()
-    expect(await screen.findByLabelText('수익률에 환율 효과 포함')).toBeDisabled()
-    expect(screen.getByText(/기준통화가 원일 때만 켤 수 있습니다/)).toBeInTheDocument()
-  })
-
   it('목표 합계가 100이 아니면 요약 알약이 호박 ⚠ — 누르면 목표 · 밴드 시트', async () => {
     mockApi({ ...JP, rows: JP.rows.map((r) => ({ ...r, target_weight_pct: 30 })) })
     const user = userEvent.setup()
@@ -806,45 +667,27 @@ describe('리밸런싱 · 폰', () => {
   })
   afterEach(() => forgetPhone())
 
-  it('줄일 · 늘릴 묶음, 줄마다 부호 주수와 왼쪽 띠 — "사기 · 팔기" 글씨는 없다, 표도 없다 (주인 답 12b)', async () => {
-    const rows = CURRENT.rows.map((r) => (r.ticker === 'VOO' ? { ...r, target_weight_pct: 20 } : r))
-    mockApi({ ...CURRENT, rows })
-    renderPanel()
-    const guide = await screen.findByRole('region', { name: '주문 가이드' })
-    expect(within(guide).queryByRole('table')).not.toBeInTheDocument()
-    // VOO: 목표 20% x 210만 = 42만 → 88만원 팔기 = $676.92 → 500달러 종가로 1.35주
-    // 삼성: 목표 40% = 84만 → 4만원 사기 = 8만원 종가로 0.5주
-    const sell = within(guide).getByRole('region', { name: '줄일 종목' })
-    const buy = within(guide).getByRole('region', { name: '늘릴 종목' })
-    const voo = within(sell).getByRole('button', { name: /^VOO 1주 \(1\.35\) 팔기, 비중 61\.9%에서 목표 20%, −₩880,000 — 자세히$/ })
-    expect(voo).toHaveClass('is-sell')
-    expect(voo.querySelector('.order-row-act b')).toHaveTextContent(/^−1주$/)
-    expect(voo).toHaveTextContent('61.9% → 20%')
-    const samsung = within(buy).getByRole('button', { name: /^삼성전자 1주 미만 \(0\.5주\) 사기, .* — 자세히$/ })
-    expect(samsung).toHaveClass('is-buy')
-    expect(samsung.querySelector('.order-row-act b')).toHaveTextContent(/^\+1주 미만 \(0\.5주\)$/)
-    expect(guide).not.toHaveTextContent(/사기|팔기/)
-  })
-
-  it('목록 한 장 — 목표 · 밴드 / 리뷰 · 기록 / 설정, 오른쪽에 지금 값 · 누르면 각 시트 (목업 12d α)', async () => {
+  it('PC 와 같은 머리 · 요약 띠 · 매도 / 매수 묶음 (디자인 5차 ④ 목업 16 ⑦)', async () => {
     mockApi(CURRENT, SETTINGS, [])
     const user = userEvent.setup()
     renderPanel()
-    const list = await screen.findByRole('list', { name: '리밸런싱 더 보기' })
-    const items = within(list).getAllByRole('button')
-    expect(items.map((b) => b.textContent)).toEqual([
-      '목표 수정합계 100.0%',
-      expect.stringMatching(/^리뷰 기록D-\d+, 0건$/),
-      '리밸런싱 설정주기, 현금, 환율, 밴드',
-    ])
-    await user.click(items[2])
+    expect(await screen.findByRole('region', { name: '요약' })).toBeInTheDocument()
+    expect(screen.queryByText('줄일 종목')).toBeNull()
+    expect(screen.queryByText('늘릴 종목')).toBeNull()
+    expect(screen.queryByRole('list', { name: '리밸런싱 더 보기' })).toBeNull()
+    const groups = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))
+    expect(groups).toEqual(expect.arrayContaining(['매도', '매수']))
+    // 비중은 "현재 x%, 목표 y%" — 어느 쪽이 목표인지 글자로 (주인)
+    expect(screen.getAllByText(/^현재 [\d.]+%, 목표 \d+%$/).length).toBeGreaterThan(0)
+    await user.click(screen.getByRole('button', { name: '설정' }))
     const sheet = screen.getByRole('dialog', { name: '리밸런싱 설정' })
-    expect(within(sheet).getByLabelText('기본 밴드')).toBeInTheDocument()
-    await user.click(within(sheet).getByRole('button', { name: '설정 닫기' }))
-    await user.click(items[1])
+    // 폰도 PC 와 같은 한 번에 저장 — 칸마다 저장 · 적용 없음, 기준통화는 기호만
+    expect(within(sheet).queryByRole('button', { name: '적용' })).toBeNull()
+    expect(within(sheet).getByRole('button', { name: '저장' })).toBeDisabled()
+    expect(within(within(sheet).getByRole('group', { name: '기준통화' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['₩', '$'])
+    await user.click(screen.getByRole('button', { name: '리뷰 기록' }))
     expect(screen.getByRole('dialog', { name: '리뷰 기록' })).toHaveTextContent('현재 상태 기록')
   })
-
 })
 
 describe('리밸런싱 · 팔지 않고 새 돈만 나누기 (0.42.0 B6)', () => {
@@ -869,26 +712,6 @@ describe('리밸런싱 · 팔지 않고 새 돈만 나누기 (0.42.0 B6)', () =>
     expect(act(await orderRow('VOO'))).toMatch(/팔기$/)
   })
 
-  it('칸 바로 아래 풀이 앞에도 계산에 쓴 금액 — 폰에서는 위 줄이 화면 밖이다, 읽기는 위 줄 하나 (0.45.2 A4)', async () => {
-    pretendPhone() // 풀이 글은 폰 칸에만 — PC 요약 띠는 짧다
-    onTestFinished(() => forgetPhone())
-    mockApi(SKEWED)
-    const user = userEvent.setup()
-    renderPanel()
-    await user.click(await screen.findByRole('button', { name: /^새로 넣을 돈/ }))
-    const box = await screen.findByLabelText(/이번에 새로 넣을 돈/)
-    const hint = () => box.closest('.new-money')!.querySelector('.hint')!
-    // 빈 칸이면 지금 풀이 그대로
-    expect(hint().textContent).toBe('새로 넣을 돈까지 더한 전체 자금으로 목표 비중을 다시 맞춘 주문이 나옵니다(파는 주문도 있을 수 있습니다). 저장되지 않습니다.')
-    await user.type(box, '75')
-    expect(hint().textContent).toBe(
-      '새로 넣을 돈 ₩75 반영. 새로 넣을 돈까지 더한 전체 자금으로 목표 비중을 다시 맞춘 주문이 나옵니다(파는 주문도 있을 수 있습니다). 저장되지 않습니다.',
-    )
-    expect(screen.getAllByRole('status')).toHaveLength(1)
-    await user.click(screen.getByLabelText('팔지 않고 새 돈만 나누기'))
-    expect(hint().textContent).toMatch(/^새로 넣을 돈 ₩75 반영. 팔지 않고, 새로 넣을 돈만/)
-  })
-
   it('켜면 파는 주문이 없고 새 돈이 모자란 종목으로 간다 — 기기에 기억한다', async () => {
     mockApi(SKEWED)
     const user = userEvent.setup()
@@ -908,26 +731,6 @@ describe('리밸런싱 · 팔지 않고 새 돈만 나누기 (0.42.0 B6)', () =>
     mockApi(SKEWED)
     renderPanel()
     expect(await screen.findByLabelText('팔지 않고 새 돈만 나누기')).toBeChecked()
-  })
-
-  it('폰 — 새로 넣을 돈은 한 줄을 눌러 펼치고, 줄에 넣은 금액 · 현금 칸은 산 뒤 남는 현금', async () => {
-    pretendPhone()
-    try {
-      localStorage.setItem('rebalance.buy-only', '1')
-      mockApi(SKEWED)
-      const user = userEvent.setup()
-      renderPanel()
-      const line = await screen.findByRole('button', { name: /^새로 넣을 돈/ })
-      expect(line).toHaveAttribute('aria-expanded', 'false')
-      expect(screen.queryByLabelText(/이번에 새로 넣을 돈/)).toBeNull()
-      await user.click(line)
-      await user.type(screen.getByLabelText(/이번에 새로 넣을 돈/), '900000')
-      expect(line).toHaveTextContent('₩900,000')
-      expect(line).toHaveTextContent('팔지 않고 나누기')
-      expect(document.querySelector('.cash-card')).toHaveTextContent('₩900,000 → ₩500,000 남음')
-    } finally {
-      forgetPhone()
-    }
   })
 
 })
@@ -1007,24 +810,6 @@ describe('리밸런싱 · 주문과 신호를 다른 말로 (디자인 2차)', (
     expect(nameTitle(voo)).not.toMatch(/^VOO/)
     const samsung = await orderRow('005930.KS')
     expect(nameTitle(samsung)).toMatch(/^005930\.KS, /)
-  })
-
-  it('폰 줄: 비중 줄 · 부호 주수 · 금액 한 덩어리, ◆ 는 비중 신호 줄에만 · 현지 금액은 시트에', async () => {
-    pretendPhone()
-    try {
-      mockApi(MIXED)
-      const user = userEvent.setup()
-      renderPanel()
-      const voo = await screen.findByRole('button', { name: /^VOO .*팔기, .*. 자세히$/ })
-      expect(voo.querySelector('.order-row-sub')).toHaveTextContent(/^61\.9% → 20%$/)
-      expect(voo.querySelector('.order-row-act span')).toHaveTextContent(/^−₩880,000$/)
-      expect(voo.querySelector('.weight-dot')).not.toBeNull()
-      expect(screen.getByRole('button', { name: /^삼성전자 .*사기, .* — 자세히$/ }).querySelector('.weight-dot')).toBeNull()
-      await user.click(voo)
-      expect(screen.getByRole('dialog', { name: 'VOO 주문 자세히' })).toHaveTextContent('주문 −$676.92')
-    } finally {
-      forgetPhone()
-    }
   })
 
 })
@@ -1406,7 +1191,7 @@ describe('리밸런싱 · 묶음 4 검토 보완', () => {
 })
 
 describe('리밸런싱 · 묶음 4 재검토 보완', () => {
-  it('좁은 PC(1100px 아래, 확대 150% 등)는 표 대신 줄 묶음 — 목록 한 장은 같다 (재검토 조건 2)', async () => {
+  it('좁은 PC(1100px 아래, 확대 150% 등)는 표 대신 줄 묶음 — 머리 도구는 같다 (재검토 조건 2)', async () => {
     const before = window.matchMedia
     // 1100px 질의만 맞다 — 폰(720px) 질의는 아니다
     window.matchMedia = ((media: string) => ({
@@ -1425,7 +1210,8 @@ describe('리밸런싱 · 묶음 4 재검토 보완', () => {
       const guide = await screen.findByRole('region', { name: '주문 가이드' })
       expect(within(guide).queryByRole('table')).toBeNull()
       expect(within(guide).getByRole('button', { name: /^VOO .*. 자세히$/ })).toBeInTheDocument()
-      expect(screen.getByRole('list', { name: '리밸런싱 더 보기' })).toBeInTheDocument()
+      // 아래 "더 보기" 목록은 뺐다 — 머리 오른쪽 글 단추(목표 수정 · 리뷰 기록 · 설정)가 같은 일을 한다
+      expect(screen.getByRole('button', { name: '목표 수정' })).toBeInTheDocument()
       // PC 처럼 새로 넣을 돈 칸은 위에 펼쳐져 있다
       expect(screen.getByLabelText(/이번에 새로 넣을 돈/)).toBeInTheDocument()
     } finally {
@@ -1435,60 +1221,6 @@ describe('리밸런싱 · 묶음 4 재검토 보완', () => {
 })
 
 describe('리밸런싱 · 목업 12d (주인: 너무 길다)', () => {
-  // 늘릴 종목 다섯 — 큰 것 셋만 보이고 "2종목 더 보기"
-  const MANY: RebalanceCurrent = {
-    ...CURRENT,
-    total_value_base: 2_100_000,
-    rows: [
-      { ...CURRENT.rows[1], target_weight_pct: 10 },
-      ...['A1', 'A2', 'A3', 'A4', 'A5'].map((t, i) =>
-        row({ ticker: t, currency: 'KRW', target_weight_pct: 20 - i * 2, quantity: 0, last_close: 1000 }),
-      ),
-      { ...CURRENT.rows[0], target_weight_pct: 0 },
-    ],
-  }
-
-  it('폰: 묶음마다 큰 것 셋 + "n종목 더 보기", 누르면 다 · "접기"', async () => {
-    pretendPhone()
-    try {
-      mockApi(MANY)
-      const user = userEvent.setup()
-      renderPanel()
-      const buy = await screen.findByRole('region', { name: '늘릴 종목' })
-      expect(within(buy).getAllByRole('listitem')).toHaveLength(3)
-      // 큰 것부터 — A1(20%) · A2 · A3
-      expect(within(buy).getAllByRole('listitem').map((li) => li.querySelector('.order-row-label')?.textContent)).toEqual(['A1', 'A2', 'A3'])
-      const more = within(buy).getByRole('button', { name: /^2종목 더 보기/ })
-      expect(more).toHaveAttribute('aria-expanded', 'false')
-      await user.click(more)
-      expect(within(buy).getAllByRole('listitem')).toHaveLength(5)
-      expect(within(buy).getByRole('button', { name: /^접기/ })).toHaveAttribute('aria-expanded', 'true')
-      // 셋 이하인 묶음에는 더 보기가 없다
-      expect(within(screen.getByRole('region', { name: '줄일 종목' })).queryByRole('button', { name: /더 보기/ })).toBeNull()
-    } finally {
-      forgetPhone()
-    }
-  })
-
-  it('폰: 줄일 종목도 큰 것 셋 + "2종목 더 보기" (다섯 번째 검토 — 줄일 묶음 제한을 99로 바꿔도 통과했다)', async () => {
-    pretendPhone()
-    try {
-      const sells = ['S1', 'S2', 'S3', 'S4', 'S5'].map((t, i) =>
-        row({ ticker: t, currency: 'KRW', target_weight_pct: 0, quantity: 100 - i * 10, last_close: 1000, current_value: (100 - i * 10) * 1000, current_value_base: (100 - i * 10) * 1000 }),
-      )
-      const value = sells.reduce((a, r) => a + r.current_value_base, 0) + 1_300_000
-      mockApi({ ...CURRENT, total_value_base: value, holdings_value_base: value, rows: [...sells, { ...CURRENT.rows[1], target_weight_pct: 100 }] })
-      const user = userEvent.setup()
-      renderPanel()
-      const sell = await screen.findByRole('region', { name: '줄일 종목' })
-      expect(within(sell).getAllByRole('listitem').map((li) => li.querySelector('.order-row-label')?.textContent)).toEqual(['S1', 'S2', 'S3'])
-      await user.click(within(sell).getByRole('button', { name: /^2종목 더 보기/ }))
-      expect(within(sell).getAllByRole('listitem')).toHaveLength(5)
-    } finally {
-      forgetPhone()
-    }
-  })
-
   it('리뷰 · 기록 시트는 ✕ 로 닫힌다 (다섯 번째 검토 — 닫는 함수를 비워도 통과했다)', async () => {
     mockApi()
     const user = userEvent.setup()
@@ -1498,20 +1230,6 @@ describe('리밸런싱 · 목업 12d (주인: 너무 길다)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: '리뷰 기록' })).not.toBeInTheDocument())
   })
 
-  it('폰: 새로 넣을 돈은 줄일 · 늘릴 막대 카드 안 한 줄 — 요약은 한 줄(전체 자금 · 큰 금액)과 알약 줄', async () => {
-    pretendPhone()
-    try {
-      mockApi()
-      renderPanel()
-      const split = await screen.findByRole('group', { name: '줄일, 늘릴 합계' })
-      expect(within(split).getByRole('button', { name: /^새로 넣을 돈/ })).toBeInTheDocument()
-      const summary = screen.getByRole('region', { name: '내 자산' })
-      expect(summary.querySelector('.rb-summary-line')).toHaveTextContent(/^전체 자금 \(현금 포함, 원 기준\)₩2,100,000$/)
-      expect(within(summary).getByRole('button', { name: '금액 가리기' })).toBeInTheDocument()
-    } finally {
-      forgetPhone()
-    }
-  })
 })
 
 describe('PC 가운데 창 셋 (디자인 5차 목업 07 가)', () => {

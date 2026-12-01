@@ -400,3 +400,64 @@ button.rb-strip-cell:hover {
   flex: 0 0 140px;
   width: 140px;
 }
+
+/* ---------- 폰 · 좁은 화면 (디자인 5차 ④ 목업 16 ⑦) ----------
+   머리 도구는 제목 아래 한 줄, 요약 띠는 둘씩(새로 넣을 돈은 한 줄 통째), 매도 · 매수 · 현금 소제목은 굵게 + 색 줄 */
+@media (max-width: 1100px) {
+  .rb-head-pc {
+    flex-wrap: wrap;
+  }
+  .rb-tools {
+    flex-wrap: wrap;
+  }
+  .rb-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rb-strip-cell {
+    min-height: 0;
+    padding: 10px 14px;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .rb-strip-cell:nth-child(-n + 2) {
+    border-top: 0;
+  }
+  .rb-strip-cell:nth-child(even) {
+    border-left: 1px solid var(--border);
+  }
+  .rb-strip-cell.rb-strip-money {
+    grid-column: 1 / -1;
+    border-left: 0;
+  }
+  .rb-strip-v b {
+    font-size: 17px;
+  }
+  .order-group-head {
+    margin-top: 6px;
+    padding: 10px 4px 8px;
+    border-bottom: 2px solid var(--border-strong);
+    margin-bottom: 8px;
+  }
+  .order-group-head h4 {
+    font-size: var(--fs-strong);
+    font-weight: 700;
+  }
+  .order-group[aria-label='매도'] .order-group-head {
+    border-bottom-color: var(--signal-sell);
+  }
+  .order-group[aria-label='매도'] .order-group-head h4 {
+    color: var(--signal-sell);
+  }
+  .order-group[aria-label='매수'] .order-group-head {
+    border-bottom-color: var(--signal-buy);
+  }
+  .order-group[aria-label='매수'] .order-group-head h4 {
+    color: var(--signal-buy);
+  }
+}
+@media (max-width: 720px) {
+  .rb-money-line .input-with-button input {
+    width: 120px;
+    flex: 0 0 120px;
+  }
+}
