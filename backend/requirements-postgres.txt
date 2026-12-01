@@ -4,4 +4,4 @@
 # 쓰지도 않을 드라이버를 설치하다 실패하면 setup.bat이 거기서 멈춘다.
 # Docker 이미지는 이 파일까지 설치한다.
 
-psycopg[binary]==3.3.5
+psycopg[binary]==3.3.9
