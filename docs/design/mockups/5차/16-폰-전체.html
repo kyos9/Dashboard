@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5차 폰 전체</title>
+<!--
+  디자인 5차 목업 16: 폰 ④ 한 번에 (주인: "일단 먼저 다 수정해서 목업 보여줘").
+  PC 에서 정한 것을 폰 390 에 옮긴 한 안. 고를 거리 없이 화면마다 하나, 배치 이름(화면배치.md)을 붙였다.
+-->
+<link rel="stylesheet" href="../../../../frontend/src/styles/tokens.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#5f646b}
+body{font-family:var(--font-sans);word-break:keep-all;padding:28px 20px 40px;color:#fff;font-size:14px}
+.part{max-width:1700px;margin:0 auto 6px;font-size:22px;font-weight:700}
+.part small{display:block;font-size:14px;font-weight:400;opacity:.9;margin-top:6px;line-height:1.55}
+.grid{max-width:1700px;margin:0 auto;display:flex;flex-wrap:wrap;gap:30px 26px;align-items:flex-start}
+.cell{width:390px}
+.cap{font-size:16px;font-weight:700;margin:0 0 8px}
+.cap small{display:block;font-size:12px;font-weight:400;opacity:.86;margin-top:3px;line-height:1.5}
+.ph{width:390px;background:var(--bg);color:var(--text);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;position:relative}
+.top{height:56px;background:var(--brand);color:var(--on-brand);display:flex;align-items:center;gap:10px;padding:0 16px}
+.top .logo{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-weight:700;font-size:14px}
+.top b{font-size:17px;flex:1}
+.top .st{font-size:12px;color:var(--on-brand-dim)}
+.top .st i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:5px}
+.top .btnline{border:1px solid var(--on-brand-line);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600}
+.main{flex:1;padding:14px 16px 18px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--border);padding-bottom:12px}
+.tabs span{position:relative;display:grid;place-items:center;height:52px;font-size:14px;font-weight:600;color:var(--text-dim)}
+.tabs span.on{color:var(--accent);font-weight:800}
+.tabs span.on::before{content:'';position:absolute;inset:10px 4px;border-radius:99px;background:var(--accent-soft)}
+.tabs span i{position:relative;font-style:normal}
+.tabs .dot{position:absolute;top:12px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
+h2{font-size:20px;margin:2px 0 10px}
+h3{font-size:16px;margin:0 0 8px}
+.crumb{font-size:13px;color:var(--text-dim);margin-bottom:6px}
+.crumb a{color:var(--accent);text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
+.card+.card{margin-top:10px}
+.dim{color:var(--text-dim)}.faint{color:var(--text-faint)}
+.sm{font-size:12px}.cap2{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.big{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.up{color:var(--up)}.down{color:var(--down)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:10px}
+.kv div span{display:block;font-size:12px;color:var(--text-dim);margin-bottom:2px}
+.kv div b{font-size:15px}
+.ai{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px}
+.ai small{display:block;font-weight:400;color:var(--text-dim);font-size:12px;margin-top:2px}
+.vt{display:flex;gap:4px;margin:16px 0 10px;border-bottom:1px solid var(--border)}
+.vt b{padding:10px 12px;font-size:15px;color:var(--text-dim);border-bottom:3px solid transparent;margin-bottom:-1px}
+.vt b.on{color:var(--text);border-bottom-color:var(--accent)}
+.vt b em{font-style:normal;font-size:12px;color:var(--text-faint);margin-left:3px}
+.tools{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.sel{height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.seg{display:inline-flex;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--panel-soft)}
+.seg b{padding:5px 11px;font-size:13px;border-radius:6px;color:var(--text-dim)}
+.seg b.on{background:var(--accent);color:var(--on-accent)}
+.tb{margin-left:auto;font-size:13px;font-weight:600;color:var(--accent)}
+.tb+.tb{margin-left:10px}
+.stk{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.stk+.stk{margin-top:8px}
+.stk .nm{font-size:15px;font-weight:700}
+.stk .nm small{font-weight:400;color:var(--text-faint);font-size:12px;margin-left:5px}
+.stk .l2{display:flex;justify-content:space-between;margin-top:6px;font-size:13px}
+.stk .l3{display:flex;justify-content:space-between;margin-top:3px;font-size:12px;color:var(--text-dim)}
+.bd{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:8px;margin-right:4px}
+.bd.buy{background:var(--signal-buy-soft);color:var(--signal-buy)}
+.bd.sell{background:var(--signal-sell-soft);color:var(--signal-sell)}
+.bd.w{background:var(--signal-weight-soft);color:var(--signal-weight)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.chips div{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
+.chips div b{display:block;font-size:20px}
+.chips div.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.lst{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.lst .it{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-top:1px solid var(--border)}
+.lst .it:first-child{border-top:0}
+.lst .it .r{text-align:right}
+.lst .it small{display:block;font-size:12px;color:var(--text-dim);margin-top:2px}
+.gh{font-size:15px;font-weight:700;padding:16px 4px 8px;border-bottom:2px solid var(--border-strong);margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+.gh.sell{color:var(--signal-sell);border-color:var(--signal-sell)}
+.gh.buy{color:var(--signal-buy);border-color:var(--signal-buy)}
+.gh small{font-size:12px;font-weight:500;color:var(--text-dim)}
+.pt{display:flex;gap:6px;margin:10px 0}
+.pt b{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:13px;color:var(--text-dim);background:var(--panel-soft)}
+.pt b.on{background:var(--accent);color:var(--on-accent)}
+.chart{height:200px;border:1px solid var(--border);border-radius:12px;background:var(--chart-bg);position:relative;overflow:hidden}
+.chart svg{position:absolute;inset:0}
+.zoom{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.zoom b{width:30px;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--panel);display:grid;place-items:center;font-size:15px}
+.stab{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border);margin:12px 0 0}
+.stab b{text-align:center;padding:10px 0;font-size:14px;color:var(--text-dim);border-bottom:3px solid transparent;margin-bottom:-1px}
+.stab b.on{color:var(--text);border-bottom-color:var(--accent)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.three div{background:var(--panel-soft);border-radius:8px;padding:8px}
+.three span{display:block;font-size:11px;color:var(--text-dim)}
+.three b{font-size:15px}
+.link{color:var(--accent);font-size:13px;font-weight:600;text-decoration:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--border-strong);margin:8px auto 0}
+.sline{padding:14px 16px;border-bottom:1px solid var(--border)}
+.sline .k{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.sline .k b{font-size:14px}
+.inp{height:34px;min-width:110px;padding:0 10px;border:1px solid var(--border);border-radius:7px;display:inline-flex;align-items:center;justify-content:flex-end;font-size:13px;background:var(--panel)}
+.u{font-size:13px;color:var(--text-dim)}
+.pair{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px;align-items:center}
+.sf{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 22px}
+.btn{height:40px;padding:0 18px;border:1px solid var(--border);border-radius:9px;background:var(--panel);font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.wide{width:100%}
+.gtitle{font-size:14px;font-weight:700;padding:16px 4px 8px;border-bottom:2px solid var(--border-strong);margin-bottom:0}
+.slist .it{display:flex;justify-content:space-between;padding:15px 14px;font-size:15px}
+.slist .it span{color:var(--text-dim);font-size:13px}
+.hero{text-align:left;padding:28px 18px;background:var(--panel);border:1px solid var(--border);border-radius:14px}
+.hero b{display:block;font-size:20px;line-height:1.4;margin-bottom:8px}
+.hero p{font-size:13px;color:var(--text-dim);line-height:1.6;margin-bottom:16px}
+.warn{display:inline-flex;align-items:center;gap:4px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px}
+.strip{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.strip div{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.strip span{display:block;font-size:12px;color:var(--text-dim)}
+.strip b{font-size:16px}
+.ord{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid var(--border)}
+.ord .r{text-align:right}
+.ord small{display:block;font-size:12px;color:var(--text-dim);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="part">폰 ④ 한 번에: PC 에서 정한 것을 폰에 옮긴 모습
+<small>아래 탭은 목업 14 나(이름만, 고른 탭은 알약 바탕). 탭은 홈, 재무, 리밸런싱, 매크로, 설정. 종목 탭은 없어지고 그 일은 홈의 종목 추가와 종목 수정이 한다.<br>
+화면마다 배치 이름(docs/design/화면배치.md)을 붙였다. 사이드바(PC)는 폰에서 목록 한 장 + 누르면 다음 장, 매거진(PC)은 위아래로 쌓는다.</small>
+</div>
+<div class="grid" id="g"></div>
+<script>
+const TABS=['홈','재무','리밸런싱','매크로','설정']
+const topBar=(guest)=>`<div class="top"><span class="logo">₩</span><b>자산관리</b>${guest?'<span class="btnline">로그인</span>':'<span class="st"><i></i>방금 받음</span><span style="font-size:18px;margin-left:8px">↻</span>'}</div>`
+const tabs=(on,dot=true)=>`<div class="tabs">${TABS.map((t,i)=>`<span class="${i==on?'on':''}"><i>${t}</i>${i==4&&dot?'<em class="dot"></em>':''}</span>`).join('')}</div>`
+const phone=(cap,sub,on,body,o={})=>`<div class="cell"><div class="cap">${cap}<small>${sub}</small></div><div class="ph">${topBar(o.guest)}<div class="main">${body}</div>${tabs(on,!o.guest)}${o.over||''}</div></div>`
+
+const total=`<div class="card"><div class="row"><span class="cap2 dim">총 평가금액</span><span class="sm dim">다음 리뷰 12월 30일 (D-29)</span></div>
+<div class="big num" style="margin-top:6px">₩533,365,786</div>
+<div class="cap2 up num" style="margin-top:4px">+₩58,302,927 &nbsp;+12.3%</div>
+<div class="sm faint" style="margin-top:6px">평가손익, 현금 ₩0 포함</div></div>
+<div class="ai"><div>AI 포트폴리오 점검<small>비중과 수익률로 전체를 봅니다</small></div><span>›</span></div>`
+const vt=(on)=>`<div class="vt">${[['보유',15],['관심',3],['시그널',10]].map(([t,n],i)=>`<b class="${i==on?'on':''}">${t}<em>${n}</em></b>`).join('')}</div>`
+const stk=(nm,mk,q,price,avg,val,ret,pl,now,tg,b)=>`<div class="stk"><div class="row"><span class="nm">${nm}<small>${mk}</small></span><span class="num ${ret[0]=='-'?'down':'up'}" style="font-weight:700">${ret}</span></div>
+<div class="l2 num"><span>${val}</span><span class="${pl[0]=='-'?'down':'up'}">${pl}</span></div>
+<div class="l3 num"><span>${q}, 현재가 ${price}, 평단가 ${avg}</span></div>
+<div class="l3 num"><span>비중 ${now} / 목표 ${tg}</span></div>${b||''}</div>`
+
+const home=total+vt(0)+`<div class="tools"><span class="sel">평가금액순 ▾</span><span class="seg"><b class="on">₩</b><b>$</b></span><span class="tb">종목 추가</span><span class="tb">종목 수정</span></div>`
++stk('TIGER 미국필라델피아반도체나스닥','국내','2,000주','₩92,650','₩81,532','₩185,300,000','+13.6%','+₩22,236,000','34.7%','6%','<span class="bd w">◆ 비중 초과</span>')
++stk('삼성전자','국내','1,500주','₩47,941','₩51,780','₩71,911,500','-7.4%','-₩5,758,500','13.5%','10%','<span class="bd buy">▲ 매수</span>')
++stk('AAPL','미국','17주','$1,492.32','$1,203.10','₩35,346,561','+24.0%','+₩6,840,201','11.6%','5%','<span class="bd sell">▼ 매도</span><span class="bd w">◆ 비중 초과</span>')
+
+const sig=total+vt(2)+`<div class="chips"><div class="on"><b style="color:var(--signal-buy)">3</b><span class="sm">▲ 매수</span></div><div><b style="color:var(--signal-sell)">3</b><span class="sm">▼ 매도</span></div><div><b style="color:var(--signal-weight)">4</b><span class="sm">◆ 비중조절</span></div></div>
+<div class="row" style="margin-bottom:8px"><span class="cap2 dim">매수 시그널 3종목</span><span class="tb" style="margin:0">기준</span></div>
+<div class="lst">${[['삼성전자','12-01 매수 조건 4/4','₩47,941'],['NVDA','11-28 매수 조건 4/4','$141.20'],['VOO','11-27 매수 조건 4/4','$512.04']].map(([a,b,c])=>`<div class="it"><div><b>${a}</b><small>${b}</small></div><div class="r num">${c}<small>›</small></div></div>`).join('')}</div>
+<p class="sm faint" style="margin-top:10px">종목을 누르면 그 종목 차트와 조건이 열립니다.</p>`
+
+const watch=total+vt(1)+`<div class="tools"><span class="sel">이름순 ▾</span><span class="tb">종목 추가</span></div>
+<div class="lst">${[['QQQ','미국','$498.10','+0.4%'],['SCHD','미국','$27.85','-0.2%'],['카카오','국내','₩38,950','+1.1%']].map(([a,m,c,d])=>`<div class="it"><div><b>${a}</b><small>${m}, 보유 0</small></div><div class="r num">${c}<small class="${d[0]=='-'?'down':'up'}">${d}</small></div></div>`).join('')}</div>`
+
+const empty=`<div class="hero"><b>종목을 담아 보세요</b><p>담으면 총액, 매수 매도 시그널, 리밸런싱이 여기 나옵니다. 보유 수량과 평단가는 담을 때 적어도 되고 나중에 적어도 됩니다.</p><span class="btn pri wide">종목 추가</span></div>
+<p class="sm faint" style="margin-top:12px">매크로 지표는 아래 매크로 탭에서 먼저 볼 수 있습니다.</p>`
+
+const guest=`<div class="hero"><b>로그인하면 내 포트폴리오를 볼 수 있습니다</b><p>담은 종목의 매수 매도 시그널과 리밸런싱을 봅니다. 계정마다 자기 종목이 따로 저장됩니다.</p><span class="btn pri wide">구글 계정으로 로그인</span><p class="sm" style="margin:10px 0 0">로그인하면 <u>개인정보처리방침과 이용약관</u>에 동의하는 것으로 봅니다.</p></div>
+<div class="gtitle" style="margin-top:14px">오늘 매크로 <span class="sm dim" style="font-weight:400;float:right">12/1 기준</span></div>
+<div class="lst" style="border-radius:0 0 12px 12px;border-top:0">${[['VIX','변동성 지수, 시장의 공포','22.4','+2.5'],['장단기 금리차','10년물 빼기 2년물','0.21%p','+0.12%p'],['공포 탐욕 지수','0 공포, 100 탐욕','43.2','-2.7']].map(([a,b,c,d])=>`<div class="it"><div><b>${a}</b><small>${b}</small></div><div class="r num"><b>${c}</b><small>${d}</small></div></div>`).join('')}</div>`
+
+const stock=`<div class="crumb"><a>홈</a> › AAPL</div>
+<div class="row"><h2 style="margin:0">AAPL</h2><span class="tb" style="margin:0">AI 분석</span></div>
+<div class="sm dim">미국, 알파</div>
+<div style="margin-top:6px"><span class="big num">$1,492.32</span> <span class="cap2 up num">+0.69%</span></div>
+<div class="sm faint">2026-12-01 종가</div>
+<span class="bd sell">▼ 매도</span><span class="bd w">◆ 비중 초과</span>
+<div class="stab"><b class="on">차트</b><b>신호</b><b>재무</b><b>보유</b></div>
+<div class="pt"><b>6개월</b><b class="on">1년</b><b>5년</b><b>전체</b></div>
+<div class="chart"><div class="zoom"><b>+</b><b>−</b><b>↺</b></div><svg viewBox="0 0 358 200" preserveAspectRatio="none"><polyline fill="none" stroke="var(--chart-line)" stroke-width="2" points="0,160 30,150 60,155 90,145 120,150 150,140 180,148 210,138 240,150 270,120 300,90 330,50 358,30"/></svg></div>
+<p class="sm faint" style="margin-top:8px">▲ 매수 17일, ▼ 매도 65일. 날을 누르면 그날 조건이 나옵니다.</p>
+<div class="card" style="margin-top:12px"><div class="row"><h3 style="margin:0">재무</h3><a class="link">자세히</a></div>
+<div class="three"><div><span>PER 현재</span><b class="num">17.5배</b></div><div><span>5년 평균</span><b class="num">15.2배</b></div><div><span>차이</span><b class="num">+15%</b></div></div></div>
+<div class="card"><div class="row"><h3 style="margin:0">보유</h3><a class="link">수정</a></div>
+<div class="kv"><div><span>보유 수량</span><b class="num">17주</b></div><div><span>평단가</span><b class="num">$1,203.10</b></div><div><span>매수 환율</span><b class="num">1,320원</b></div><div><span>비중</span><b class="num">11.6% / 5%</b></div></div></div>`
+
+const fundList=`<h2>재무</h2><p class="sm dim" style="margin:-4px 0 12px">공시된 숫자로 계산합니다. 종목을 누르면 자세히 봅니다.</p>
+<div class="lst">${[['AAPL','17.5배','5년 평균 15.2배'],['MSFT','16.8배','5년 평균 18.0배'],['NVDA','23.4배','5년 평균 28.1배'],['삼성전자','23.4배','5년 평균 19.6배'],['TSLA','적자','5년 평균 62.0배']].map(([a,b,c])=>`<div class="it"><div><b>${a}</b><small>${c}</small></div><div class="r num">PER ${b}<small>›</small></div></div>`).join('')}</div>
+<div class="gtitle" style="margin-top:18px;color:var(--text-dim)">재무가 없는 종목</div>
+<div class="lst" style="margin-top:8px">${['VOO','QQQ','TIGER 미국필라델피아반도체나스닥'].map(a=>`<div class="it"><div><b>${a}</b><small>ETF는 재무를 모으지 않습니다</small></div></div>`).join('')}</div>`
+
+const fundDetail=`<div class="crumb"><a>‹ 재무</a></div><h2>AAPL</h2>
+<div class="card"><h3>가치</h3><div class="three" style="margin-top:0"><div><span>PER 현재</span><b class="num">17.5배</b></div><div><span>5년 평균</span><b class="num">15.2배</b></div><div><span>5년 범위</span><b class="num">11~18배</b></div></div></div>
+<div class="card"><h3>성장</h3><div class="kv" style="margin-top:0"><div><span>매출 전년비</span><b class="num up">+6.1%</b></div><div><span>영업이익 전년비</span><b class="num up">+9.4%</b></div></div></div>
+<div class="card"><h3>수익성</h3><div class="kv" style="margin-top:0"><div><span>영업이익률</span><b class="num">31.5%</b></div><div><span>ROE</span><b class="num">147%</b></div></div></div>
+<div class="card"><h3>최근 분기</h3>${[['2026 3분기','$94.9B','+6.0%'],['2026 2분기','$85.8B','+5.1%'],['2026 1분기','$90.8B','+4.9%'],['2025 4분기','$124.3B','+4.0%']].map(([a,b,c])=>`<div class="row cap2" style="padding:7px 0;border-top:1px solid var(--border)"><span>${a}</span><span class="num">${b} <span class="up">${c}</span></span></div>`).join('')}<a class="link">더보기</a></div>`
+
+const ord=(nm,a,q,amt,cls)=>`<div class="ord"><div><b>${nm}</b><small class="num">${a}</small></div><div class="r"><b class="num ${cls}">${q}</b><small class="num">${amt}</small></div></div>`
+const reb=`<div class="row"><h2 style="margin:0">리밸런싱</h2><span class="tb" style="margin:0">설정</span></div>
+<div class="sm dim" style="margin:4px 0 10px">다음 리뷰 12월 30일 (D-29)</div>
+<div class="strip"><div><span>전체 자금 (현금 포함)</span><b class="num">₩533,365,786</b></div><div><span>목표 합계</span><b class="num" style="color:var(--amber)">90.0%</b></div><div><span>매도 6종목</span><b class="num down">-₩267,050,719</b></div><div><span>매수 9종목</span><b class="num up">+₩213,714,140</b></div></div>
+<div class="tools" style="margin:12px 0 0"><span class="tb" style="margin-left:0">목표 수정</span><span class="tb">리뷰 기록</span></div>
+<div class="gh sell">매도 <small>6종목</small></div>
+${ord('TIGER 미국필라델피아반도체나스닥','34.7% → 6%','-1,654주','-₩153,298,053','down')}${ord('삼성전자우','11.4% → 4%','-390주','-₩39,648,769','down')}${ord('AAPL','11.6% → 5%','-17주','-₩35,346,561','down')}
+<div class="gh buy">매수 <small>9종목</small></div>
+${ord('VOO','2.1% → 15%','+98주','+₩68,812,000','up')}${ord('QQQ','0% → 10%','+73주','+₩53,336,000','up')}
+<div class="gh">현금</div>${ord('예수금','0% → 0%','','₩0','')}`
+
+const sheet=`<div class="scrim"></div><div class="sheet"><div class="grab"></div><div class="sh"><b>리밸런싱 설정</b><span style="font-weight:700">✕</span></div>
+<div class="sline"><div class="k"><b>리뷰 주기</b><span class="sm faint">다음 리뷰일을 정합니다</span></div><span class="seg"><b class="on">분기</b><b>반기</b><b>연 1회</b></span></div>
+<div class="sline"><div class="k"><b>현금</b><span class="sm faint">현재 0.0%, 목표 0.0%</span></div><div class="pair"><span class="u">₩</span><span class="inp">0</span><span class="u">$</span><span class="inp">0</span><span class="u">¥</span><span class="inp">0</span><span class="u">목표</span><span class="inp">0 %</span></div></div>
+<div class="sline"><div class="k"><b>기준통화와 환율</b><span class="sm faint">엔은 자동 환산</span></div><span class="seg"><b class="on">₩</b><b>$</b></span>
+<div style="margin-top:8px;display:flex;gap:8px;align-items:center"><span class="u">$1</span><span class="inp">1,385.20</span><span class="u">원 자동</span></div></div>
+<div class="sline" style="border:0"><div class="k"><b>기본 밴드</b><span class="sm faint">종목마다 비워 두면 이 값</span></div><span class="inp">5</span> <span class="u">%p</span></div>
+<div class="sf"><span class="btn">취소</span><span class="btn pri">저장</span></div></div>`
+
+const macro=`<div class="row"><h2 style="margin:0">매크로</h2><span><span class="tb">AI 정리</span><span class="tb">갱신</span></span></div>
+<div class="sm faint" style="margin:4px 0 10px">12/1 02:05 받음. 여기 숫자는 시그널에 들어가지 않습니다.</div>
+<div class="card cap2">국면 없음. 장단기 금리차 +0.21%p, 공포 탐욕 43</div>
+${[['내 지표',[['VIX','변동성 지수','22.4','+2.5'],['공포 탐욕 지수','0 공포, 100 탐욕','43.2','-2.7']]],['주식',[['S&P 500','미국 대형주 500개','5,745.5','+32.7'],['코스피','한국 대표 지수','3,241.3','+22.1']]],['금리',[['미 10년물 금리','장기 금리의 기준','4.25%','+0.06%p'],['미 2년물 금리','정책금리 기대','4.04%','-0.06%p']]]].map(([g,it])=>`<div class="gtitle">${g}</div><div class="lst" style="border-radius:0 0 12px 12px;border-top:0">${it.map(([a,b,c,d])=>`<div class="it"><div><b>${a}</b><small>${b}</small></div><div class="r num"><b>${c}</b><small>${d}</small></div></div>`).join('')}</div>`).join('')}
+<p class="sm faint" style="margin-top:10px">물가, 고용은 아래로 이어집니다. 지표를 누르면 차트가 열립니다.</p>`
+
+const set=`<h2>설정</h2><div class="card"><b>owner</b> <span class="sm dim">owner@example.com</span> <span class="bd" style="background:var(--panel-soft);color:var(--text-dim);margin:0 0 0 4px">관리자</span></div>
+${[['보기',[['화면','밝게, 블루, 상승 초록'],['알림','']]],['AI',[['AI 키','']]],['관리',[['서버 상태','확인 필요'],['사용자','신청 1']]],['계정',[['로그아웃',''],['모든 기기에서 로그아웃','']]],['정보',[['개인정보처리방침과 이용약관',''],['만든 이와 글꼴','']]]].map(([g,it])=>`<div class="gtitle" style="font-size:13px;color:var(--text-dim);border-bottom-width:1px">${g}</div><div class="lst slist" style="border-radius:0 0 12px 12px;border-top:0">${it.map(([a,b])=>`<div class="it">${a}<span>${b} ›</span></div>`).join('')}</div>`).join('')}`
+
+g.innerHTML=[
+ phone('1 홈, 보유','07 대시보드. 총액 위에 다음 리뷰, 아래 평가손익. 최근 거래일 대비와 리밸런싱 바로가기 뺌. 보기 탭 보유, 관심, 시그널. 손익 통화 ₩ $ 토글. 종목 카드에 현재가와 평단가, 비중 현재 / 목표.',0,home),
+ phone('2 홈, 시그널','시그널 탭: 매수, 매도, 비중조절 숫자 칸(04 카드 그리드)을 눌러 거른다. 기준은 오른쪽 글 단추.',0,sig),
+ phone('3 홈, 관심','보유 0 인 종목. 종목 추가만.',0,watch),
+ phone('4 종목 안','06 매거진을 위아래로 쌓음. 경로 줄 홈 › 이름, 차트 + − ↺, 재무 요약에 자세히(재무 화면으로), 보유 칸에 수정.',0,stock),
+ phone('5 재무, 목록','05 사이드바를 한 장씩: 목록 → 누르면 6. 재무 한눈에(PER 그래프)는 뺌. 재무가 없는 종목은 띄워서 따로.',1,fundList),
+ phone('6 재무, 자세히','고른 종목 재무. 묶음 카드와 최근 분기. ‹ 재무 로 돌아감.',1,fundDetail),
+ phone('7 리밸런싱','07 대시보드. 요약 칸 넷(둘씩), 그 아래 매도, 매수, 현금 소제목(색 줄). "줄일", "늘릴", 주문 가이드 막대는 뺌. 줄을 누르면 거래 입력.',2,reb),
+ phone('8 리밸런싱 설정 (아래 시트)','PC 와 같은 줄 목록, 폰은 이름 아래에 고치는 칸. 기준통화 ₩ $ 만, 엔 환율 칸 없음. 아래 저장 하나.',2,reb,{over:sheet}),
+ phone('9 매크로','05 사이드바를 한 장씩: 목록 → 누르면 차트 창. 국면 한 줄, 소제목(내 지표, 주식, 금리, 물가, 고용)은 굵게 줄 그음.',3,macro),
+ phone('10 설정','PC 설정의 왼쪽 메뉴 묶음(보기, AI, 관리, 계정, 정보)을 소제목으로. 줄 앞 그림(모니터, 종, 열쇠 등)은 뺌.',4,set),
+ phone('11 빈 홈 (종목 0개)','01 히어로. 종목 추가 하나.',0,empty),
+ phone('12 손님','01 히어로를 위로(로그인 먼저), 오늘 매크로는 아래.',0,guest,{guest:true}),
+].join('')
+</script>
+</body>
+</html>
