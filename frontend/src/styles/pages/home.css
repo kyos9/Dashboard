@@ -1220,7 +1220,7 @@ a.sig-item.settings-item:hover {
   color: var(--amber);
 }
 .phone-home .home-sum-big {
-  font-size: 30px;
+  font-size: 26px;
 }
 .phone-home .home-sum-pnl {
   margin-top: 4px;
@@ -1243,6 +1243,7 @@ a.ai-band-phone .icon {
 }
 .phone-home button.home-tab {
   padding: 10px 12px;
+  font-size: 14px;
 }
 .phone-home .home-tools {
   flex: 1 0 100%;
@@ -1321,13 +1322,13 @@ button.pl-open:hover:not(:disabled) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text);
 }
 .pl-value {
   flex: none;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text);
 }
@@ -1414,7 +1415,7 @@ button.pl-chip {
   font-size: var(--fs-caption);
 }
 button.pl-chip b {
-  font-size: 20px;
+  font-size: 18px;
 }
 button.pl-chip.buy b {
   color: var(--signal-buy);
