@@ -69,12 +69,6 @@ export function signed(value: number | null | undefined, digits = 2, suffix = ''
   return `${value > 0 ? '+' : ''}${num(value, digits)}${suffix}`
 }
 
-/** 통화 금액 — 소수점 없이 천단위 구분 (통화 구분이 필요 없는 자리에서 쓴다) */
-export function money(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  return Math.round(value).toLocaleString('ko-KR')
-}
-
 /** 종목 가격 — 원화는 정수, 달러는 센트까지 */
 export function price(value: number | null | undefined, currency: Currency): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
@@ -324,9 +318,6 @@ export function reasonBadge(reason: string): ReasonBadge {
 
    조건은 각각 자기가 나온 지표 칸에 붙는다. 네 개를 한곳에 모아두면 "DI 약세"가 무슨
    숫자에서 나온 말인지 눈으로 이을 수 없어서, 조건을 봐도 지표를 다시 찾아 읽어야 했다. */
-
-/** 조건이 붙는 지표 칸 */
-export type MetricKey = 'disparity' | 'adx' | 'di' | 'volume'
 
 // 조건 목록·문구·기준값은 서버 규칙에서 온다 (`lib/signalRules.ts`, 0.41.0). 옛 서버면 0.40.0 의 규칙.
 

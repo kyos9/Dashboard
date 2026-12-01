@@ -37,7 +37,6 @@ STATUS_ACTIVE = "active"
 STATUS_PENDING = "pending"
 STATUS_REJECTED = "rejected"
 STATUS_BLOCKED = "blocked"
-STATUSES = (STATUS_ACTIVE, STATUS_PENDING, STATUS_REJECTED, STATUS_BLOCKED)
 
 
 def current_user_id(request: Request) -> int:

@@ -36,12 +36,12 @@ import { api } from '../api/client'
 import { ChartModal } from '../components/ChartModal'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { DiagnosticsModal } from '../components/DiagnosticsModal'
-import { InstallButton } from '../components/InstallButton'
 import { MacroChartModal } from '../components/MacroChartModal'
 import { PushModal } from '../components/PushModal'
 import { DisplayModal } from '../components/DisplayModal'
 import { UsersModal } from '../components/UsersModal'
 import { resetBackToClose } from '../lib/backToClose'
+import { useInstall } from '../lib/install'
 
 const never = () => new Promise<never>(() => {})
 
@@ -92,6 +92,17 @@ it.each([
   expect(onClose).toHaveBeenCalledTimes(1)
 })
 
+/** 설정 화면이 쓰는 설치 단추와 같은 모양 — 아이폰에서는 누르면 안내(hint)가 뜬다 */
+function InstallHarness() {
+  const { available, start, hint } = useInstall()
+  return (
+    <>
+      {available && <button onClick={start}>앱 설치</button>}
+      {hint}
+    </>
+  )
+}
+
 it('아이폰 설치 안내도 뒤로가기로 닫힌다', async () => {
   const real = Object.getOwnPropertyDescriptor(window.navigator, 'userAgent')
   Object.defineProperty(window.navigator, 'userAgent', {
@@ -99,7 +110,7 @@ it('아이폰 설치 안내도 뒤로가기로 닫힌다', async () => {
     configurable: true,
   })
   try {
-    render(<InstallButton />)
+    render(<InstallHarness />)
     await userEvent.click(screen.getByRole('button', { name: '앱 설치' }))
     expect(screen.getByRole('dialog', { name: '홈 화면에 추가하는 방법' })).toBeInTheDocument()
     await back()

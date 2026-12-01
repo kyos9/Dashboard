@@ -144,7 +144,6 @@ def notify_signup(db: Session, name: str | None) -> None:
 
 REFRESH_ALERT_SWITCH = "SIGNAL_DASHBOARD_REFRESH_ALERT"
 MARKET_NAMES = {"US": "미국", "KR": "한국", "JP": "일본"}
-PROVIDER_NAMES = {"yahoo": "Yahoo", "stooq": "Stooq", "naver": "네이버"}
 
 
 def refresh_alert_enabled() -> bool:
