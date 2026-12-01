@@ -59,7 +59,7 @@ jobs:
         # PR에서는 올리지 않으므로 로그인도 하지 않는다 (포크에서 온 PR은 토큰에
         # 쓰기 권한이 없어 이 단계부터 실패한다).
         if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
