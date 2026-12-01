@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           # 개인 PC·Docker 이미지와 같은 버전으로 맞춘다. 갈라지면 어느 한쪽에서만
           # 터지는 문제를 가장 늦게 알게 된다.
@@ -132,7 +132,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
 
