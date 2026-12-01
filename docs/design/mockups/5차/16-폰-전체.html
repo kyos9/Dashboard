@@ -127,6 +127,14 @@ h3{font-size:16px;margin:0 0 8px}
 .ord{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;border-bottom:1px solid var(--border)}
 .ord .r{text-align:right}
 .ord small{display:block;font-size:12px;color:var(--text-dim);margin-top:2px}
+.lwrap{margin:0 -16px}
+.li{padding:12px 16px}
+.li1{display:flex;justify-content:space-between;gap:10px}
+.ll{min-width:0}.ln{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lq{font-size:14px;color:var(--text-dim);margin-top:3px}
+.lr{text-align:right;flex:0 0 auto}.lv{font-size:16px;font-weight:700}.lp{font-size:14px;margin-top:3px}
+.l3{display:flex;justify-content:space-between;font-size:12px;color:var(--text-faint);margin-top:5px}
+.mk{font-size:12px}.mk.buy{color:var(--signal-buy)}.mk.sell{color:var(--signal-sell)}.mk.w{color:var(--signal-weight)}
 </style>
 </head>
 <body>
@@ -147,15 +155,16 @@ const total=`<div class="card"><div class="row"><span class="cap2 dim">총 평�
 <div class="sm faint" style="margin-top:6px">평가손익, 현금 ₩0 포함</div></div>
 <div class="ai"><div>AI 포트폴리오 점검<small>비중과 수익률로 전체를 봅니다</small></div><span>›</span></div>`
 const vt=(on)=>`<div class="vt">${[['보유',15],['관심',3],['시그널',10]].map(([t,n],i)=>`<b class="${i==on?'on':''}">${t}<em>${n}</em></b>`).join('')}</div>`
-const stk=(nm,mk,q,price,avg,val,ret,pl,now,tg,b)=>`<div class="stk"><div class="row"><span class="nm">${nm}<small>${mk}</small></span><span class="num ${ret[0]=='-'?'down':'up'}" style="font-weight:700">${ret}</span></div>
-<div class="l2 num"><span>${val}</span><span class="${pl[0]=='-'?'down':'up'}">${pl}</span></div>
-<div class="l3 num"><span>${q}, 현재가 ${price}, 평단가 ${avg}</span></div>
-<div class="l3 num"><span>비중 ${now} / 목표 ${tg}</span></div>${b||''}</div>`
+const MK={buy:'▲ 매수',sell:'▼ 매도',w:'◆ 비중'}
+const stk=(nm,mk,q,price,avg,val,ret,pl,now,tg,sigs)=>{const c=ret[0]=='-'?'down':'up';return `<div class="li"><div class="li1"><div class="ll"><div class="ln">${nm}</div><div class="lq">${q}</div></div><div class="lr num"><div class="lv">${val}</div><div class="lp ${c}">${pl}(${ret})</div></div></div><div class="l3"><span>${(sigs||'').split(' ').filter(Boolean).map(k=>`<b class="mk ${k}">${MK[k]}</b>`).join(' ')}</span><span>비중 ${now}, 목표 ${tg}</span></div></div>`}
 
 const home=total+vt(0)+`<div class="tools"><span class="sel">평가금액순 ▾</span><span class="seg"><b class="on">₩</b><b>$</b></span><span class="tb">종목 추가</span><span class="tb">종목 수정</span></div>`
-+stk('TIGER 미국필라델피아반도체나스닥','국내','2,000주','₩92,650','₩81,532','₩185,300,000','+13.6%','+₩22,236,000','34.7%','6%','<span class="bd w">◆ 비중 초과</span>')
-+stk('삼성전자','국내','1,500주','₩47,941','₩51,780','₩71,911,500','-7.4%','-₩5,758,500','13.5%','10%','<span class="bd buy">▲ 매수</span>')
-+stk('AAPL','미국','17주','$1,492.32','$1,203.10','₩35,346,561','+24.0%','+₩6,840,201','11.6%','5%','<span class="bd sell">▼ 매도</span><span class="bd w">◆ 비중 초과</span>')
++'<div class="lwrap">'
++stk('TIGER 미국필라델피아반도체나스닥','','2,000주','','','185,300,000원','+13.6%','+22,236,000원','34.7%','6%','w')
++stk('삼성전자','','1,500주','','','71,911,500원','-7.4%','-5,758,500원','13.5%','10%','buy')
++stk('AAPL','','17주','','','35,346,561원','+24.0%','+6,840,201원','11.6%','5%','sell w')
++stk('삼성전자우','','1,000주','','','39,648,769원','+5.6%','+2,104,000원','11.4%','4%','w')
++'</div>'
 
 const sig=total+vt(2)+`<div class="chips"><div class="on"><b style="color:var(--signal-buy)">3</b><span class="sm">▲ 매수</span></div><div><b style="color:var(--signal-sell)">3</b><span class="sm">▼ 매도</span></div><div><b style="color:var(--signal-weight)">4</b><span class="sm">◆ 비중조절</span></div></div>
 <div class="row" style="margin-bottom:8px"><span class="cap2 dim">매수 시그널 3종목</span><span class="tb" style="margin:0">기준</span></div>
@@ -185,7 +194,7 @@ const stock=`<div class="crumb"><a>홈</a> › AAPL</div>
 <div class="card" style="margin-top:12px"><div class="row"><h3 style="margin:0">재무</h3><a class="link">자세히</a></div>
 <div class="three"><div><span>PER 현재</span><b class="num">17.5배</b></div><div><span>5년 평균</span><b class="num">15.2배</b></div><div><span>차이</span><b class="num">+15%</b></div></div></div>
 <div class="card"><div class="row"><h3 style="margin:0">보유</h3><a class="link">수정</a></div>
-<div class="kv"><div><span>보유 수량</span><b class="num">17주</b></div><div><span>평단가</span><b class="num">$1,203.10</b></div><div><span>매수 환율</span><b class="num">1,320원</b></div><div><span>비중</span><b class="num">11.6% / 5%</b></div></div></div>`
+<div class="kv"><div><span>보유 수량</span><b class="num">17주</b></div><div><span>평단가</span><b class="num">$1,203.10</b></div><div><span>매수 환율</span><b class="num">1,320원</b></div><div><span>비중</span><b class="num">11.6%, 목표 5%</b></div></div></div>`
 
 const fundList=`<h2>재무</h2><p class="sm dim" style="margin:-4px 0 12px">공시된 숫자로 계산합니다. 종목을 누르면 자세히 봅니다.</p>
 <div class="lst">${[['AAPL','17.5배','5년 평균 15.2배'],['MSFT','16.8배','5년 평균 18.0배'],['NVDA','23.4배','5년 평균 28.1배'],['삼성전자','23.4배','5년 평균 19.6배'],['TSLA','적자','5년 평균 62.0배']].map(([a,b,c])=>`<div class="it"><div><b>${a}</b><small>${c}</small></div><div class="r num">PER ${b}<small>›</small></div></div>`).join('')}</div>
@@ -227,7 +236,7 @@ const set=`<h2>설정</h2><div class="card"><b>owner</b> <span class="sm dim">ow
 ${[['보기',[['화면','밝게, 블루, 상승 초록'],['알림','']]],['AI',[['AI 키','']]],['관리',[['서버 상태','확인 필요'],['사용자','신청 1']]],['계정',[['로그아웃',''],['모든 기기에서 로그아웃','']]],['정보',[['개인정보처리방침과 이용약관',''],['만든 이와 글꼴','']]]].map(([g,it])=>`<div class="gtitle" style="font-size:13px;color:var(--text-dim);border-bottom-width:1px">${g}</div><div class="lst slist" style="border-radius:0 0 12px 12px;border-top:0">${it.map(([a,b])=>`<div class="it">${a}<span>${b} ›</span></div>`).join('')}</div>`).join('')}`
 
 g.innerHTML=[
- phone('1 홈, 보유','07 대시보드. 총액 위에 다음 리뷰, 아래 평가손익. 최근 거래일 대비와 리밸런싱 바로가기 뺌. 보기 탭 보유, 관심, 시그널. 손익 통화 ₩ $ 토글. 종목 카드에 현재가와 평단가, 비중 현재 / 목표.',0,home),
+ phone('1 홈, 보유','07 대시보드. 총액 위에 다음 리뷰, 아래 평가손익. 최근 거래일 대비와 리밸런싱 바로가기 뺌. 보기 탭 보유, 관심, 시그널. 손익 통화 ₩ $ 토글. 종목은 테두리 없는 두 줄 목록(목업 16b 다): 이름과 수량, 평가금액과 손익. 셋째 줄 신호와 비중(비중 34.7%, 목표 6%).',0,home),
  phone('2 홈, 시그널','시그널 탭: 매수, 매도, 비중조절 숫자 칸(04 카드 그리드)을 눌러 거른다. 기준은 오른쪽 글 단추.',0,sig),
  phone('3 홈, 관심','보유 0 인 종목. 종목 추가만.',0,watch),
  phone('4 종목 안','06 매거진을 위아래로 쌓음. 경로 줄 홈 › 이름, 차트 + − ↺, 재무 요약에 자세히(재무 화면으로), 보유 칸에 수정.',0,stock),

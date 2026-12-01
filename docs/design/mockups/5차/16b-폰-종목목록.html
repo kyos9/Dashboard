@@ -75,7 +75,7 @@ const marks=(s)=>s.split(' ').filter(Boolean).map(k=>`<span class="mk ${k}">${MK
 const row=(v,[n,q,val,pl,sig,wt,col])=>{
   const cls=pl[0]=='-'?'down':'up'
   const av=v=='b'?`<span class="av" style="background:${col}">${n.replace(/^TIGER /,'T')[0]}</span>`:''
-  const third=v=='c'?`<div class="s3"><span>${marks(sig)||'&nbsp;'}</span><span>비중 ${wt}</span></div>`:''
+  const third=v=='c'?`<div class="s3"><span>${marks(sig)||'&nbsp;'}</span><span>비중 ${wt.replace(' / ',', 목표 ')}</span></div>`:''
   const nameMarks=v=='c'?'':marks(sig)
   return `<div class="it">${av}<div class="l" style="${v=='c'?'flex:1':''}"><div class="n">${n}</div><div class="q">${q}${nameMarks}</div>${v=='c'?'':''}</div><div class="r"><div class="v">${val}</div><div class="p ${cls}">${pl}</div></div></div>${third?`<div style="padding:0 16px 12px;margin-top:-10px">${third}</div>`:''}`
 }
@@ -88,7 +88,7 @@ ${S.map(s=>row(v,s)).join('')}
 g.innerHTML=[
  phone('a','가 두 줄만','사진과 가장 가깝다. 신호는 수량 뒤에 작은 색 글자(▲ 매수, ▼ 매도, ◆ 비중).'),
  phone('b','나 두 줄 + 글자 동그라미','왼쪽에 이름 첫 글자 동그라미. 회사 로고는 받아 올 곳이 없어 글자로 대신한다.'),
- phone('c','다 두 줄 + 작은 셋째 줄','셋째 줄에 신호와 비중 현재 / 목표를 흐린 글씨로. 정보는 가장 많고 한 종목이 조금 길다.'),
+ phone('c','다 두 줄 + 작은 셋째 줄','셋째 줄에 신호와 비중을 흐린 글씨로(비중 34.7%, 목표 6%). 주인 고름. 정보는 가장 많고 한 종목이 조금 길다.'),
 ].join('')
 </script>
 </body>
