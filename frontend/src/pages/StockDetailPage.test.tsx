@@ -138,13 +138,13 @@ describe('종목 안 화면 (/stocks/:ticker — 묶음 3, 목업 11 가)', () =
     expect(screen.getByRole('tab', { name: '재무' })).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('‹ 는 종목 목록으로 — 바로 열었으면 종목 탭으로 간다', async () => {
+  it('‹ 는 뒤로 — 바로 열었으면 홈으로 간다 (종목 탭은 없어졌다, 디자인 5차 ④)', async () => {
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'VOO' })])
     const user = userEvent.setup()
     renderAt('/stocks/VOO')
     await screen.findByText('$100.00')
-    await user.click(screen.getByRole('button', { name: '종목 목록으로' }))
-    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/stocks$/))
+    await user.click(screen.getByRole('button', { name: '뒤로' }))
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/))
   })
 
   it('시세를 아직 못 받은 종목 — 머리에 값이 없고 신호 탭은 안내만, 화면은 깨지지 않는다', async () => {
@@ -222,18 +222,18 @@ describe('종목 안 · 사용자 확인 보완 (묶음 3)', () => {
     expect(idxIn).toBeGreaterThan(0)
     await user.click(screen.getByRole('button', { name: 'AI 분석' }))
     expect(screen.getByRole('region', { name: 'AI 분석' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: '종목 목록으로' }))
+    await user.click(screen.getByRole('button', { name: '뒤로' }))
     await waitFor(() => expect(window.location.pathname).toBe('/stocks'))
     // 목록 칸으로 돌아왔다 — AI 칸·종목 안 칸이 둘 다 빠졌다(앞으로 가는 칸이 아니라 뒤로)
     await waitFor(() => expect(window.history.state?.idx).toBe(idxIn - 1))
     expect(await screen.findByRole('link', { name: 'VOO 열기' })).toBeInTheDocument()
   })
 
-  it('재무 탭에서 여러 종목 재무로 가는 길이 있다 (사용자 확인 찾지 못한 것 2)', async () => {
+  it('재무 탭에서 재무 화면의 이 종목 자세히로 가는 길이 있다 (사용자 확인 찾지 못한 것 2)', async () => {
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'GOOG' })])
     renderAt('/stocks/GOOG?tab=fundamentals')
     await screen.findByText('28.1배')
-    expect(screen.getByRole('link', { name: /여러 종목 재무 한눈에/ })).toHaveAttribute('href', '/fundamentals')
+    expect(screen.getByRole('link', { name: /재무 자세히/ })).toHaveAttribute('href', expect.stringMatching(/^\/fundamentals\?ticker=/))
   })
 
   it('신호 탭의 비중조절 — 지금 · 목표 · 허용 폭 숫자 (목업 11 의 비중 줄)', async () => {
@@ -254,7 +254,7 @@ describe('종목 안 · 사용자 확인 보완 (묶음 3)', () => {
 })
 
 describe('주소의 종목 — 옛 차트 화면(0.45.1 B2·BCD)이 하던 일을 종목 안이 잇는다 (묶음 3 검토 조건 1)', () => {
-  it('담은 종목에 없는 티커면 영어 오류·빈 범례 대신 한 줄로 말하고, 종목 탭으로 가는 길을 준다', async () => {
+  it('담은 종목에 없는 티커면 영어 오류·빈 범례 대신 한 줄로 말하고, 홈으로 가는 길을 준다', async () => {
     vi.spyOn(api, 'listStocks').mockResolvedValue([stock('005930.KS', '삼성전자')])
     vi.spyOn(api, 'getDashboard').mockResolvedValue([])
     vi.spyOn(api, 'getHistory').mockRejectedValue(new ApiError(404, null, 'stock not found'))
@@ -262,12 +262,9 @@ describe('주소의 종목 — 옛 차트 화면(0.45.1 B2·BCD)이 하던 일�
     expect(await screen.findByRole('heading', { name: '담은 종목에 없는 종목입니다' })).toBeInTheDocument()
     expect(screen.queryByText(/stock not found/)).toBeNull()
     expect(screen.queryByText(/매수 0일/)).toBeNull()
-    expect(screen.getByRole('link', { name: '종목 탭으로' })).toHaveAttribute('href', '/stocks')
+    expect(screen.getByRole('link', { name: '홈으로' })).toHaveAttribute('href', '/')
     // 담을 길이 없는 종목에 AI 분석 단추를 두지 않는다(사용자 확인 막힌 곳 1)
     expect(screen.queryByRole('button', { name: /AI 분석/ })).toBeNull()
-    // 누르면 찾기 칸에 바로 친다 (묶음 6 사용자 확인 · 검토 6-2 조건 3)
-    await userEvent.click(screen.getByRole('link', { name: '종목 탭으로' }))
-    expect(await screen.findByText('종목 목록 (찾기 칸 커서)')).toBeInTheDocument()
   })
 
   it('없는 티커의 시세는 부르지 않는다 — 목록을 받기 전에도', async () => {
@@ -346,7 +343,7 @@ describe('PC 종목 안 — 두 단 (디자인 5차 목업 10 나)', () => {
     expect(within(crumbs).getByRole('link', { name: '홈' })).toHaveAttribute('href', '/')
     expect(crumbs).toHaveTextContent('Vanguard S&P 500')
     expect(screen.queryByRole('tablist')).toBeNull()
-    expect(screen.queryByRole('button', { name: '종목 목록으로' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '뒤로' })).toBeNull()
     expect(screen.getByRole('group', { name: '기간' })).toBeInTheDocument()
     const side = screen.getByRole('complementary', { name: '이 종목' })
     expect(within(side).getByRole('region', { name: '재무 요약' })).toBeInTheDocument()

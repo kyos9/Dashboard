@@ -390,7 +390,8 @@ export function StockDetail({ ticker, name, card, initialTab = 'chart', lead, tr
                 <SellConditions card={card} explain />
               </div>
             )}
-            <PriceChart history={history} height={chartHeight} />
+            {/* 폰도 ◀ ▶ 대신 확대 · 축소 · 처음대로 (목업 16 ④, PC 와 같게). 손가락으로 벌리고 미는 것은 원래 된다 */}
+            <PriceChart history={history} height={chartHeight} zoomControls />
             <ChartLegend history={history} loading={loading} />
             <ChartCoverage
               ticker={ticker}
@@ -446,10 +447,10 @@ export function StockDetail({ ticker, name, card, initialTab = 'chart', lead, tr
             <p className="hint detail-empty">{fundFailed ? '재무를 불러오지 못했습니다. 잠시 뒤 다시 열어 보세요.' : '재무를 불러오는 중…'}</p>
           ))}
 
-        {/* 여러 종목 비교로 가는 길 — 재무 탭에서 바로(사용자 확인 찾지 못한 것 2) */}
+        {/* 재무 화면의 이 종목 자세히로 (예전: 여러 종목 재무 한눈에 — 폰에서 뺌, 디자인 5차 ④) */}
         {activeTab === 'fundamentals' && inRouter && member && (
-          <Link to="/fundamentals" className="detail-link">
-            여러 종목 재무 한눈에 ›
+          <Link to={`/fundamentals?ticker=${encodeURIComponent(ticker)}`} className="detail-link">
+            재무 자세히 ›
           </Link>
         )}
 

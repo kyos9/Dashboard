@@ -161,10 +161,10 @@ export function HoldingTab({
           {!side && (
           <>
           <div>
-            <dt>{row ? '비중 현재 / 목표' : '목표 비중'}</dt>
+            <dt>{row ? '비중' : '목표 비중'}</dt>
+            {/* "11.6%, 목표 5%" — 둘 중 어느 것이 목표인지 헷갈리지 않게 (주인, 디자인 5차 ④) */}
             <dd className="mono">
-              {row && `${num(row.actual_weight_pct, 1)}% / `}
-              {num(stock.target_weight_pct, 1)}%
+              {row ? `${num(row.actual_weight_pct, 1)}%, 목표 ${Number(stock.target_weight_pct.toFixed(2))}%` : `${Number(stock.target_weight_pct.toFixed(2))}%`}
             </dd>
           </div>
           <div>
@@ -204,16 +204,19 @@ export function HoldingTab({
       <section className="detail-card">
         <h3 className="detail-card-title">이 종목</h3>
         <p className="hint">
-          {stock.active ? '켜져 있습니다. 홈, 시그널, 리밸런싱에 나옵니다.' : '비활성입니다. 기록은 남고 홈, 시그널, 리밸런싱에서 빠집니다.'}
+          {stock.active ? '홈, 시그널, 리밸런싱에 나옵니다.' : '비활성입니다. 기록은 남고 홈, 시그널, 리밸런싱에서 빠집니다.'}
           {stock.data_status === 'failed' && ` 시세를 받지 못했습니다${stock.data_hint ? `. ${stock.data_hint}` : ''}.`}
         </p>
         <div className="btn-group detail-actions">
           <button type="button" onClick={() => void refresh()} disabled={refreshing} aria-label={`${label} 시세 갱신`}>
             {refreshing ? '갱신 중…' : '시세 갱신'}
           </button>
-          <button type="button" className="ghost" onClick={() => void toggleActive()} aria-label={`${label} ${stock.active ? '비활성화' : '활성화'}`}>
-            {stock.active ? '비활성화' : '활성화'}
-          </button>
+          {/* 비활성화는 뺐다 (PC 와 같게, 주인: 왜 있는지 모르겠다). 이미 꺼 둔 종목만 다시 켜는 단추 */}
+          {!stock.active && (
+            <button type="button" className="ghost" onClick={() => void toggleActive()} aria-label={`${label} 활성화`}>
+              활성화
+            </button>
+          )}
           <button type="button" className="danger" onClick={() => setPurging(true)} aria-label={`${label} 삭제`}>
             삭제
           </button>
@@ -249,9 +252,6 @@ export function HoldingTab({
             <strong>{label}</strong>({ticker})을(를) 내 목록에서 빼고 보유수량·평단가를 지웁니다. 되돌릴 수 없습니다.
             시세·지표는 모두가 같이 쓰는 기록이라 남겨 두므로, 다시 등록하면 히스토리가 바로 보입니다. 이미 남긴 리밸런싱
             기록도 그대로 둡니다.
-          </p>
-          <p>
-            잠시 목록에서만 내리려는 것이라면 <strong>비활성화</strong>를 쓰세요. 기록은 그대로 남고 언제든 다시 켤 수 있습니다.
           </p>
         </ConfirmDialog>
       )}

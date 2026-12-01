@@ -63,8 +63,8 @@ export function StockDetailPage() {
 
   const wanted = new URLSearchParams(window.location.search).get('tab') as ChartTab | null
   const card = cards?.find((c) => c.ticker === shown)
-  // 뒤로 — 앱 안에서 왔으면 그 자리로(스크롤·거르기 그대로), 바로 열었으면 종목 탭으로
-  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/stocks'))
+  // 뒤로 — 앱 안에서 왔으면 그 자리로(스크롤·거르기 그대로), 바로 열었으면 홈으로(종목 탭은 없어졌다, 디자인 5차 ④)
+  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))
   // AI 분석을 연 채로 ‹ — AI 가 쌓은 뒤로가기 칸을 먼저 빼고(AI 닫힘) 그다음 목록으로. 한 번에 나가게(재검토 조건 3)
   const leave = (aiOpen: boolean) => {
     if (!aiOpen) return back()
@@ -72,7 +72,7 @@ export function StockDetailPage() {
     window.history.back()
   }
   const lead = ({ aiOpen }: { aiOpen: boolean }) => (
-    <button type="button" className="icon-btn stock-back" onClick={() => leave(aiOpen)} aria-label="종목 목록으로">
+    <button type="button" className="icon-btn stock-back" onClick={() => leave(aiOpen)} aria-label="뒤로">
       <Icon name="back" />
     </button>
   )
@@ -90,9 +90,9 @@ export function StockDetailPage() {
         <div className="empty-state">
           {/* 티커는 바로 위 제목에 있다 — "‘NOPE’은(는)"의 받침 괄호를 뺐다 (목업 15 ④) */}
           <h3>담은 종목에 없는 종목입니다</h3>
-          <p>종목 탭에서 찾아 담으면 차트, 신호, 재무를 볼 수 있습니다.</p>
-          <Link to="/stocks" state={{ focusSearch: true }} className="link-button">
-            종목 탭으로
+          <p>홈의 종목 추가에서 찾아 담으면 차트, 신호, 재무를 볼 수 있습니다.</p>
+          <Link to="/" className="link-button">
+            홈으로
           </Link>
         </div>
       </div>
@@ -108,7 +108,7 @@ export function StockDetailPage() {
         name={card?.name ?? match?.name}
         card={card}
         initialTab={wanted && TABS.includes(wanted) ? wanted : 'chart'}
-        onPurged={() => navigate('/stocks', { replace: true, state: { purged: match?.name ?? shown } })}
+        onPurged={() => navigate('/', { replace: true, state: { purged: match?.name ?? shown } })}
         lead={wide ? undefined : lead}
         wide={wide}
       />
