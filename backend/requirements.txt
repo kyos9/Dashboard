@@ -21,4 +21,4 @@ google-auth==2.58.0
 # 있지만, 이제 직접 부르므로 적어둔다 (services/push.py).
 cryptography==50.0.1
 pytest==9.1.1
-httpx==0.28.1
+httpx==0.29.0
