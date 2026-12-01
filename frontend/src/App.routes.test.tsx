@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { api } from './api/client'
@@ -31,11 +31,10 @@ describe('없는 주소', () => {
     expect(screen.getByRole('link', { name: '첫 화면으로' })).toHaveAttribute('href', '/')
   })
 
-  it('/chart · /history 는 종목 탭으로 넘긴다 — 차트는 종목 안의 탭 (묶음 3)', async () => {
+  it('/chart · /history · /stocks 는 홈으로 넘긴다 — 종목 탭은 없어졌다 (디자인 5차 ④)', async () => {
     window.history.replaceState(null, '', '/chart')
     render(<App />)
-    expect(await screen.findByText('로그인하면 종목을 담을 수 있습니다')).toBeInTheDocument()
-    expect(window.location.pathname).toBe('/stocks')
+    await waitFor(() => expect(window.location.pathname).toBe('/'))
     expect(screen.queryByRole('heading', { name: '없는 화면입니다' })).not.toBeInTheDocument()
   })
 

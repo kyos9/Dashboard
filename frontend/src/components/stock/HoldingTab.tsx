@@ -54,7 +54,7 @@ export function HoldingTab({
 
   const stock = stocks?.find((s) => s.ticker === ticker)
   if (stocks === null) return <p className="hint detail-empty">불러오는 중…</p>
-  if (!stock) return <p className="hint detail-empty">내 종목에 없는 종목입니다. 종목 탭에서 찾아 추가하면 보유를 적을 수 있습니다.</p>
+  if (!stock) return <p className="hint detail-empty">내 종목에 없는 종목입니다. 홈의 종목 추가에서 담으면 보유를 적을 수 있습니다.</p>
 
   const holding = holdings.get(ticker)
   const label = stockLabel(stock)

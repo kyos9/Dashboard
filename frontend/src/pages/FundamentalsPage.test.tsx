@@ -100,8 +100,8 @@ describe('폰 재무 화면', () => {
     render(<MemoryRouter><AppStateProvider><FundamentalsPage /></AppStateProvider></MemoryRouter>)
     expect(await screen.findByText('담은 종목이 없습니다')).toBeInTheDocument()
     // 누를 곳 — 리밸런싱·차트와 같은 말·단추 (0.45.0 D5)
-    expect(screen.getByText('종목 탭에서 종목을 담으면 여기에 재무가 보입니다.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '종목 담으러 가기' })).toHaveAttribute('href', '/stocks')
+    expect(screen.getByText('홈의 종목 추가에서 종목을 담으면 여기에 재무가 보입니다.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '홈으로' })).toHaveAttribute('href', '/')
   })
 
   it('못 불러오면 오류를 보여준다', async () => {

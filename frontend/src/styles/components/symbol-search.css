@@ -164,9 +164,6 @@ input::placeholder {
 }
 
 /* 종목 추가 칸의 "모르면 비움"(0.44.0 C3 — "모르면 비워두기"는 360 에서 잘렸다) — 숫자 칸의 고정폭 글꼴로 쓰면 글자 사이가 벌어진다 (디자인 2차). 이 폼에만 */
-.add-stock-form .num-input::placeholder {
-  font-family: var(--font-sans);
-}
 
 button {
   padding: 8px 16px;
@@ -194,12 +191,6 @@ button.primary {
 button.primary:hover:not(:disabled) {
   filter: brightness(1.08);
   background: var(--accent);
-}
-
-button.success {
-  background: var(--green-soft);
-  border-color: var(--green-line);
-  color: var(--green);
 }
 
 button.ghost {

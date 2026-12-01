@@ -376,13 +376,6 @@
 }
 
 /* 대시보드 맨 오른쪽 "AI 분석" — 짧은 두 글자 묶음이라 한 줄로. 카드 보기에서는 폭을 다 먹지 않게 */
-.ai-open {
-  white-space: nowrap;
-}
-
-.card-actions .ai-open {
-  align-self: flex-start;
-}
 
 /* AI 글이 써지는 중 (3c-2) — 움직임을 꺼 둔 사람에게는 깜빡이지 않는다 */
 .ai-writing {

@@ -180,11 +180,6 @@ button.top-icon:hover:not(:disabled) {
   margin-top: 2px;
 }
 
-.sub-count {
-  color: var(--text-faint);
-  font-weight: 600;
-}
-
 button.sub-back,
 a.sub-back {
   display: grid;
@@ -198,44 +193,6 @@ a.sub-back {
 }
 
 /* AI 한 줄 — 누르면 AI 정리 화면 */
-.ai-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  margin: 0 0 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.ai-row:hover {
-  border-color: var(--accent-line);
-}
-
-.ai-row-mark {
-  color: var(--accent);
-}
-
-.ai-row-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
-}
-
-.ai-row-text .hint {
-  font-weight: 400;
-}
-
-.ai-row-go {
-  color: var(--text-faint);
-}
 
 .ai-page {
   max-width: 760px;
@@ -333,12 +290,6 @@ button.settings-row.danger {
   color: var(--red);
 }
 
-.settings-face {
-  width: 24px;
-  height: 24px;
-  flex: none;
-}
-
 .settings-label {
   display: inline-flex;
   align-items: center;
@@ -396,161 +347,17 @@ button.settings-row.danger {
   .portfolio > * {
     grid-column: 1;
   }
-  .portfolio > .money-line {
-    grid-column: 1 / -1;
-  }
-  .portfolio > .portfolio-rail {
-    grid-column: 2;
-    grid-row: 2 / span 20;
-    position: sticky;
-    top: 16px;
-    margin-top: 16px;
-  }
-  .portfolio-rail .signal-counts {
-    margin-top: 0;
-  }
 }
 
 /* PC 오른쪽 칸 — 신호가 뜬 종목 미리보기 */
-.rail-signals {
-  margin-bottom: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  overflow: hidden;
-}
-
-.rail-title {
-  margin: 0;
-  padding: 12px 14px 8px;
-  font-size: var(--fs-sub);
-  font-weight: 700;
-}
-
-.rail-signals ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rail-signals li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 2px 6px 2px 14px;
-  border-top: 1px solid var(--border);
-}
-
-.rail-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--fs-sub);
-}
-
-.rail-signals .holding-signals {
-  flex: none;
-  margin: 0;
-  flex-wrap: nowrap;
-}
-
-button.rail-more {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-  color: var(--accent);
-  font-weight: 600;
-}
 
 /* PC 표 (목업 09b A) */
-.holdings-table td .holding-sub {
-  display: block;
-  margin-top: 2px;
-  white-space: nowrap;
-}
-
-.holdings-table .signal-head,
-.holdings-table .signal-cell {
-  width: auto;
-  text-align: left;
-}
-
-.holdings-table .holding-signals {
-  margin: -8px 0;
-  padding: 0;
-}
-
-.weight-meter {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-
-.weight-meter-text {
-  display: inline-flex;
-  gap: 6px;
-  align-items: baseline;
-  white-space: nowrap;
-}
-
-.weight-meter-bar {
-  position: relative;
-  width: 72px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--panel-soft);
-}
-
-.weight-meter-bar i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 3px;
-  background: var(--accent);
-}
-
-.weight-meter-bar em {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--text);
-}
 
 /* 미리보기는 오른쪽 칸이 있을 때만 — 좁은 PC 에서는 표가 밀려 내려간다 */
-@media (max-width: 1099px) {
-  .rail-signals {
-    display: none;
-  }
-}
 
 /* 신호가 뜬 종목의 이름 — 누르면 차트 (보유 표 이름과 같은 단추) */
-button.rail-name {
-  padding: 8px 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  color: var(--text);
-}
-
-.signal-line-go {
-  margin-left: 8px;
-}
 
 /* 수량 · 평단가 — 회색이 옅어 안 보였다(9-10). 한 단계 진하게 (주인 답: 종목 아래 줄 유지) */
-.holdings-table td .holding-sub {
-  color: var(--text-dim);
-}
 
 /* ---------- 시그널 목록 (목업 10) ---------- */
 
@@ -571,163 +378,14 @@ button.rail-name {
   white-space: nowrap;
 }
 
-button.sub-more {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text-dim);
-}
-
-button.sub-more.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.signal-filter {
-  margin-bottom: 8px;
-}
-
-.filter-chips {
-  /* 안의 화면 읽기 글(.sr-only, absolute)이 가로 스크롤 칸을 빠져나가 300px 폰의 쪽 폭을 349 로 넓혔다 (재검토 조건 3) */
-  position: relative;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-}
-
-.filter-chips .chip {
-  flex: none;
-  min-height: 44px;
-}
-
 /* 구분 고르기도 줄지 않는다 — 한 줄 고정 안에서 42px 로 눌려 글이 사라졌다 (묶음 2 재검토 조건 1) */
-.filter-chips .category-pick {
-  flex: none;
-}
-
-.category-pick select {
-  min-height: 44px;
-  border-radius: 999px;
-  padding: 0 28px 0 12px;
-  font-size: var(--fs-sub);
-}
-
-.signal-notes {
-  margin: 6px 2px 0;
-}
-
-.view-tools {
-  margin: 0 0 12px;
-}
 
 /* 폰 카드 — 접혀 있고 누르면 하나만 펼친다 */
 /* 접힌 카드는 낮게 — 이름 · 배지 · 값 한 줄, 이유 한 줄 (재검토 조건 5 → 묶음 3 목업 11: 배지를 이름 줄로) */
-.stock-card.folded {
-  gap: 4px;
-  padding: 12px 14px;
-}
-
-.stock-card.folded button.signal-card-toggle {
-  margin-top: 0;
-}
 
 /* 배지가 이름 줄로 오면서 값이 아래 줄로 밀리던 것 — 접힌 카드는 값 칸을 오른쪽에 두고, 배지는 이름 칸 안에서 꺾인다 */
-.stock-card.folded .stock-card-head {
-  flex-wrap: nowrap;
-}
-.stock-card.folded .stock-card-head .ticker-cell {
-  flex: 1;
-  min-width: 0;
-}
-.stock-card.folded .stock-card-price {
-  flex: none;
-}
-.stock-card.folded .stock-line {
-  row-gap: 4px;
-}
-
-button.signal-card-toggle {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'why chev';
-  gap: 4px 8px;
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 6px;
-  padding: 4px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text);
-  text-align: left;
-  font: inherit;
-}
-
-.signal-card-badges {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-}
-
-.signal-card-why {
-  grid-area: why;
-  font-size: var(--fs-sub);
-  color: var(--text-dim);
-}
-
-.signal-card-chev {
-  grid-area: chev;
-  color: var(--text-faint);
-  transition: transform 0.15s;
-}
-
-button.signal-card-toggle[aria-expanded='true'] .signal-card-chev {
-  transform: rotate(180deg);
-}
-
-.signal-card-body {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-}
 
 /* ---------- PC 홈 요약 다섯 칸 (목업 10) ---------- */
-@media (min-width: 1100px) {
-  .portfolio > .money-line {
-    grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
-    grid-template-rows: auto auto;
-    align-items: stretch;
-    column-gap: 0;
-    row-gap: 0;
-    padding: 0;
-  }
-  .portfolio > .money-line .money-total {
-    grid-column: 1;
-    grid-row: 1;
-    padding: 18px 22px 4px;
-  }
-  .portfolio > .money-line .money-facts {
-    display: contents;
-  }
-  .portfolio > .money-line .money-facts > div {
-    grid-row: 1 / span 2;
-    padding: 18px 20px;
-    border-left: 1px solid var(--border);
-  }
-  .portfolio > .money-line .money-note {
-    grid-column: 1;
-    grid-row: 2;
-    padding: 0 22px 16px;
-  }
-}
 
 /* 위 메뉴는 흰 바탕 — 청람 머리줄용 흰 글자 규칙(app-header.css)을 덮는다 */
 .app-header.top-nav > .header-right > button.top-icon {

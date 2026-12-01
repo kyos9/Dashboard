@@ -11,7 +11,7 @@ import { Dashboard } from './pages/Dashboard'
 import { GuestHome } from './pages/GuestHome'
 import { DesktopFirstSteps } from './components/home/DesktopFirstSteps'
 import { useNarrow } from './lib/narrow'
-import { AiSummaryPage, FundamentalsPage, MacroPanel, Policy, RebalancePanel, SettingsPage, StockDetailPage, StockManager, preloadPages } from './lib/pageChunks'
+import { AiSummaryPage, FundamentalsPage, MacroPanel, Policy, RebalancePanel, SettingsPage, StockDetailPage, preloadPages } from './lib/pageChunks'
 import { POLICY_PATH } from './lib/policy'
 
 /**
@@ -61,7 +61,7 @@ function NotFound() {
 function ToStock() {
   const { search } = useLocation()
   const ticker = new URLSearchParams(search).get('ticker')
-  return <Navigate to={ticker ? `/stocks/${encodeURIComponent(ticker)}` : '/stocks'} replace />
+  return <Navigate to={ticker ? `/stocks/${encodeURIComponent(ticker)}` : '/'} replace />
 }
 
 /** 첫 화면이 그려진 뒤 한가할 때 다른 탭 코드를 받아 둔다 */
@@ -121,16 +121,8 @@ function App() {
                   </RequireLogin>
                 }
               />
-              <Route
-                path="/stocks"
-                element={
-                  <RequireLogin title="로그인하면 종목을 담을 수 있습니다">
-                    <Tab>
-                      <StockManager />
-                    </Tab>
-                  </RequireLogin>
-                }
-              />
+              {/* 예전 종목 탭 — 지웠다(디자인 5차 ④). 북마크 · 알림 링크는 홈으로. 종목 추가 · 수정은 홈 보기 탭 옆 단추 */}
+              <Route path="/stocks" element={<Navigate to="/" replace />} />
               <Route
                 path="/stocks/:ticker"
                 element={

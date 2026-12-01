@@ -81,17 +81,6 @@
   border-radius: var(--radius);
 }
 
-.ai-band-ico {
-  width: 36px;
-  height: 36px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--accent);
-}
-
 .ai-band-text b {
   display: block;
   color: var(--accent);
@@ -607,23 +596,10 @@ button.sig-item.active {
 .macro-head-pc .rb-tools > .hint {
   margin: 0 6px 0 0;
 }
-.rb-strip.macro-strip {
-  grid-template-columns: 1fr 1.3fr 1fr 1.6fr;
-}
-.macro-strip .rb-strip-v small {
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  color: var(--text-dim);
-}
 .macro-strip-badges {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-}
-.macro-strip-note {
-  justify-content: center;
-  align-items: flex-end;
-  text-align: right;
 }
 .sig-panel.macro-panel-pc {
   grid-template-columns: 320px 1fr;
@@ -795,58 +771,11 @@ button.sig-item.active {
 }
 
 /* ---- PC 설정 (디자인 5차 목업 08 가) — 왼쪽 메뉴 + 오른쪽 내용, 창 없음 ---- */
-.sig-panel.settings-panel-pc {
-  grid-template-columns: 280px 1fr;
-}
-.settings-list-pc li.settings-me {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  padding: 14px 16px;
-}
-.settings-list-pc li.settings-me .hint {
-  flex-basis: 100%;
-  margin: 0;
-}
-.sig-list .settings-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  font-weight: 600;
-  text-align: left;
-  text-decoration: none;
-  color: var(--text);
-}
-.settings-item-value {
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  color: var(--text-faint);
-}
 .settings-pane-head {
   margin-bottom: 14px;
 }
 .settings-pane .icon-btn[aria-label='닫기'] {
   display: none;
-}
-.settings-detail .diag-body,
-.settings-detail .users-list {
-  max-height: none;
-}
-.settings-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-.settings-actions button {
-  min-height: 38px;
-  padding: 0 16px;
-}
-.settings-actions .danger {
-  color: var(--signal-sell);
 }
 .settings-credits-list {
   margin: 0;
@@ -857,15 +786,6 @@ button.sig-item.active {
   /* 홈 · 종목 안과 같은 폭으로 가운데 — 끝까지 펴면 카드 오른쪽이 비고 좌우가 맞지 않았다 (주인) */
   max-width: 1240px;
   margin: 0 auto;
-}
-a.sig-item.settings-item {
-  padding: 11px 16px;
-}
-a.sig-item.settings-item:hover {
-  background: var(--panel-soft);
-}
-.settings-detail {
-  max-width: 880px;
 }
 
 /* ---- PC 설정 (디자인 5차 목업 08b 나) — 한 장 + 왼쪽 목차, 이름과 풀이는 왼쪽 · 고치는 칸은 오른쪽 ---- */

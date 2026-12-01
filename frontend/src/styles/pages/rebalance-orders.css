@@ -7,95 +7,10 @@
   flex: 1;
   min-width: 0;
 }
-.rb-head-actions {
-  flex-wrap: wrap;
-}
 
 /* 알약 — 다음 리뷰 · 현금 · 밴드 · 목표 합계 */
-.rb-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--text-dim);
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  white-space: nowrap;
-}
-button.rb-pill {
-  min-height: 44px;
-  cursor: pointer;
-}
-.rb-pill b {
-  color: var(--text);
-}
-.rb-review b {
-  color: var(--accent);
-}
-.rb-pill.warn {
-  background: var(--amber-soft);
-  border-color: var(--amber-line);
-  color: var(--amber);
-}
-.rb-pill.warn b {
-  color: inherit;
-}
 
 /* 요약 */
-.rb-top {
-  display: grid;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-@media (min-width: 900px) {
-  .rb-top {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: start;
-  }
-}
-.rb-summary {
-  min-width: 0;
-}
-.rb-summary-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 12px;
-}
-.rb-summary-big {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.rb-summary-note {
-  font-weight: 400;
-}
-.rb-pills {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  margin-top: 6px;
-}
-.rb-pills .money-hide {
-  margin-left: auto;
-}
-.rb-money-box {
-  padding: 12px 14px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.rb-target-warn {
-  margin: 0 0 12px;
-  color: var(--amber);
-}
 
 /* 줄일/늘릴 막대 */
 .order-split {
@@ -220,12 +135,6 @@ button.rb-pill {
   margin-top: 8px;
 }
 /* 누를 수 없는 알약은 단추처럼 보이지 않게 — 테두리 없이 (사용자 확인 4) */
-.rb-pill.static {
-  min-height: 0;
-  padding: 4px 4px 4px 0;
-  border: 0;
-  background: none;
-}
 #new-money-block {
   scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
@@ -393,13 +302,6 @@ button.rb-strip-cell:hover {
 }
 
 /* 설정 창 현금 칸 — ₩ $ ¥ 목표 기호 폭이 달라 입력칸이 들쭉날쭉했다 (주인 2026-11-23) */
-.cash-settings .input-with-button > .unit:first-child {
-  flex: 0 0 2.4em;
-}
-.cash-settings .input-with-button input {
-  flex: 0 0 140px;
-  width: 140px;
-}
 
 /* ---------- 폰 · 좁은 화면 (디자인 5차 ④ 목업 16 ⑦) ----------
    머리 도구는 제목 아래 한 줄, 요약 띠는 둘씩(새로 넣을 돈은 한 줄 통째), 매도 · 매수 · 현금 소제목은 굵게 + 색 줄 */

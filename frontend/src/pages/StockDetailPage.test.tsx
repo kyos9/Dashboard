@@ -10,7 +10,6 @@ import { clearCache } from '../lib/cache'
 import { dashCard } from '../test/cardFixture'
 import { FUNDAMENTALS } from '../test/fundamentalsFixture'
 import { cardSignals } from '../lib/portfolio'
-import { Sparkline } from '../components/stock/Sparkline'
 import { StockDetailPage } from './StockDetailPage'
 import type { Stock } from '../types'
 import { ApiError } from '../api/client'
@@ -319,16 +318,6 @@ describe('종목 탭 · 부품', () => {
     ).toEqual(['over'])
     // 옛 서버 — 비중 신호 칸이 없어도 넘어지지 않는다
     expect(cardSignals({ ...dashCard({ ticker: 'A' }), rebalance_signal: undefined } as never)).toEqual([])
-  })
-
-  it('스파크라인 — 오르면 up, 내리면 down, 값이 하나뿐이면 빈 칸', () => {
-    const { container, rerender } = render(<Sparkline values={[1, 2, 3]} />)
-    expect(container.querySelector('svg')).toHaveClass('up')
-    rerender(<Sparkline values={[3, 2, 1]} />)
-    expect(container.querySelector('svg')).toHaveClass('down')
-    rerender(<Sparkline values={[5]} />)
-    expect(container.querySelector('svg')).toBeNull()
-    expect(container.querySelector('.sparkline-empty')).not.toBeNull()
   })
 })
 

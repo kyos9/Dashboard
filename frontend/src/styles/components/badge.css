@@ -71,16 +71,4 @@
 }
 
 /* 종목 구분(카테고리) 태그 */
-.cat-tag {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 5px;
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  background: var(--slate-soft);
-  color: var(--text-dim);
-  border: 1px solid var(--border);
-  white-space: normal;
-  word-break: keep-all;
-}
 

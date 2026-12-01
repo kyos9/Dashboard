@@ -62,7 +62,8 @@ PC 를 바꾼 커밋마다: 폰 390 · 360 자동 검사(audit) — 넘침 · �
 - 설정: 줄 앞 그림 뺌, 묶음 보기 · AI · 관리 · 계정 · 정보
 - 손님: 로그인 안내 위, 오늘 매크로 아래
 - 테스트: 예전 폰 홈(Dashboard.portfolio · chartLoading · Dashboard 대부분) · 폰 재무 표 · 폰 리밸런싱 시트 테스트를 빼고 새 폰 테스트를 더함. 1097 통과, lint 19
-남은 것: 예전 폰 코드(PortfolioView, Dashboard 시그널 보기, StockManager /stocks 화면, per-chart CSS) 정리, 360 폭 확인
+정리 (2026-12-01, 주인: "예전 폰 코드랑 /stocks 화면 정리"): /stocks 는 홈으로 넘김, StockManager · PortfolioView · 예전 Dashboard 시그널 보기(1600줄 → 150줄) · PageIntro · DragOrderList · Sparkline · RebalanceSummary · weightSignal · flip · stockView · listing · sparkHistory 지움. 아무도 안 쓰는 CSS 규칙 510개 지움(지우기 전후 PC 1440 · 1000 · 폰 390, 밝게 · 어둡게 화면 92장 픽셀 비교로 같음 확인). 빈 화면 "종목 담으러 가기" → "홈으로". 360 폭 넘침 없음.
+폰 글씨 한 단계 작게 (주인: "글씨가 너무 커"): 본문 13, 보조 12, 설명 11, 강조 15, 제목 18, 큰 숫자 24, 종목 이름 15, 총액 26
 
 ## 주인 질문과 답
 
