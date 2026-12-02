@@ -73,7 +73,7 @@ jobs:
 
       - name: 태그 정하기
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ env.IMAGE }}
           # 기본 규칙에 맡기지 않고 둘만 붙인다.
