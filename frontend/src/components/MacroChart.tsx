@@ -47,6 +47,8 @@ export function MacroChart({ history, height = 340, zoomControls = false }: Prop
     chart: IChartApi
     series: ISeriesApi<'Line'>
     zero: ISeriesApi<'Line'>
+    /** 차트를 지웠나 — 지운 차트에 그리기를 부르면 다음 프레임에 "Object is disposed" 로 넘어진다 (PriceChart 와 같다) */
+    dead: boolean
   } | null>(null)
   const themeKey = useChartThemeKey()
 
@@ -82,7 +84,8 @@ export function MacroChart({ history, height = 340, zoomControls = false }: Prop
       lastValueVisible: false,
       crosshairMarkerVisible: false,
     })
-    setHandles({ chart, series, zero })
+    const made = { chart, series, zero, dead: false }
+    setHandles(made)
 
     const observer = new ResizeObserver(() => chart.applyOptions({ width: container.clientWidth }))
     observer.observe(container)
@@ -90,13 +93,14 @@ export function MacroChart({ history, height = 340, zoomControls = false }: Prop
 
     return () => {
       observer.disconnect()
+      made.dead = true
       chart.remove()
       setHandles(null)
     }
   }, [container, themeKey, height])
 
   useEffect(() => {
-    if (!handles) return
+    if (!handles || handles.dead) return
     const points = history?.points ?? []
     handles.series.setData(points.map((p) => ({ time: p.as_of as Time, value: p.value })))
     handles.zero.setData(
@@ -107,7 +111,8 @@ export function MacroChart({ history, height = 340, zoomControls = false }: Prop
 
   /** 보이는 구간을 가운데 기준으로 factor 배 — 1 보다 작으면 확대 */
   const zoom = (factor: number) => {
-    const ts = handles?.chart.timeScale()
+    if (!handles || handles.dead) return
+    const ts = handles.chart.timeScale()
     const range = ts?.getVisibleLogicalRange()
     if (!ts || !range) return
     const center = (range.from + range.to) / 2
@@ -125,7 +130,9 @@ export function MacroChart({ history, height = 340, zoomControls = false }: Prop
           <button type="button" className="icon-btn" onClick={() => zoom(1 / 0.6)} aria-label="축소" title="축소">
             −
           </button>
-          <button type="button" className="icon-btn" onClick={() => handles?.chart.timeScale().fitContent()} aria-label="처음대로" title="처음대로">
+          <button type="button" className="icon-btn" onClick={() => {
+              if (handles && !handles.dead) handles.chart.timeScale().fitContent()
+            }} aria-label="처음대로" title="처음대로">
             ↺
           </button>
         </div>

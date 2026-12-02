@@ -31,6 +31,10 @@ interface ChartHandles {
   chart: IChartApi
   series: ISeriesApi<'Line'>
   markers: ISeriesMarkersPluginApi<Time>
+  /** 차트를 지웠나. 지운 차트에 그리기를 부르면(setData · applyOptions · fitContent …) 라이브러리가 다음 프레임에 그리기를
+      예약하고, 이미 지운 캔버스를 만지다 "Object is disposed" 로 넘어진다. 지우는 정리와 데이터 effect 가 한 렌더에 겹칠 때
+      (느린 폰에서 시세가 오는 순간 탭을 바꿈) 데이터 effect 는 아직 옛 handles 를 들고 있다 — 그래서 부르기 전에 이것을 본다 */
+  dead: boolean
 }
 
 interface Props {
@@ -79,7 +83,8 @@ export function PriceChart({ history, height = 440, zoomControls = false }: Prop
       },
     })
     const series = chart.addSeries(LineSeries, { color: orUndefined(palette.line), lineWidth: 2 })
-    setHandles({ chart, series, markers: createSeriesMarkers(series, []) })
+    const made: ChartHandles = { chart, series, markers: createSeriesMarkers(series, []), dead: false }
+    setHandles(made)
 
     // 모달 안에서는 창 크기가 안 바뀌어도 컨테이너 폭이 달라진다 (열릴 때 등)
     const observer = new ResizeObserver(() => chart.applyOptions({ width: container.clientWidth }))
@@ -88,13 +93,14 @@ export function PriceChart({ history, height = 440, zoomControls = false }: Prop
 
     return () => {
       observer.disconnect()
+      made.dead = true
       chart.remove()
       setHandles(null)
     }
   }, [container, themeKey, height])
 
   useEffect(() => {
-    if (!handles || !history) return
+    if (!handles || handles.dead || !history) return
 
     const currency = currencyOfTicker(history.ticker)
     handles.chart.applyOptions({ localization: { priceFormatter: (v: number) => chartPrice(v, currency) } })
@@ -165,7 +171,7 @@ export function PriceChart({ history, height = 440, zoomControls = false }: Prop
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const day = pickedRef.current
-        if (!day || day.of !== history || hoverRef.current) return
+        if (handles.dead || !day || day.of !== history || hoverRef.current) return
         chart.setCrosshairPosition(day.close, day.date as Time, series)
       })
     }
@@ -226,7 +232,7 @@ export function PriceChart({ history, height = 440, zoomControls = false }: Prop
   /** 고른 날을 바꾸고 십자선을 그 날로 */
   const pick = (index: number) => {
     const day = prices?.[index]
-    if (!handles || !day) return
+    if (!handles || handles.dead || !day) return
     handles.chart.setCrosshairPosition(day.close, day.date as Time, handles.series)
     pickedRef.current = { date: day.date, close: day.close, of: history }
     setPicked(pickedRef.current)
@@ -330,12 +336,16 @@ export function PriceChart({ history, height = 440, zoomControls = false }: Prop
   }
   /** 보이는 구간을 가운데 기준으로 factor 배 — 1 보다 작으면 확대 (MacroChart 와 같다) */
   const zoom = (factor: number) => {
-    const ts = handles?.chart.timeScale()
+    if (!handles || handles.dead) return
+    const ts = handles.chart.timeScale()
     const range = ts?.getVisibleLogicalRange()
     if (!ts || !range) return
     const center = (range.from + range.to) / 2
     const half = Math.max(5, ((range.to - range.from) / 2) * factor)
     ts.setVisibleLogicalRange({ from: center - half, to: center + half })
+  }
+  const fitAll = () => {
+    if (handles && !handles.dead) handles.chart.timeScale().fitContent()
   }
   const atStart = from <= 0
   const atEnd = !prices || from === prices.length - 1
@@ -380,7 +390,7 @@ export function PriceChart({ history, height = 440, zoomControls = false }: Prop
               <button type="button" className="icon-btn" onClick={() => zoom(1 / 0.6)} aria-label="축소" title="축소">
                 −
               </button>
-              <button type="button" className="icon-btn" onClick={() => handles?.chart.timeScale().fitContent()} aria-label="처음대로" title="처음대로">
+              <button type="button" className="icon-btn" onClick={() => fitAll()} aria-label="처음대로" title="처음대로">
                 ↺
               </button>
             </div>
@@ -412,7 +422,7 @@ export function PriceChart({ history, height = 440, zoomControls = false }: Prop
               aria-hidden={!moved}
               tabIndex={moved ? undefined : -1}
               onClick={(e) => {
-                handles?.chart.timeScale().fitContent()
+                fitAll()
                 setMovedOn(null)
                 // 눌러서 숨는 단추에 남은 포커스가 화면 맨 위로 빠졌다 — 옆 ◀ 로 (C 검토)
                 e.currentTarget.parentElement?.querySelector<HTMLButtonElement>('.chart-step')?.focus()
