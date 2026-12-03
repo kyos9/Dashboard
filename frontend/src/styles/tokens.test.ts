@@ -166,3 +166,32 @@ describe('글씨 단계 (디자인 6차)', () => {
     expect(bad).toEqual([])
   })
 })
+
+// 디자인 6차 커밋 2 (완료 조건 1): 원티드 산스 한 가지, 받는 글꼴 파일 하나 307,200 바이트(300 KiB) 이하, swap.
+// 브라우저에서 불러온 상태(loaded)와 본문 계산 글꼴은 docs/design/audit.mjs 의 font-missing 이 잰다.
+describe('글꼴 (디자인 6차)', () => {
+  type FsSize = { statSync(path: string): { size: number } }
+  const faces = [...tokens.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1])
+
+  it('@font-face 는 원티드 산스 하나 — 가변 400~800, swap, 파일 307,200 바이트 이하', () => {
+    expect(faces).toHaveLength(1)
+    const face = faces[0]
+    expect(face).toMatch(/font-family:\s*'Wanted Sans';/)
+    expect(face).toMatch(/font-weight:\s*400 800;/)
+    expect(face).toMatch(/font-display:\s*swap;/)
+    const url = /url\('\.\.\/(assets\/fonts\/[^']+\.woff2)'\)/.exec(face)
+    expect(url).not.toBeNull()
+    const size = (fs as unknown as FsSize).statSync(`${cwd}/src/${url![1]}`).size
+    expect(size).toBeLessThanOrEqual(307_200)
+    const fontFiles = fs.readdirSync(`${cwd}/src/assets/fonts`).filter((n) => /\.(woff2?|ttf|otf)$/.test(n))
+    expect(fontFiles).toEqual([url![1].split('/').pop()])
+  })
+
+  it('본문 글꼴의 첫 이름이 Wanted Sans 이고, 뺀 두 글꼴 이름이 화면 코드 · 스타일에 없다', () => {
+    expect(tokens).toMatch(/--font-sans:\s*'Wanted Sans',/)
+    expect(tokens).not.toContain('--font-summary-num')
+    const all = [...files('src', /\.(css|tsx?)$/).filter((f) => !/\.test\.tsx?$/.test(f)), 'index.html']
+    const found = all.filter((f) => /pretendard|spoqa/i.test(read(f)))
+    expect(found).toEqual([])
+  })
+})

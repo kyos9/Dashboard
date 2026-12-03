@@ -45,10 +45,10 @@
 
 /* PC 는 넓다 — 넷과 비중조절 갈래를 한 줄에 */
 
-/* 맨 위 — 요약 칸 (디자인 4차 B, 목업 01c 가). 총 평가금액만 크게, 그 아래 두 칸씩. 숫자는 Spoqa(요약 숫자만) */
+/* 맨 위 — 요약 칸 (디자인 4차 B, 목업 01c 가). 총 평가금액만 크게, 그 아래 두 칸씩. 숫자는 본문 글꼴 + 자릿수 맞춤(디자인 6차: 요약 숫자 글꼴을 뺐다) */
 
 .summary-num {
-  font-family: var(--font-summary-num);
+  font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
 }
 

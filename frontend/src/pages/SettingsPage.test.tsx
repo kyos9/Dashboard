@@ -29,7 +29,7 @@ it('만든 것들을 펼치면 글꼴 · 토스페이스의 저작권과 라이�
   const credits = document.querySelector('.settings-credits') as HTMLElement
   expect(credits).toHaveTextContent('© Viva Republica')
   const links = within(credits).getAllByRole('link', { name: '전문' }).map((a) => a.getAttribute('href'))
-  expect(links).toEqual(['/licenses/pretendard.txt', '/licenses/spoqa-han-sans-neo.txt', '/licenses/tossface.txt'])
+  expect(links).toEqual(['/licenses/wanted-sans.txt', '/licenses/tossface.txt'])
   // 설정 줄 앞 그림은 뺐다 (디자인 5차 ④ 목업 16 ⑩) — 토스페이스는 빈 화면 새싹 그림에 남아 저작권 줄은 그대로
   expect(document.querySelectorAll('img.settings-face').length).toBe(0)
 })
@@ -45,7 +45,7 @@ it('PC 는 한 장 + 왼쪽 목차 — 창 없이 모두 펼치고, 목차를 �
   expect(screen.getByRole('region', { name: '화면' })).toHaveTextContent('테마')
   const credits = screen.getByRole('region', { name: '정보' })
   const links = within(credits).getAllByRole('link', { name: '전문' }).map((a) => a.getAttribute('href'))
-  expect(links).toEqual(['/licenses/pretendard.txt', '/licenses/spoqa-han-sans-neo.txt', '/licenses/tossface.txt'])
+  expect(links).toEqual(['/licenses/wanted-sans.txt', '/licenses/tossface.txt'])
   await userEvent.click(within(toc).getByRole('button', { name: '정보' }))
   expect(within(toc).getByRole('button', { name: '정보' })).toHaveAttribute('aria-current', 'true')
   await userEvent.click(within(screen.getByRole('region', { name: '화면' })).getByRole('button', { name: '어둡게' }))

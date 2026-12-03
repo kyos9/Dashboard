@@ -192,10 +192,7 @@ export function SettingsPage() {
   const credits = (
     <ul className="settings-credits-list">
       <li>
-        Pretendard: Kil Hyung-jin, SIL Open Font License 1.1 (<a href="/licenses/pretendard.txt">전문</a>)
-      </li>
-      <li>
-        Spoqa Han Sans Neo: Spoqa, SIL Open Font License 1.1 (<a href="/licenses/spoqa-han-sans-neo.txt">전문</a>)
+        Wanted Sans: The Wanted Sans Project Authors, SIL Open Font License 1.1 (<a href="/licenses/wanted-sans.txt">전문</a>)
       </li>
       <li>
         토스페이스: © Viva Republica, Inc., 토스페이스 라이선스 (<a href="/licenses/tossface.txt">전문</a>). 원본 그대로 씁니다.
@@ -618,10 +615,7 @@ export function SettingsPage() {
           </summary>
           <ul>
             <li>
-              Pretendard: Kil Hyung-jin, SIL Open Font License 1.1 (<a href="/licenses/pretendard.txt">전문</a>)
-            </li>
-            <li>
-              Spoqa Han Sans Neo: Spoqa, SIL Open Font License 1.1 (<a href="/licenses/spoqa-han-sans-neo.txt">전문</a>)
+              Wanted Sans: The Wanted Sans Project Authors, SIL Open Font License 1.1 (<a href="/licenses/wanted-sans.txt">전문</a>)
             </li>
             <li>
               토스페이스: © Viva Republica, Inc., 토스페이스 라이선스 (<a href="/licenses/tossface.txt">전문</a>). 원본 그대로
