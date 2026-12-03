@@ -8,6 +8,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../../api/client'
 import { resetPrefs } from '../../lib/prefs'
+import { LEGACY_SIGNAL_RULES, resetSignalRules, setSignalRules } from '../../lib/signalRules'
 import type { DashboardCard, LatestIndicators, RebalanceCurrent, RebalanceRow, Stock } from '../../types'
 import { DesktopHome } from './DesktopHome'
 import { forgetPhone, pretendPhone } from '../../test/phone'
@@ -323,6 +324,33 @@ describe('시그널 탭', () => {
     expect(within(detail).getByRole('region', { name: '매도 조건' })).toHaveTextContent('1 / 3')
     expect(within(detail).getByRole('region', { name: '비중' })).toHaveTextContent('목표와 차이')
     expect(detail).not.toHaveTextContent('기준')
+  })
+
+  it('조건 줄은 규칙을 따른다 — 규칙에 매수 조건이 하나 늘면 카드에도 그 줄이 생긴다', () => {
+    const [buy, sell] = LEGACY_SIGNAL_RULES.rules
+    setSignalRules({
+      ...LEGACY_SIGNAL_RULES,
+      rules: [
+        {
+          ...buy,
+          conditions: [
+            ...buy.conditions,
+            { key: 'roc_falling', metric: 'roc', label: '5일 수익률 하락', detail: '', header: '', formula: '' },
+          ],
+        },
+        sell,
+      ],
+    })
+    try {
+      renderHome({}, '/?view=signal')
+      const buyCard = screen.getByRole('region', { name: '매수 조건' })
+      expect(within(buyCard).getAllByRole('listitem')).toHaveLength(5)
+      expect(buyCard).toHaveTextContent('4 / 5')
+      expect(buyCard).toHaveTextContent('5일 수익률 하락')
+      expect(within(screen.getByRole('region', { name: '매도 조건' })).getAllByRole('listitem')).toHaveLength(3)
+    } finally {
+      resetSignalRules()
+    }
   })
 
   it('"기준" 단추(글씨만)가 시그널 기준 창을 연다', async () => {
