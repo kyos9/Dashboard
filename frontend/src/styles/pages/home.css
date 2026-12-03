@@ -283,11 +283,17 @@ button.danger-text {
   padding-left: 20px;
 }
 
-/* 디자인 6차 3a: 본문 15 로 긴 종목 이름의 칸이 넓어져 150%(창 933)에서 표가 6px 넘쳤다 — 좁은 PC 만 종목 칸 왼쪽 여백을 줄인다 */
+/* 디자인 6차 3a: 본문 15 로 긴 종목 이름의 칸이 넓어져 150%(창 933)에서 표가 6px 넘쳤다 — 좁은 PC 만 종목 칸 왼쪽 여백을 줄인다.
+   3c: 본문 굵기 500 으로 숫자 칸이 넓어져 다시 5px 넘쳤다 — 좁은 PC 만 나머지 칸 좌우 여백 12 → 10 */
 @media (max-width: 1100px) {
   .desktop-home .home-table th.name-cell,
   .desktop-home .home-table td.name-cell {
     padding-left: 14px;
+  }
+  .desktop-home .home-table th:not(.name-cell),
+  .desktop-home .home-table td:not(.name-cell) {
+    padding-left: 10px;
+    padding-right: 10px;
   }
 }
 
