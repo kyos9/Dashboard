@@ -75,7 +75,7 @@ export function PriceChart({ history, height = 440, zoomControls = false }: Prop
         horzLines: { color: orUndefined(palette.grid) },
       },
       rightPriceScale: { mode: PriceScaleMode.Normal, borderColor: orUndefined(palette.grid) },
-      // 오른쪽에 몇 칸 비워 둔다 — 오늘 찍은 ▲ 가 끝에서 반쯤 잘리고 현재가 이름표와 겹쳤다 (B 사용자 확인)
+      // 오른쪽에 몇 칸 비워 둔다 — 오늘 찍은 표시가 끝에서 반쯤 잘리고 현재가 이름표와 겹쳤다 (B 사용자 확인)
       timeScale: { borderColor: orUndefined(palette.grid), tickMarkFormatter: chartTick, rightOffset: 3 },
       crosshair: {
         vertLine: { labelBackgroundColor: orUndefined(palette.line) },
@@ -110,13 +110,15 @@ export function PriceChart({ history, height = 440, zoomControls = false }: Prop
     const tradingDays = history.prices.map((p) => p.date)
 
     // 글자는 붙이지 않는다 — 몇 달치를 한 화면에 놓으면 라벨끼리 겹쳐서 선이 안 보인다.
-    // 매수는 선 아래 ▲, 매도는 선 위 ▼ — 색·위치·모양 셋으로 구분된다 (화면의 시그널 모양과 같다, 8-4).
+    // 디자인 6차(주인 Q5 가): 화면의 시그널과 같은 색 점. 매수는 선 아래, 매도는 선 위로 선에서 떨어뜨려 찍는다 —
+    // 색약이면 매수 · 매도 색이 비슷해 위치가 먼저 가른다(범례에 "선 아래 / 선 위"). 점 크기(size)는 주지 않는다:
+    // 라이브러리 기본이 최소 지름 10px 이다. 상승 빨강이면 선 색이 본문 글자 색이라 파란 매도 점이 선에 묻히지 않는다(tokens.css).
     const dots = (kind: 'buy' | 'sell'): SeriesMarker<Time>[] =>
       markerDays(history.markers.filter((m) => m.kind === kind), tradingDays).map((day) => ({
         time: day.date as Time,
         position: kind === 'buy' ? 'belowBar' : 'aboveBar',
         color: markerColor(kind),
-        shape: kind === 'buy' ? 'arrowUp' : 'arrowDown',
+        shape: 'circle',
       }))
 
     const markers = [...dots('buy'), ...dots('sell')].sort((a, b) =>
@@ -291,7 +293,7 @@ export function PriceChart({ history, height = 440, zoomControls = false }: Prop
       if (x < 0 || x > scale.width() || y < 0 || y > box.height - scale.height()) return
       const logical = scale.coordinateToLogical(x)
       if (logical === null) return
-      // 오른쪽 빈 칸(오늘 ▲ 자리로 비워 둔 rightOffset)은 마지막 날 — 오늘로 돌아가는 길(0.44.0 C 사용자 확인)
+      // 오른쪽 빈 칸(오늘 표시 자리로 비워 둔 rightOffset)은 마지막 날 — 오늘로 돌아가는 길(0.44.0 C 사용자 확인)
       const last = (prices?.length ?? 0) - 1
       const index = Math.min(Math.max(Math.round(logical), 0), last)
       window.setTimeout(() => pickRef.current(index), 0)
@@ -473,13 +475,20 @@ export function ChartLegend({
     <div className="legend-row">
       {mine && <span className="badge badge-grey">내 기준</span>}
       {/* "매수 13구간 · 43일" — "구간"이 무엇인지 몰랐다 (디자인 2차). 날 수가 먼저, 이어진 묶음 수는 괄호에 */}
+      {/* 디자인 6차: 점이 어디 찍히는지(선 아래 / 선 위)를 범례가 말한다 — 색만으로 매수 · 매도를 가르지 않게 */}
       <span title={STREAK_HINT}>
         <SignalShape kind="buy" />
-        매수 <span className="nowrap">{counts.buy.days}일</span> <span className="nowrap">({counts.buy.streaks}번)</span>
+        <span>
+          <span className="nowrap">매수 선 아래</span> <span className="nowrap">{counts.buy.days}일</span>{' '}
+          <span className="nowrap">({counts.buy.streaks}번)</span>
+        </span>
       </span>
       <span title={STREAK_HINT}>
         <SignalShape kind="sell" />
-        매도 <span className="nowrap">{counts.sell.days}일</span> <span className="nowrap">({counts.sell.streaks}번)</span>
+        <span>
+          <span className="nowrap">매도 선 위</span> <span className="nowrap">{counts.sell.days}일</span>{' '}
+          <span className="nowrap">({counts.sell.streaks}번)</span>
+        </span>
       </span>
       <span className="hint">
         {loading

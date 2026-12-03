@@ -33,7 +33,8 @@ describe('차트 범례 · 말 (디자인 2차)', () => {
       coverage: null,
     } as never
     render(<ChartLegend history={history} loading={false} />)
-    const buy = screen.getByText((_, el) => el?.tagName === 'SPAN' && el.textContent === '매수 3일 (2번)')
+    // 디자인 6차: 점이 찍히는 자리(선 아래)를 범례가 말한다
+    const buy = screen.getByText((_, el) => el?.tagName === 'SPAN' && el.hasAttribute('title') && el.textContent === '매수 선 아래 3일 (2번)')
     expect(buy).toHaveAttribute('title', expect.stringContaining('한 번으로 센'))
     expect(screen.queryByText(/구간/)).toBeNull()
   })
