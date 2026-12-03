@@ -262,7 +262,7 @@ th.l,td.l{text-align:left}
 </section>
 <section class="sec" id="phones">
   <h2>⑤ 재무, 리밸런싱, 매크로 폰</h2>
-  <p>22 의 PC 화면을 폰 390 으로. 재무는 위에 종목 칩 줄(가로로 넘김), 지표는 두 칸씩, 실적은 분기마다 한 덩이. 리밸런싱은 요약 네 칸 뒤 매도, 매수 묶음. 매크로는 지표 목록에 추세선, 누르면 차트 창.</p>
+  <p>22 홈 폰과 같은 문법으로 다시 그렸습니다. 위 제목 줄, 이름표와 큰 숫자 하나, 회색 띠 네 칸, 회색 카드 하나(오른쪽 강조색 글자 링크), 탭 제목, 동그란 머리글자 목록(오른쪽 굵은 금액과 색 덧붙임). 테두리 상자와 테두리 단추는 뺐습니다.</p>
   <div class="phs"><div class="ph" id="Fp"></div><div class="ph" id="Rp"></div><div class="ph" id="Mp"></div></div>
 </section>
 
@@ -294,7 +294,7 @@ $('U').innerHTML = [['지금 (22)','',s=>s],['가','pick',won],['나','',eok]].m
 const SR=[['AP','l3','<mark>AAPL</mark>','Apple','나스닥','미국',1],['AP','l4','<mark>AAPL</mark>.MX','Apple','멕시코','멕시코',0],['AP','l1','<mark>APL</mark>D','Applied Digital','나스닥','미국',0],['AP','l2','<mark>APP</mark>','AppLovin','나스닥','미국',0]];
 const srch = (q) => `<div class="sbox"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="var(--text)" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="var(--text)" stroke-width="2" stroke-linecap="round"/></svg><span class="q t-body">${q}</span><span class="t-sub">지우기</span></div>`;
 const chips = `<div class="chips">${['삼성전자','VOO','SCHD','TIGER 미국S&P500','NVDA'].map(t=>`<span>${t}</span>`).join('')}</div>`;
-const res = SR.map(([l,k,s,n,ex,ct,done])=>`<div class="li"><span class="lg ${k}">${l}</span><div class="nm"><div class="t-body b">${s}</div><div class="t-sub">${n}, ${ex}</div></div>${done?'<span class="add done">담음</span>':'<span class="add">추가</span>'}</div>`).join('');
+const res = SR.map(([l,k,s,n,ex,ct,done])=>`<div class="li">${l?`<span class="lg ${k}">${l}</span>`:''}<div class="nm"><div class="t-body b">${s}</div><div class="t-sub">${n}, ${ex}</div></div>${done?'<span class="add done">담음</span>':'<span class="add">추가</span>'}</div>`).join('');
 $('A').innerHTML = hd('홈') + `<div class="stage"><div class="modal"><div class="mh"><span class="t-sec">종목 추가</span><span class="x">✕</span></div>
  ${srch('AAPL')}<div class="t-cap mt14">최근 찾은 종목</div>${chips}
  <div class="t-cap" style="margin-top:22px">찾은 종목 4</div><div class="res">${res}</div>
@@ -331,29 +331,42 @@ $('Ip').innerHTML = `<div class="top"><span class="t-sub">‹ 홈</span><span cl
  <div class="t-page">AI 포트폴리오 점검</div><div class="t-sub mt8">11월 28일 14:02, Claude 가 씀</div>
  <div class="mt14" style="border-top:2px solid var(--text)">${ST.slice(0,3).map(([t,s,ls],i)=>`<div class="step"><span class="num">${String(i+1).padStart(2,'0')}</span><div><div class="t-sec">${t}</div><div class="t-sub">${s}</div><ul class="t-body">${ls.slice(0,2).map(l=>`<li>${l}</li>`).join('')}</ul></div></div>`).join('')}</div></div>${tabbar('홈')}`;
 
-/* ⑤ 폰 셋 */
-const met = [['PER',[['현재','17.5배'],['5년 평균','9.8배']]],['가치',[['PBR','2.53배'],['배당수익률','없음']]],['수익성',[['ROE','14.5%'],['영업이익률','25.6%']]],['성장',[['매출','+4.4%'],['EPS','+7.8%']]]];
-const Q=[['2026년 3분기','$18.6B','+8.2%','$5.3B','+28.2%','$4.1B','+28.2%','$24.61','+28.2%'],['2026년 2분기','$17.2B','+0.4%','$4.1B','-8.7%','$3.2B','-8.7%','$19.20','-8.7%']];
-$('Fp').innerHTML = `<div class="top"><span class="t-page">재무</span><span class="t-sub">12월 3일 종가</span></div><div class="wrap" style="padding-top:2px">
- <div class="hs">${['AAPL','MSFT','NVDA','GOOG','TSLA','삼성전자'].map((n,i)=>`<span class="${i?'':'on'}">${n}</span>`).join('')}</div>
- <div style="display:flex;align-items:baseline;gap:10px" class="mt24"><span class="t-sec">AAPL</span><span class="t-sub">2026년 3분기까지 SEC 공시</span></div>
- <div class="met">${met.map(([t,rs])=>`<div class="card"><div class="t-card" style="margin-bottom:4px">${t}</div>${rs.map(([a,b])=>`<div class="r"><span class="t-sub">${a}</span><span class="t-body b tn ${b[0]=='+'?'up':''} ${b=='없음'?'faint':''}">${b}</span></div>`).join('')}</div>`).join('')}</div>
- <div class="t-sub mt8" style="color:var(--accent)">안정 지표 더 보기</div>
- <div style="display:flex;justify-content:space-between;align-items:center" class="mt24"><span class="t-sec">실적</span><span class="seg"><span class="on">분기</span><span>연</span></span></div>
- ${Q.map(q=>`<div class="qrow"><div class="t-card">${q[0]}</div><div class="g">${[['매출',1],['영업이익',3],['순이익',5],['EPS',7]].map(([n,i])=>`<div><div class="t-cap">${n}</div><div class="t-body b tn">${q[i]} <span class="t-sub ${c(q[i+1])}">${q[i+1]}</span></div></div>`).join('')}</div></div>`).join('')}
+/* ⑤ 폰 셋: 22 홈 폰의 문법을 그대로 — 위 제목 줄, 이름표 + 큰 숫자, 회색 띠, 회색 카드 + 강조색 글자 링크, 탭 제목, 머리글자 목록 */
+const strip = cells => `<div class="soft mt14" style="display:grid;grid-template-columns:repeat(${cells.length},1fr);text-align:center;padding:10px 0">${cells.map(([k,n,v])=>`<div class="${k}"><div class="t-cap">${n}</div><div class="n-md tn" style="color:var(--c,var(--text))">${v}</div></div>`).join('')}</div>`;
+const scard = (t,link,body) => `<div class="soft mt14" style="padding:13px 16px"><div style="display:flex;justify-content:space-between"><span class="t-card">${t}</span><span class="t-sub" style="color:var(--accent)">${link}</span></div><div class="t-body mt8">${body}</div></div>`;
+const tabs = (a,link) => `<div style="display:flex;justify-content:space-between;align-items:baseline" class="mt24"><div class="tabs t-sec">${a.map(([n,v],i)=>`<span class="${i?'':'on'}">${n}<small>${v}</small></span>`).join('')}</div>${link?`<span class="t-sub" style="color:var(--accent)">${link}</span>`:''}</div>`;
+const li = (l,k,nm,sub,r1,r2,rk) => `<div class="li">${l?`<span class="lg ${k}">${l}</span>`:''}<div class="nm"><div class="t-body b">${nm}</div><div class="t-sub">${sub}</div></div><div class="r tn"><div class="t-body b">${r1}</div><div class="t-sub ${rk||''}">${r2}</div></div></div>`;
+
+/* 재무 */
+const Q=[['2026년 3분기','$18.6B','+8.2%','$5.3B','+28.2%','$4.1B','+28.2%','$24.61','+28.2%'],['2026년 2분기','$17.2B','+0.4%','$4.1B','-8.7%','$3.2B','-8.7%','$19.20','-8.7%'],['2026년 1분기','$17.1B','-2.1%','$4.5B','+8.0%','$3.5B','+8.0%','$21.04','+8.0%']];
+$('Fp').innerHTML = `<div class="top"><span class="t-page">재무</span><span class="t-sub">12월 3일 종가</span></div><div class="wrap">
+ <div style="display:flex;gap:4px;overflow:hidden">${['AAPL','MSFT','NVDA','GOOG','TSLA','삼성전자'].map((n,i)=>`<span class="chip ${i?'':'on'}">${n}</span>`).join('')}</div>
+ <div class="t-cap mt14">AAPL PER</div><div class="n-hero tn mt8">17.5${U('배')}</div><div class="t-body b up tn">5년 평균 9.8배보다 +79%</div><div class="t-sub">2026년 3분기까지 SEC 공시</div>
+ ${strip([['','PBR','2.53'],['','ROE',`14.5${U('%')}`],['','영업이익률',`25.6${U('%')}`],['','부채비율',`70${U('%')}`]])}
+ ${scard('성장, 작년 같은 분기','안정 지표','매출 <b class="up">+4.4%</b>, 영업이익 <b class="up">+7.8%</b>, EPS <b class="up">+7.8%</b>')}
+ ${tabs([['분기',''],['연','']])}
+ ${Q.map(q=>li(null,'',q[0],`영업이익 ${q[3]}, EPS ${q[7]}`,`매출 ${q[1]}`,`전분기 ${q[2]}`,c(q[2]))).join('')}
  </div>${tabbar('재무')}`;
-const RR=[['sell','매도 6종목',[['TIGER 미국필라델피아반도체나스닥','35.1%','6%','-1,658주','-₩156,012,638'],['삼성전자우','11.8%','4%','-396주','-₩41,930,959'],['AAPL','11.4%','5%','-16주','-₩34,561,697']]],['buy','매수 9종목',[['VOO','1.1%','18%','+602주','+₩90,478,872'],['QQQ','5.2%','10%','+23주','+₩25,786,285']]]];
-$('Rp').innerHTML = `<div class="top"><span class="t-page">리밸런싱</span><span class="t-sub">설정</span></div><div class="wrap" style="padding-top:2px">
- <div class="t-sub">다음 리뷰 27일 남음</div>
- <div class="mini">${[['전체 자금','₩536,056,032',''],['목표 합계','90.0%',''],['매도','-₩269,045,651','down'],['매수','+₩215,440,047','up']].map(([a,b,k])=>`<div><div class="t-cap">${a}</div><div class="n-md tn mt8 ${k}">${b.includes('₩')?won(b):pct(b)}</div></div>`).join('')}</div>
- <div style="display:flex;gap:8px" class="mt14"><span class="btn">목표 수정</span><span class="btn">리뷰 기록</span><span class="btn">새로 넣을 돈</span></div>
- ${RR.map(([k,t,rs])=>`<div class="mt24"><span class="dot ${k}" style="font-size:17px;font-weight:700">${t}</span></div>${rs.map(r=>`<div class="rrow"><div class="nm"><div class="t-body b" style="word-break:break-all">${r[0]}</div><div class="t-sub">현재 ${r[1]}, 목표 ${r[2]}</div></div><div class="r tn"><div class="t-body b ${c(r[3])}">${r[3]}</div><div class="t-sub">${won(r[4])}</div></div></div>`).join('')}`).join('')}
+
+/* 리밸런싱 */
+const RS2=[['TG','l1','TIGER 미국필라델피아반도체나스닥','35.1%','6%','-1,658주','₩156,012,638'],['삼','l2','삼성전자우','11.8%','4%','-396주','₩41,930,959'],['AA','l3','AAPL','11.4%','5%','-16주','₩34,561,697'],['삼','l2','삼성전자','13.3%','10%','-374주','₩17,818,397']];
+$('Rp').innerHTML = `<div class="top"><span class="t-page">리밸런싱</span><span class="t-sub">설정</span></div><div class="wrap">
+ <div class="t-cap">전체 자금, 현금 포함</div><div class="n-hero tn mt8">${won('₩536,056,032')}</div><div class="t-body b tn"><span class="down">매도 ${won('-₩269,045,651')}</span></div><div class="t-body b tn"><span class="up">매수 ${won('+₩215,440,047')}</span></div>
+ ${strip([['sell','매도','6종목'],['buy','매수','9종목'],['','목표 합계',`90${U('%')}`],['','리뷰','27일']])}
+ ${scard('이번에 새로 넣을 돈','입력','0원. 팔지 않고 새 돈만 나누기는 꺼져 있습니다.')}
+ ${tabs([['매도','6'],['매수','9']],'목표 수정')}
+ ${RS2.map(r=>li(r[0],r[1],r[2],`현재 ${r[3]}, 목표 ${r[4]}`,won('₩'+r[6].slice(1)),r[5],c(r[5]))).join('')}
  </div>${tabbar('리밸런싱')}`;
-const ML=[['내 지표',[['VIX','21.0','-0.0',1,1],['공포 탐욕 지수','37.9','-5.2',2,0]]],['주식',[['S&P 500','5,779.3','-7.4',3,1],['코스피','3,302.7','+8.0',4,1]]],['금리',[['미 10년물 금리','4.37%','+0.06%p',5,1],['미 2년물 금리','4.01%','-0.02%p',6,0]]]];
-$('Mp').innerHTML = `<div class="top"><span class="t-page">매크로</span><span class="t-sub">11:27에 받음</span></div><div class="wrap" style="padding-top:8px">
- <div class="soft" style="padding:12px 14px"><div class="t-card">눈에 띄는 국면 없음</div><div class="t-sub">장단기 금리차 +0.36%p, 정상. 여기 숫자는 시그널에 들어가지 않습니다.</div></div>
- <div style="display:flex;gap:8px" class="mt14"><span class="btn">AI 정리</span><span class="btn">새로 받기</span></div>
- ${ML.map(([g,it])=>`<div class="t-sec mt24">${g}</div>`+it.map(([n,v,d,s,u])=>`<div class="rrow"><span class="nm t-body b">${n}</span>${spark(s,u)}<div class="r tn" style="min-width:72px"><div class="t-body b">${pct(v)}</div><div class="t-sub">${d}</div></div></div>`).join('')).join('')}
+
+/* 매크로 */
+const ML2=[['내 지표',[['VIX','변동성 지수','21.0','-0.0',1,1],['공포 탐욕 지수','CNN, 0에서 100','37.9','-5.2',2,0]]],['주식',[['S&P 500','미국 큰 회사 500곳','5,779.3','-7.4',3,1],['코스피','한국 대표 지수','3,302.7','+8.0',4,1]]],['금리',[['미 10년물 금리','미국 국채 10년','4.37%','+0.06%p',5,1]]]];
+$('Mp').innerHTML = `<div class="top"><span class="t-page">매크로</span><span class="t-sub">11:27에 받음</span></div><div class="wrap">
+ <div class="t-cap">장단기 금리차</div><div class="n-hero tn mt8">+0.36${U('%p')}</div><div class="t-body b tn">정상, 눈에 띄는 국면 없음</div>
+ ${strip([['','VIX','21.0'],['','공포 탐욕','37.9'],['','10년물',`4.37${U('%')}`],['','기준금리',`4.33${U('%')}`]])}
+ ${scard('AI 매크로 정리','다시 정리','금리는 제자리이고 변동성은 5년 평균보다 조금 높습니다.')}
+ ${tabs([['전체','12'],['내 지표','2']])}
+ ${ML2.map(([g,it])=>`<div class="t-cap" style="margin-top:16px">${g}</div>`+it.map(([n,d,v,ch,sd,u])=>`<div class="li"><div class="nm"><div class="t-body b">${n}</div><div class="t-sub">${d}</div></div>${spark(sd,u)}<div class="r tn" style="min-width:70px"><div class="t-body b">${pct(v)}</div><div class="t-sub">${ch}</div></div></div>`).join('')).join('')}
+ <div class="t-sub mt14">여기 숫자는 매수, 매도 시그널에 들어가지 않습니다.</div>
  </div>${tabbar('매크로')}`;
 </script>
 </body>
