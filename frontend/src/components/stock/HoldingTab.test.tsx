@@ -63,7 +63,7 @@ describe('종목 안 · 보유 탭 (묶음 3 — 종목 관리 표의 줄이 여
     renderTab('005930.KS')
     expect(await screen.findByText('12.5주')).toBeInTheDocument()
     // 원화 가격 자릿수(0)로 자르면 71,235 가 된다
-    expect(screen.getByText('₩71,234.56')).toBeInTheDocument()
+    expect(screen.getByText('71,234.56원')).toBeInTheDocument()
     expect(screen.getByText('알파')).toBeInTheDocument()
     expect(screen.getByText('12.5%')).toBeInTheDocument()
     expect(screen.getByText('기본값')).toBeInTheDocument()
@@ -92,7 +92,7 @@ describe('종목 안 · 보유 탭 (묶음 3 — 종목 관리 표의 줄이 여
       return_pct: 21.9, unrealized_pnl: 707.6, actual_weight_pct: 17.2, target_weight_pct: 18,
     } as unknown as RebalanceRow
     renderTab('VOO', vi.fn(), row)
-    expect(await screen.findByText('₩5,284,212')).toBeInTheDocument()
+    expect(await screen.findByText('5,284,212원')).toBeInTheDocument()
     expect(screen.getByText('+21.9%')).toBeInTheDocument()
     expect(screen.getByText('+$707.60')).toBeInTheDocument()
     // "17.2%, 목표 18%" — 어느 쪽이 목표인지 글자로 (주인, 디자인 5차 ④)

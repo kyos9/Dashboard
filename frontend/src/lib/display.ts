@@ -6,7 +6,10 @@ import { buyRule, LEGACY_SIGNAL_RULES } from './signalRules'
    $458.92를 "$459"로 반올림하면 정보가 사라진다. 통화별로 소수 자릿수를 나눈다. */
 
 interface CurrencyMeta {
+  /** 금액에 붙이는 표 — 원 · 엔은 숫자 뒤 글자, 달러는 숫자 앞 기호 (디자인 6차 5b, 주인 Q1 나 · Q3 가) */
   symbol: string
+  /** 표를 숫자 뒤에 붙이나 — "536,056,032원", "2,850엔" / "$458.92" */
+  symbolAfter: boolean
   label: string
   /** 가격 표시 소수 자릿수 */
   priceDigits: number
@@ -15,10 +18,10 @@ interface CurrencyMeta {
 }
 
 export const CURRENCY_META: Record<Currency, CurrencyMeta> = {
-  KRW: { symbol: '₩', label: '원', priceDigits: 0, amountDigits: 0 },
-  USD: { symbol: '$', label: '달러', priceDigits: 2, amountDigits: 2 },
+  KRW: { symbol: '원', symbolAfter: true, label: '원', priceDigits: 0, amountDigits: 0 },
+  USD: { symbol: '$', symbolAfter: false, label: '달러', priceDigits: 2, amountDigits: 2 },
   // 엔도 소수점이 의미 없다 (1주 2,850엔) — 원과 같은 이유로 0자리
-  JPY: { symbol: '¥', label: '엔', priceDigits: 0, amountDigits: 0 },
+  JPY: { symbol: '엔', symbolAfter: true, label: '엔', priceDigits: 0, amountDigits: 0 },
 }
 
 export const MARKET_LABEL: Record<Market, string> = { US: '미국', KR: '한국', JP: '일본' }
@@ -57,6 +60,12 @@ export function currencyMeta(currency: Currency | null | undefined): CurrencyMet
   return CURRENCY_META[currency ?? 'USD'] ?? CURRENCY_META.USD
 }
 
+/** 숫자 글에 통화 표를 붙인다 — 원 · 엔은 뒤("79,600원"), 달러는 앞("$458.92"). 부호는 부르는 쪽이 맨 앞에 붙인다 */
+export function withSymbol(body: string, currency: Currency | null | undefined): string {
+  const { symbol, symbolAfter } = currencyMeta(currency)
+  return symbolAfter ? `${body}${symbol}` : `${symbol}${body}`
+}
+
 /* ---------- 숫자 포맷 ----------
    디자인 6차 5a (주인 Q1 나): 빼기 글자는 하이픈(-)이 아니라 빼기(−) 하나. 화면에 보일 자릿수로 반올림해 0 이면
    부호도 오름 · 내림 색도 붙이지 않는다 — "−0.00%" 는 내렸다로, "0.00% 인데 파랑"은 움직였다로 읽혔다. */
@@ -85,11 +94,14 @@ export function signed(value: number | null | undefined, digits = 2, suffix = ''
 /** 종목 가격 — 원화는 정수, 달러는 센트까지 */
 export function price(value: number | null | undefined, currency: Currency): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  const { symbol, priceDigits } = currencyMeta(currency)
-  return `${symbol}${value.toLocaleString('ko-KR', {
-    minimumFractionDigits: priceDigits,
-    maximumFractionDigits: priceDigits,
-  })}`
+  const { priceDigits } = currencyMeta(currency)
+  return withSymbol(
+    value.toLocaleString('ko-KR', {
+      minimumFractionDigits: priceDigits,
+      maximumFractionDigits: priceDigits,
+    }),
+    currency,
+  )
 }
 
 /**
@@ -98,11 +110,14 @@ export function price(value: number | null | undefined, currency: Currency): str
  */
 export function avgPrice(value: number | null | undefined, currency: Currency): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  const { symbol, priceDigits } = currencyMeta(currency)
-  return `${symbol}${value.toLocaleString('ko-KR', {
-    minimumFractionDigits: priceDigits,
-    maximumFractionDigits: Math.max(priceDigits, 2),
-  })}`
+  const { priceDigits } = currencyMeta(currency)
+  return withSymbol(
+    value.toLocaleString('ko-KR', {
+      minimumFractionDigits: priceDigits,
+      maximumFractionDigits: Math.max(priceDigits, 2),
+    }),
+    currency,
+  )
 }
 
 /* ---------- 금액 가리기 (ROADMAP 9-3) ----------
@@ -123,13 +138,13 @@ export function setAmountsHidden(hidden: boolean) {
 export function amount(value: number | null | undefined, currency: Currency): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
   if (amountsHidden) return HIDDEN_TEXT
-  const { symbol, amountDigits } = currencyMeta(currency)
+  const { amountDigits } = currencyMeta(currency)
   const body = Math.abs(value).toLocaleString('ko-KR', {
     minimumFractionDigits: amountDigits,
     maximumFractionDigits: amountDigits,
   })
-  // 빼기는 기호 앞에 − 로 — "₩-5,000" 이 아니라 "−₩5,000", 보이는 자릿수로 0 이면 부호 없이 (디자인 6차 5a)
-  return `${value < 0 && /[1-9]/.test(body) ? MINUS : ''}${symbol}${body}`
+  // 빼기는 맨 앞에 − 로 — "−5,000원", "−$12.50", 보이는 자릿수로 0 이면 부호 없이 (디자인 6차 5a · 5b)
+  return `${value < 0 && /[1-9]/.test(body) ? MINUS : ''}${withSymbol(body, currency)}`
 }
 
 /** 부호를 붙인 금액 — 조정 필요금액처럼 방향이 중요한 자리에 쓴다 */
@@ -137,7 +152,7 @@ export function signedAmount(value: number | null | undefined, currency: Currenc
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
   if (amountsHidden) return HIDDEN_TEXT
   const body = amount(Math.abs(value), currency)
-  // 보이는 자릿수로 0 이면 부호 없이 — 원화 −0.4 는 "₩0" (디자인 6차 5a)
+  // 보이는 자릿수로 0 이면 부호 없이 — 원화 −0.4 는 "0원" (디자인 6차 5a)
   const sign = !/[1-9]/.test(body) ? '' : value > 0 ? '+' : MINUS
   return `${sign}${body}`
 }

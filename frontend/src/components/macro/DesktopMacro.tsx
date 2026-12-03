@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from 'react'
+import { signed } from '../../lib/display'
 import { lazyChunk } from '../../lib/lazyChunk'
 import { macroChange, macroValue, zoneTone } from '../../lib/macro'
 import type { MacroBadge, MacroSeriesInfo, TermSpread } from '../../types'
@@ -52,8 +53,8 @@ export function RegimeStrip({ badges, spread }: { badges: MacroBadge[]; spread: 
         <span className="macro-regime-spread" title={`${spread.long_code} − ${spread.short_code}, ${spread.as_of} 기준`}>
           장단기 금리차{' '}
           <b className={`mono${inverted ? ' tone-warn' : ''}`}>
-            {spread.value > 0 ? '+' : ''}
-            {spread.value.toFixed(2)}%p
+            {/* 부호와 빼기 − 는 signed 가 (디자인 6차 5b) */}
+            {signed(spread.value, 2, '%p')}
           </b>{' '}
           {inverted ? '역전' : '정상'}
         </span>

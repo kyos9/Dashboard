@@ -154,7 +154,7 @@ describe('금액 가리기 (9-3)', () => {
     pretendSystem('dark')
     const { result } = renderHook(() => usePrefs())
     expect(result.current.hideAmounts).toBe(false)
-    expect(amount(1_234_567, 'KRW')).toBe('₩1,234,567')
+    expect(amount(1_234_567, 'KRW')).toBe('1,234,567원')
 
     act(() => setHideAmounts(true))
     expect(result.current.hideAmounts).toBe(true)
@@ -171,7 +171,7 @@ describe('금액 가리기 (9-3)', () => {
 
     act(() => setHideAmounts(false))
     expect(localStorage.getItem(HIDE_AMOUNTS_KEY)).toBeNull()
-    expect(amount(1_234_567, 'KRW')).toBe('₩1,234,567')
+    expect(amount(1_234_567, 'KRW')).toBe('1,234,567원')
   })
 
   it('resetPrefs 는 가린 상태도 풀어 둔다 — 다음 테스트로 새지 않게', () => {
@@ -181,7 +181,7 @@ describe('금액 가리기 (9-3)', () => {
     expect(amount(1, 'KRW')).toBe('•••••')
     resetPrefs()
     // 가게를 다시 읽기 전에 그리는 곳(표시 함수만 쓰는 곳)도 가려지지 않는다
-    expect(amount(1, 'KRW')).toBe('₩1')
+    expect(amount(1, 'KRW')).toBe('1원')
   })
 
   it('"1" 말고는 가리지 않는다', () => {

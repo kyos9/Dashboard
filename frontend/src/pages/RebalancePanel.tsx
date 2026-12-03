@@ -226,7 +226,8 @@ function TradeForm({
       </div>
       {side === 'buy' && (
         <div className="input-with-button tight">
-          <span className="unit">{CURRENCY_META[native].symbol}</span>
+          {/* 원 · 엔은 칸 뒤, 달러는 칸 앞 — 금액 글과 같은 자리 (디자인 6차 5b) */}
+          {!CURRENCY_META[native].symbolAfter && <span className="unit">{CURRENCY_META[native].symbol}</span>}
           <NumberInput
             value={tradePrice}
             onChange={(v) => {
@@ -236,6 +237,7 @@ function TradeForm({
             placeholder="가격"
             aria-label={`${row.ticker} 거래 가격`}
           />
+          {CURRENCY_META[native].symbolAfter && <span className="unit">{CURRENCY_META[native].symbol}</span>}
         </div>
       )}
       {side === 'buy' && foreign && (
@@ -894,7 +896,7 @@ export function RebalancePanel() {
       </label>
       <div className="rb-strip-v rb-money-line">
         <div className="input-with-button">
-          <span className="unit">{CURRENCY_META[baseCurrency].symbol}</span>
+          {!CURRENCY_META[baseCurrency].symbolAfter && <span className="unit">{CURRENCY_META[baseCurrency].symbol}</span>}
           <NumberInput
             id="new-money"
             value={newMoney}
@@ -902,6 +904,7 @@ export function RebalancePanel() {
             placeholder="0"
             allowDecimal={baseCurrency === 'USD'}
           />
+          {CURRENCY_META[baseCurrency].symbolAfter && <span className="unit">{CURRENCY_META[baseCurrency].symbol}</span>}
         </div>
         <label
           className="check-line"

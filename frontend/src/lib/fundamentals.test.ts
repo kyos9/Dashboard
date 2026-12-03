@@ -24,8 +24,13 @@ describe('재무 숫자', () => {
     expect(bigAmount(119_796_000_000, 'USD')).toBe('$119.8B')
     expect(bigAmount(-2_500_000, 'USD')).toBe('−$2.5M')
     expect(bigAmount(1_270_000_000_000, 'USD')).toBe('$1.27T')
-    expect(bigAmount(79_140_000_000_000, 'KRW')).toBe('₩79.1조')
+    expect(bigAmount(79_140_000_000_000, 'KRW')).toBe('79.1조원')
     expect(bigAmount(null, 'USD')).toBe('—')
+    // 디자인 6차 5b: 원 · 엔은 숫자 뒤 글자, 보이는 글이 0 이면 부호 없이
+    expect(bigAmount(123_400_000_000, 'KRW')).toBe('1,234억원')
+    expect(bigAmount(-123_400_000_000, 'KRW')).toBe('−1,234억원')
+    expect(bigAmount(-0.4, 'KRW')).toBe('0원')
+    expect(bigAmount(250_000_000_000, 'JPY')).toBe('2,500억엔')
   })
 
   it('지표마다 단위가 다르다', () => {

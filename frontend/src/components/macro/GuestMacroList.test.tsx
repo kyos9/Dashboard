@@ -132,7 +132,7 @@ describe('손님 첫 화면 매크로 목록 (목업 15 ③ 나)', () => {
     renderList()
 
     expect(await screen.findByText('장단기 금리차')).toBeInTheDocument()
-    expect(screen.getByText('-0.25%p')).toBeInTheDocument()
+    expect(screen.getByText('−0.25%p')).toBeInTheDocument()
   })
 
   it('국면 배지도 홈에 같이 뜬다', async () => {

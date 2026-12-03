@@ -297,7 +297,7 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
   }, [items, sort, editMode, rank])
   const signalItems = useMemo(() => items.filter((i) => signalsOf(i).length > 0), [items])
 
-  // ₩ / $ — 평가손익을 하나의 통화로 (주인 답: 종목별 보기 없이 기호 토글). 환율을 모르면 토글이 없고 종목별로 보인다
+  // 원 / $ — 평가손익을 하나의 통화로 (주인 답: 종목별 보기 없이 기호 토글). 환율을 모르면 토글이 없고 종목별로 보인다
   const pnlOptions = pnlCurrencyOptions(current.fx, held.map((i) => i.row.shown_currency ?? i.row.currency))
   const canToggle = pnlOptions.includes('KRW') && pnlOptions.includes('USD')
   const pnlCurrency: PnlCurrency = !canToggle ? 'local' : pnlChoice === 'USD' ? 'USD' : 'KRW'
@@ -411,7 +411,7 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
     <div className="seg money-seg" role="group" aria-label="평가손익 통화">
       {(['KRW', 'USD'] as const).map((c) => (
         <button key={c} type="button" className={pnlCurrency === c ? 'active' : undefined} aria-pressed={pnlCurrency === c} onClick={() => changePnl(c)}>
-          {c === 'KRW' ? '₩' : '$'}
+          {c === 'KRW' ? '원' : '$'}
         </button>
       ))}
     </div>

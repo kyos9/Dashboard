@@ -40,7 +40,9 @@ export function FundamentalsPanel({ data }: { data: FundamentalsResponse }) {
     <div className="fund-panel">
       <p className="hint">
         {SOURCE_LABEL[data.source ?? ''] ?? data.source ?? '공시'} 기준, PER, PBR, 배당수익률은{' '}
-        {data.price_date ?? '—'} 종가 {price(data.price, data.currency)}로 계산
+        {data.price_date ?? '—'}{' '}
+        {/* "종가(…)로" 가 한 덩어리라 "계산" 만 끝 줄에 남았다 — 같이 넘긴다 (디자인 6차 5b) */}
+        <span className="nowrap">종가({price(data.price, data.currency)})로 계산</span>
       </p>
 
       <div className="fund-groups">

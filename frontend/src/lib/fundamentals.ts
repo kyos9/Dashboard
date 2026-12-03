@@ -11,7 +11,7 @@ import type {
   FundamentalsResponse,
   PerRange,
 } from '../types'
-import { currencyMeta, num, signed } from './display'
+import { MINUS, num, signed, withSymbol } from './display'
 
 /** 종목 안의 보기 — 위 탭 넷(차트 · 신호 · 재무 · 보유) + 아래 줄에서 들어가는 AI 분석 (디자인 4차 목업 11 가) */
 export type ChartTab = 'chart' | 'signal' | 'fundamentals' | 'holding' | 'ai'
@@ -24,21 +24,27 @@ export function emptyReason(data: Pick<FundamentalsResponse, 'state' | 'message'
   return `재무를 받지 못했습니다${data.message ? `. ${data.message}` : ''}. 다음 날 다시 시도합니다.`
 }
 
-/** 큰 금액 — 달러는 B·M, 원·엔은 조·억. 분기 매출 같은 숫자를 자릿수 세지 않고 읽게. */
+/** 큰 금액 — 달러는 B·M("$12.3B"), 원·엔은 조·억("79.1조원", "1,234억원"). 분기 매출 같은 숫자를 자릿수 세지 않고 읽게.
+ *  디자인 6차 5b: 원 · 엔은 숫자 뒤 글자. 보이는 글이 0 이면 부호 없이(5a 규칙) */
 export function bigAmount(value: number | null | undefined, currency: Currency): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  const { symbol } = currencyMeta(currency)
-  const sign = value < 0 ? '−' : ''
   const abs = Math.abs(value)
-  if (currency === 'USD') {
-    if (abs >= 1e12) return `${sign}${symbol}${num(abs / 1e12, 2)}T`
-    if (abs >= 1e9) return `${sign}${symbol}${num(abs / 1e9, 1)}B`
-    if (abs >= 1e6) return `${sign}${symbol}${num(abs / 1e6, 1)}M`
-    return `${sign}${symbol}${num(abs, 0)}`
-  }
-  if (abs >= 1e12) return `${sign}${symbol}${num(abs / 1e12, 1)}조`
-  if (abs >= 1e8) return `${sign}${symbol}${num(abs / 1e8, 0)}억`
-  return `${sign}${symbol}${num(abs, 0)}`
+  const body =
+    currency === 'USD'
+      ? abs >= 1e12
+        ? `${num(abs / 1e12, 2)}T`
+        : abs >= 1e9
+          ? `${num(abs / 1e9, 1)}B`
+          : abs >= 1e6
+            ? `${num(abs / 1e6, 1)}M`
+            : num(abs, 0)
+      : abs >= 1e12
+        ? `${num(abs / 1e12, 1)}조`
+        : abs >= 1e8
+          ? `${num(abs / 1e8, 0)}억`
+          : num(abs, 0)
+  const sign = value < 0 && /[1-9]/.test(body) ? MINUS : ''
+  return `${sign}${withSymbol(body, currency)}`
 }
 
 /** 분기 이름 — 결산월로 (2026.06). 회계연도 이름(FY27 Q2)은 회사마다 달라 섞으면 헷갈린다. */

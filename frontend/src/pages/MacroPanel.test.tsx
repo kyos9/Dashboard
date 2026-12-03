@@ -479,7 +479,7 @@ describe('장단기 금리차', () => {
     renderPanel()
 
     const line = await screen.findByText(/장단기 금리차/)
-    expect(line.textContent).toContain('-0.25%p')
+    expect(line.textContent).toContain('−0.25%p')
     expect(line.parentElement!.textContent).toContain('역전돼 있습니다')
   })
 

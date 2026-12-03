@@ -384,8 +384,10 @@ function StockFields({
         <label className="field" data-field="avgCost">
           <span>평단가 ({meta.label})</span>
           <span className="input-with-button tight">
-            <span className="unit">{meta.symbol}</span>
+            {/* 원 · 엔은 칸 뒤("[ ] 원"), 달러는 칸 앞("$ [ ]") — 금액 글과 같은 자리 (디자인 6차 5b) */}
+            {!meta.symbolAfter && <span className="unit">{meta.symbol}</span>}
             <NumberInput value={draft.avgCost} onChange={(v) => onChange('avgCost', v)} placeholder="모름" aria-label={`${label} 평단가`} />
+            {meta.symbolAfter && <span className="unit">{meta.symbol}</span>}
           </span>
         </label>
         {foreign && (

@@ -28,12 +28,12 @@ import {
 
 describe('통화 표기', () => {
   it('원화는 소수점 없이, 달러는 센트까지', () => {
-    expect(price(79600, 'KRW')).toBe('₩79,600')
+    expect(price(79600, 'KRW')).toBe('79,600원')
     expect(price(458.923, 'USD')).toBe('$458.92')
   })
 
   it('원화 가격을 반올림해 정수로 보여준다', () => {
-    expect(price(79600.7, 'KRW')).toBe('₩79,601')
+    expect(price(79600.7, 'KRW')).toBe('79,601원')
   })
 
   it('값이 없으면 대시', () => {
@@ -43,18 +43,18 @@ describe('통화 표기', () => {
   })
 
   it('금액에 통화 기호를 붙여 어느 돈인지 분명히 한다', () => {
-    expect(amount(1_300_000, 'KRW')).toBe('₩1,300,000')
+    expect(amount(1_300_000, 'KRW')).toBe('1,300,000원')
     expect(amount(9003.96, 'USD')).toBe('$9,003.96')
   })
 
   it('부호 있는 금액은 방향을 앞에 세운다', () => {
     expect(signedAmount(5201.68, 'USD')).toBe('+$5,201.68')
     expect(signedAmount(-5201.68, 'USD')).toBe('−$5,201.68')
-    expect(signedAmount(0, 'KRW')).toBe('₩0')
+    expect(signedAmount(0, 'KRW')).toBe('0원')
   })
 
   it('엔은 소수점 없이 적는다 (1주 2,850엔)', () => {
-    expect(price(2850, 'JPY')).toBe('¥2,850')
+    expect(price(2850, 'JPY')).toBe('2,850엔')
   })
 
   it('알 수 없는 통화는 달러 표기로 처리한다 (화면이 깨지지 않게)', () => {
@@ -75,6 +75,17 @@ describe('종목 이름', () => {
 
   it('이름이 비어 있으면 티커로 떨어진다', () => {
     expect(stockLabel({ ticker: '7203.T', name: '', market: 'JP' })).toBe('7203.T')
+  })
+})
+
+describe('통화 표 자리 (디자인 6차 5b, 주인 Q1 나 · Q3 가)', () => {
+  it('원 · 엔은 숫자 뒤 글자, 달러는 숫자 앞 기호 — 빼기는 맨 앞', () => {
+    expect(amount(536_056_032, 'KRW')).toBe('536,056,032원')
+    expect(amount(2850, 'JPY')).toBe('2,850엔')
+    expect(amount(458.92, 'USD')).toBe('$458.92')
+    expect(signedAmount(-5000, 'KRW')).toBe('−5,000원')
+    expect(signedAmount(-12.5, 'USD')).toBe('−$12.50')
+    expect(signedAmount(700_000, 'KRW')).toBe('+700,000원')
   })
 })
 
@@ -102,12 +113,12 @@ describe('숫자 표기', () => {
     expect(signed(0, 1, '%')).toBe('0.0%')
     expect(signed(-0.006, 2, '%')).toBe('−0.01%')
     expect(num(-0.001, 2)).toBe('0.00')
-    expect(signedAmount(-0.4, 'KRW')).toBe('₩0')
+    expect(signedAmount(-0.4, 'KRW')).toBe('0원')
     expect(signedAmount(0.004, 'USD')).toBe('$0.00')
-    expect(signedAmount(-1, 'KRW')).toBe('−₩1')
+    expect(signedAmount(-1, 'KRW')).toBe('−1원')
     expect(signedAmount(2.5, 'USD')).toBe('+$2.50')
-    expect(amount(-5000, 'KRW')).toBe('−₩5,000')
-    expect(amount(-0.4, 'KRW')).toBe('₩0')
+    expect(amount(-5000, 'KRW')).toBe('−5,000원')
+    expect(amount(-0.4, 'KRW')).toBe('0원')
   })
 })
 
@@ -268,12 +279,12 @@ describe('rowLabel (리밸런싱 행)', () => {
 
 describe('평단가 — 적은 소수를 버리지 않는다 (9-2)', () => {
   it('원화·엔도 소수 둘째 자리까지, 없으면 정수로', () => {
-    expect(avgPrice(71234.56, 'KRW')).toBe('₩71,234.56')
-    expect(avgPrice(71234.5, 'KRW')).toBe('₩71,234.5')
-    expect(avgPrice(71000, 'KRW')).toBe('₩71,000')
-    expect(avgPrice(2850.25, 'JPY')).toBe('¥2,850.25')
+    expect(avgPrice(71234.56, 'KRW')).toBe('71,234.56원')
+    expect(avgPrice(71234.5, 'KRW')).toBe('71,234.5원')
+    expect(avgPrice(71000, 'KRW')).toBe('71,000원')
+    expect(avgPrice(2850.25, 'JPY')).toBe('2,850.25엔')
     // 가격(price)은 그대로 원화 정수 — 현재가 칸은 거래소 호가 단위다
-    expect(price(71234.56, 'KRW')).toBe('₩71,235')
+    expect(price(71234.56, 'KRW')).toBe('71,235원')
   })
 
   it('달러는 센트까지(두 자리), 모르면 —', () => {

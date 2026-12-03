@@ -8,7 +8,7 @@ export interface OrderRowItem {
   action: 'buy' | 'sell' | 'hold'
   /** "−1,638주" · "+621주" · 시세가 없으면 금액 */
   shares: string
-  /** "−₩138,800,237" (가리기면 •••) */
+  /** "−138,800,237원" (가리기면 •••) */
   money: string
   /** "33.2% → 6%" */
   weights: string

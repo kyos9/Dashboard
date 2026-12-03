@@ -152,12 +152,12 @@ describe('리밸런싱 · 통화 표기', () => {
 
     // PC 는 한 줄 — 평가와 현지 금액은 이름에 마우스를 올리면 (디자인 5차 목업 05 가)
     const kr = await orderRow('005930.KS')
-    expect(nameTitle(kr)).toContain('평가 ₩800,000')
+    expect(nameTitle(kr)).toContain('평가 800,000원')
     // 원화 종목은 환산할 게 없으므로 "현지" 병기가 없다
     expect(nameTitle(kr)).not.toContain('현지')
 
     const us = await orderRow('VOO')
-    expect(nameTitle(us)).toContain('평가 ₩1,300,000')
+    expect(nameTitle(us)).toContain('평가 1,300,000원')
     expect(nameTitle(us)).toMatch(/현지 \$1,000\.00/)
   })
 
@@ -169,7 +169,7 @@ describe('리밸런싱 · 통화 표기', () => {
     const us = await orderRow('VOO')
     expect(within(us).getByText(/−1주 미만 \(0\.06주\)/)).toBeInTheDocument()
     // 파는 주문은 매도 색 — 가격 오르내림 색(상승 색 설정)을 따르지 않는다 (8-4)
-    const adjust = within(us).getByText(/^−?-?₩40,000$/).closest('td')!
+    const adjust = within(us).getByText(/^−?-?40,000원$/).closest('td')!
     expect(adjust).toHaveClass('tone-sell')
     expect(adjust).not.toHaveClass('down')
   })
@@ -179,9 +179,9 @@ describe('리밸런싱 · 통화 표기', () => {
     renderPanel()
 
     expect(await screen.findByText('합계')).toBeInTheDocument()
-    // 원화 80만 + 달러 1000을 그냥 더했다면 ₩801,000이 나왔을 것이다
-    expect(screen.getAllByText('₩2,100,000').length).toBeGreaterThan(0)
-    expect(screen.queryByText('₩801,000')).not.toBeInTheDocument()
+    // 원화 80만 + 달러 1000을 그냥 더했다면 801,000원이 나왔을 것이다
+    expect(screen.getAllByText('2,100,000원').length).toBeGreaterThan(0)
+    expect(screen.queryByText('801,000원')).not.toBeInTheDocument()
   })
 
   it('환율이 추정치면 통화가 섞였을 때 경고한다', async () => {
@@ -253,10 +253,10 @@ describe('리밸런싱 · 현금', () => {
 
     // 300만 x 40% = 120만 → VOO(130만)는 -10만
     const us = await orderRow('VOO')
-    expect(within(us).getByText('−₩100,000').closest('td')).toHaveAttribute('title', expect.stringContaining('목표 ₩1,200,000'))
+    expect(within(us).getByText('−100,000원').closest('td')).toHaveAttribute('title', expect.stringContaining('목표 1,200,000원'))
     // 현금도 한 줄로 나온다 — 지금 90만, 목표 30%도 90만 (풀이는 마우스를 올리면)
     const cash = await orderRow('예수금')
-    expect(within(cash).getByText('₩0').closest('td')).toHaveAttribute('title', '₩900,000 → ₩900,000. 목표와 같습니다.')
+    expect(within(cash).getByText('0원').closest('td')).toHaveAttribute('title', '900,000원 → 900,000원. 목표와 같습니다.')
   })
 
   it('새로 넣을 돈을 적으면 그 돈까지 더해 주문을 낸다 — 저장은 하지 않는다', async () => {
@@ -269,7 +269,7 @@ describe('리밸런싱 · 현금', () => {
 
     // 300만 x 50% = 150만 → 삼성(80만) +70만
     const kr = await orderRow('005930.KS')
-    expect(within(kr).getByText('+₩700,000')).toBeInTheDocument()
+    expect(within(kr).getByText('+700,000원')).toBeInTheDocument()
     expect(update).not.toHaveBeenCalled()
   })
 })
@@ -293,8 +293,8 @@ describe('리밸런싱 · 평단가와 거래 입력', () => {
       const sheet = screen.getByRole('dialog', { name: 'VOO 주문 자세히' })
       expect(sheet).toHaveTextContent('현재 61.9%, 목표 60%')
       expect(sheet).toHaveTextContent('밴드 ±5.0%p 안')
-      expect(sheet).toHaveTextContent('₩1,300,000')
-      expect(sheet).toHaveTextContent('목표 ₩1,260,000')
+      expect(sheet).toHaveTextContent('1,300,000원')
+      expect(sheet).toHaveTextContent('목표 1,260,000원')
       expect(sheet).toHaveTextContent('주문 −$30.77')
       expect(within(sheet).getByRole('link', { name: '종목 화면 열기' })).toHaveAttribute('href', '/stocks/VOO')
     } finally {
@@ -492,12 +492,12 @@ describe('리밸런싱 · 답을 먼저 (ROADMAP 8-3)', () => {
     mockApi({ ...CURRENT, day_change_base: 13_000, day_change_pct: 0.62 })
     renderPanel()
     const strip = await screen.findByRole('region', { name: '요약' })
-    expect(strip).toHaveTextContent('전체 자금 (현금 포함)₩2,100,000')
+    expect(strip).toHaveTextContent('전체 자금 (현금 포함)2,100,000원')
     expect(strip).toHaveTextContent(/매도 \d종목/)
     expect(strip).toHaveTextContent(/매수 \d종목/)
     expect(within(strip).getByRole('button', { name: '목표 합계 100.0%, 목표 수정' })).not.toHaveClass('warn')
     expect(within(strip).getByLabelText('이번에 새로 넣을 돈')).toBeInTheDocument()
-    expect(strip).not.toHaveTextContent('+₩13,000')
+    expect(strip).not.toHaveTextContent('+13,000원')
   })
 
   it('목표 합계가 100 이 아니면 요약 띠 칸이 호박 — 얼마나 비었는지', async () => {
@@ -522,12 +522,12 @@ describe('리밸런싱 · 금액 가리기 (9-3)', () => {
     renderPanel()
     // PC 는 가리기 단추가 홈에만 — 여기는 따른다
     const strip = await screen.findByRole('region', { name: '요약' })
-    expect(strip).not.toHaveTextContent('₩2,100,000')
+    expect(strip).not.toHaveTextContent('2,100,000원')
     const us = await orderRow('VOO')
-    expect(us).not.toHaveTextContent('₩40,000')
-    expect(nameTitle(us)).not.toContain('₩1,300,000')
+    expect(us).not.toHaveTextContent('40,000원')
+    expect(nameTitle(us)).not.toContain('1,300,000원')
     expect(within(us).getByText(/−1주 미만 \(0\.06주\)/)).toBeInTheDocument()
-    expect(screen.queryByText('₩2,100,000')).not.toBeInTheDocument()
+    expect(screen.queryByText('2,100,000원')).not.toBeInTheDocument()
   })
 })
 
@@ -684,7 +684,7 @@ describe('리밸런싱 · 폰', () => {
     // 폰도 PC 와 같은 한 번에 저장 — 칸마다 저장 · 적용 없음, 기준통화는 기호만
     expect(within(sheet).queryByRole('button', { name: '적용' })).toBeNull()
     expect(within(sheet).getByRole('button', { name: '저장' })).toBeDisabled()
-    expect(within(within(sheet).getByRole('group', { name: '기준통화' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['₩', '$'])
+    expect(within(within(sheet).getByRole('group', { name: '기준통화' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['원', '$'])
     await user.click(screen.getByRole('button', { name: '리뷰 기록' }))
     expect(screen.getByRole('dialog', { name: '리뷰 기록' })).toHaveTextContent('현재 상태 기록')
   })
@@ -708,7 +708,7 @@ describe('리밸런싱 · 팔지 않고 새 돈만 나누기 (0.42.0 B6)', () =>
       expect.stringContaining('끄면 새로 넣을 돈까지 더한 전체 자금으로 목표 비중을 다시 맞춥니다'),
     )
     expect(screen.queryByText(/모자란 종목부터 채우는 주문/)).toBeNull()
-    expect(screen.getByRole('status')).toHaveTextContent('새로 넣을 돈 ₩900,000 반영. 전체 자금으로 목표 비중을 다시 맞춘 주문입니다')
+    expect(screen.getByRole('status')).toHaveTextContent('새로 넣을 돈 900,000원 반영. 전체 자금으로 목표 비중을 다시 맞춘 주문입니다')
     expect(act(await orderRow('VOO'))).toMatch(/팔기$/)
   })
 
@@ -722,8 +722,8 @@ describe('리밸런싱 · 팔지 않고 새 돈만 나누기 (0.42.0 B6)', () =>
     expect(screen.getByRole('status')).toHaveTextContent('목표에 모자란 만큼에 비례해 나눴습니다')
     expect(act(await orderRow('VOO'))).toMatch(/유지$/)
     // 삼성은 모자람 40만(목표 120만 − 80만) — 90만 중 40만만 쓰고 50만은 현금에 남는다(현금 목표 0 이면 몫이 없다)
-    expect(await orderRow('005930.KS')).toHaveTextContent('+₩400,000')
-    expect(screen.getByRole('status')).toHaveTextContent('남는 ₩500,000은 현금')
+    expect(await orderRow('005930.KS')).toHaveTextContent('+400,000원')
+    expect(screen.getByRole('status')).toHaveTextContent('남는 500,000원은 현금')
   })
 
   it('기억해 둔 켜짐으로 시작한다', async () => {
@@ -1276,7 +1276,7 @@ describe('PC 가운데 창 셋 (디자인 5차 목업 07 가)', () => {
     renderPanel()
     const sheet = await openSettings()
     const group = within(sheet).getByRole('group', { name: '기준통화' })
-    expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['₩', '$'])
+    expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['원', '$'])
     expect(within(group).getByRole('button', { name: '달러' })).toBeInTheDocument()
     expect(within(sheet).getByLabelText('원/달러 환율 직접 입력')).toBeInTheDocument()
     expect(within(sheet).queryByLabelText('원/엔 환율 직접 입력')).toBeNull()

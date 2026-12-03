@@ -1,6 +1,6 @@
 /**
  * PC 홈 (디자인 5차 목업 01 · 02 — 주인이 고른 것).
- * 총액 A · AI 띠 · 보기 탭(보유 종목 · 관심 종목 · 시그널) · 정렬 기호 · ₩/$ · ⋯(종목 추가 · 종목 수정) · 시그널 탭(목록 + 카드 셋).
+ * 총액 A · AI 띠 · 보기 탭(보유 종목 · 관심 종목 · 시그널) · 정렬 기호 · 원/$ · ⋯(종목 추가 · 종목 수정) · 시그널 탭(목록 + 카드 셋).
  */
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -204,8 +204,8 @@ describe('맨 위', () => {
   it('총액은 큰 금액 · 손익(수익률) · 다음 리뷰 "M월 D일 (D-n)" — 최근 거래일 대비 · 리밸런싱 바로가기는 없다', () => {
     renderHome()
     const sum = screen.getByRole('region', { name: '내 자산' })
-    expect(sum).toHaveTextContent('₩517,690,260')
-    expect(sum).toHaveTextContent('+₩56,816,577 (+12.4%)')
+    expect(sum).toHaveTextContent('517,690,260원')
+    expect(sum).toHaveTextContent('+56,816,577원 (+12.4%)')
     expect(sum).toHaveTextContent(/12월 30일 \(D-\d+\)/)
     expect(sum).toHaveTextContent('다음 리뷰 (분기마다)')
     expect(sum).not.toHaveTextContent('최근 거래일')
@@ -235,8 +235,8 @@ describe('보유 종목 탭', () => {
     renderHome()
     const table = screen.getByRole('table')
     const samsung = within(table).getByText('삼성전자').closest('tr')!
-    expect(samsung).toHaveTextContent('₩45,467')
-    expect(samsung).toHaveTextContent('₩49,104')
+    expect(samsung).toHaveTextContent('45,467원')
+    expect(samsung).toHaveTextContent('49,104원')
     expect(samsung).toHaveTextContent('13.2%')
     expect(within(samsung).getByRole('img', { name: '비중 13.2%, 목표 10%' })).toBeInTheDocument() // 막대 둘 (목업 12 나)
     expect(within(table).queryByText('NVDA')).not.toBeInTheDocument()

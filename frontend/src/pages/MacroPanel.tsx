@@ -6,6 +6,7 @@ import { monthOf, periodOf, surpriseWord } from '../components/macro/period'
 import { Icon } from '../components/icons/Icon'
 import { RegimeBadges } from '../components/RegimeBadges'
 import { useAppState } from '../AppState'
+import { signed } from '../lib/display'
 import { lazyChunk } from '../lib/lazyChunk'
 import { useCachedLoad } from '../lib/cache'
 import { PageSkeleton } from '../components/Skeleton'
@@ -57,8 +58,7 @@ export function TermSpreadLine({ spread }: { spread: TermSpread | null }) {
       )}
       <div>
         <b>
-          장단기 금리차 {spread.value > 0 ? '+' : ''}
-          {spread.value.toFixed(2)}%p
+          장단기 금리차 {signed(spread.value, 2, '%p')}
         </b>
         {inverted ? ', 장단기 금리가 역전돼 있습니다.' : ', 정상'}
         {' '}

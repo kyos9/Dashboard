@@ -14,7 +14,9 @@ describe('재무 탭', () => {
     expect(perBox).toHaveTextContent('2026.06까지, 공시 2026-07-23')
     // 날짜 한 덩어리는 가운데서 끊기지 않게 조각으로 나뉘어 있다
     expect(within(perBox as HTMLElement).getByText(/공시 2026-07-23/)).toHaveClass('nobr')
-    expect(screen.getByText(/2026-09-25 종가 \$245\.50로 계산/)).toBeInTheDocument()
+    // 디자인 6차 5b: "종가(…)로 계산" 은 한 덩어리로 넘긴다 — "계산" 만 끝 줄에 남지 않게
+    expect(screen.getByText('종가($245.50)로 계산')).toHaveClass('nowrap')
+    expect(screen.getByText(/2026-09-25/).textContent).toContain('2026-09-25 종가($245.50)로 계산')
   })
 
   it('PER 5년 위치를 사실로 적는다', () => {

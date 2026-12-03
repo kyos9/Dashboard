@@ -1,4 +1,5 @@
 import type { MacroSeriesInfo, MacroZone } from '../types'
+import { num } from './display'
 
 /* 매크로 값을 화면 글자로 바꾸는 자리.
  *
@@ -21,11 +22,8 @@ export function unitSuffix(unit: string): string {
 /** 카드에 크게 뜨는 숫자. 값이 없으면 '—' */
 export function macroValue(value: number | null | undefined, unit: string): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  const digits = digitsFor(unit)
-  return `${value.toLocaleString('ko-KR', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })}${unitSuffix(unit)}`
+  // 빼기는 − (디자인 6차 5b) — 금리차처럼 값이 음수인 지표가 있다
+  return `${num(value, digitsFor(unit))}${unitSuffix(unit)}`
 }
 
 /**
