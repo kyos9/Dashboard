@@ -19,7 +19,7 @@
 .regime-detail {
   font-family: var(--font-num);
   font-size: var(--fs-caption);
-  font-weight: 500;
+  font-weight: var(--fw-note);
 }
 
 .regime-quiet {

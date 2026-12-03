@@ -31,13 +31,13 @@
   border-radius: 8px;
   background: var(--brand);
   color: var(--on-brand);
-  font-weight: 800;
+  font-weight: var(--fw-logo);
 }
 
 .top-brand-name {
   margin: 0;
   font-size: var(--fs-logo);
-  font-weight: 700;
+  font-weight: var(--fw-logo);
   white-space: nowrap;
 }
 
@@ -55,7 +55,7 @@
   border-bottom: 3px solid transparent;
   color: var(--text-dim);
   font-size: var(--fs-content);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -124,7 +124,7 @@ button.top-icon:hover:not(:disabled) {
   max-width: 200px;
   color: var(--text);
   font-size: var(--fs-sub);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   text-decoration: none;
 }
 
@@ -137,7 +137,7 @@ button.top-icon:hover:not(:disabled) {
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
 }
 
 .top-account-name {
@@ -221,7 +221,7 @@ a.sub-back {
 }
 
 .settings-account .account-name {
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
 }
 
 .settings-group {
@@ -231,7 +231,7 @@ a.sub-back {
 .settings-group-title {
   margin: 0 0 6px 4px;
   font-size: var(--fs-caption);
-  font-weight: 500;
+  font-weight: var(--fw-note);
   color: var(--text-faint);
 }
 
@@ -373,7 +373,7 @@ button.settings-row.danger {
   padding: 0 4px;
   color: var(--accent);
   font-size: var(--fs-sub);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   text-decoration: none;
   white-space: nowrap;
 }

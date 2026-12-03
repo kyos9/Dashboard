@@ -14,7 +14,7 @@
   border-radius: 999px;
   text-decoration: none;
   color: var(--text-dim);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   font-size: var(--fs-sub);
   border: 1px solid transparent;
 }

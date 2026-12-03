@@ -163,6 +163,18 @@ describe('글씨 단계 (디자인 6차)', () => {
     expect(raw).toEqual([])
   })
 
+  // 디자인 6차 3c: 굵기도 역할 이름으로 — 크기와 짝인 --fw-* (로고만 --fw-logo)
+  it('tokens.css 밖에서 font-weight 에 값을 직접 쓰지 않는다', () => {
+    const raw = [...styleFiles.filter((f) => !f.endsWith('/tokens.css'))].flatMap((f) =>
+      read(f)
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .split('\n')
+        .filter((line) => /font-weight\s*:/.test(line) && !/font-weight\s*:\s*(?:var\(--fw-[\w-]+\)|inherit)\s*;/.test(line))
+        .map((line) => `${f} ${line.trim()}`),
+    )
+    expect(raw).toEqual([])
+  })
+
   // plan.md D5(막음): 16px 보다 작은 입력칸을 누르면 아이폰 사파리가 화면을 확대하고 되돌려주지 않는다
   it('폰(손가락)에서 입력칸 · 고르기 칸 · 긴 글 칸의 글자는 --fs-input 이고 16px 이상이다', () => {
     const defs = styleFiles.flatMap((f) => [...read(f).matchAll(/--fs-input:\s*([^;]+);/g)].map((m) => `${f} ${m[1].trim()}`))

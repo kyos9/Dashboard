@@ -11,7 +11,7 @@
 }
 
 .stock-name {
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
   font-size: var(--fs-body);
   word-break: keep-all;
   color: var(--text);

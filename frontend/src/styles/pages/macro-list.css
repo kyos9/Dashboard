@@ -50,7 +50,7 @@ button.macro-row-open {
   border-radius: 0;
   background: none;
   color: var(--text);
-  font-weight: 400;
+  font-weight: var(--fw-content);
   text-align: left;
 }
 button.macro-row-open:hover {
@@ -63,7 +63,7 @@ button.macro-row-open:hover {
 .macro-row-name b {
   display: block;
   font-size: var(--fs-body);
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
   word-break: keep-all;
 }
 .macro-row-name small,
@@ -80,7 +80,7 @@ button.macro-row-open:hover {
 }
 .macro-row-value b {
   font-size: var(--fs-card-num);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
   white-space: nowrap;
 }
 .macro-row-go {
@@ -147,7 +147,7 @@ button.macro-row-open:hover {
   border-radius: 6px;
   border: 1px solid transparent;
   font-size: var(--fs-caption);
-  font-weight: 700;
+  font-weight: var(--fw-label);
   vertical-align: 1px;
   white-space: nowrap;
 }
@@ -193,7 +193,7 @@ button.macro-row-open:hover {
   padding: 0 4px 8px;
   border-bottom: 2px solid var(--border-strong);
   font-size: var(--fs-card-title);
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
   color: var(--text);
 }
 .macro-group-sec .macro-group-title {

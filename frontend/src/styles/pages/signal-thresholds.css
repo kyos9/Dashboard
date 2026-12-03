@@ -14,7 +14,7 @@
 
 .threshold-row label {
   font-size: var(--fs-body);
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
 }
 
 .threshold-row .hint,
@@ -36,7 +36,7 @@
 
 .threshold-input .hint.changed {
   color: var(--text);
-  font-weight: 600;
+  font-weight: var(--fw-label);
 }
 
 .thresholds-modal .field-error {
@@ -58,7 +58,7 @@
   gap: 16px;
   margin: 0;
   font-size: var(--fs-card-num);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
 }
 
 /*
@@ -173,7 +173,7 @@
 }
 
 .threshold-fixed span:first-child {
-  font-weight: 600;
+  font-weight: var(--fw-label);
 }
 
 .threshold-fixed span:last-child {
@@ -193,7 +193,7 @@
 
 .threshold-default b {
   color: var(--text);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
 }
 
 .threshold-default.changed,

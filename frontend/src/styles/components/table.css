@@ -22,7 +22,7 @@ table.data-table th {
   background: var(--panel-soft);
   border-bottom: 1px solid var(--border-strong);
   font-size: var(--fs-caption);
-  font-weight: 700;
+  font-weight: var(--fw-label);
   color: var(--text-dim);
   letter-spacing: 0.02em;
   white-space: normal;
@@ -58,7 +58,7 @@ table.data-table tr.inactive {
 table.data-table tfoot td {
   padding: 12px 12px;
   border-top: 1px solid var(--border-strong);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
   background: var(--panel-soft);
 }
 
@@ -95,7 +95,7 @@ table.data-table tfoot td {
 }
 
 .ticker-name {
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
   font-size: var(--fs-body);
   word-break: keep-all;
 }

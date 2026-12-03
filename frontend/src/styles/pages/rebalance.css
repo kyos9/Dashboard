@@ -83,7 +83,7 @@
 }
 
 .trade-title {
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
 }
 
 .trade-form .hint {
@@ -117,7 +117,7 @@
 
 .snapshot-total {
   font-family: var(--font-num);
-  font-weight: 600;
+  font-weight: var(--fw-card-num);
 }
 
 .snapshot-note {
@@ -142,7 +142,7 @@
   border: 1px solid var(--accent);
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   text-decoration: none;
   word-break: keep-all;
 }

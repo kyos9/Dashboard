@@ -13,7 +13,7 @@
   border: 0;
   border-radius: 0;
   color: var(--text);
-  font-weight: 400;
+  font-weight: var(--fw-content);
   text-align: left;
 }
 .order-row::before {
@@ -47,7 +47,7 @@ button.order-row:hover {
   align-items: baseline;
   gap: 5px;
   font-size: var(--fs-body);
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
   min-width: 0;
 }
 .order-row-label {
@@ -69,7 +69,7 @@ button.order-row:hover {
 .order-row-act b {
   display: block;
   font-size: var(--fs-card-num);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
   color: var(--c);
 }
 .order-row.is-hold .order-row-act b {
@@ -121,7 +121,7 @@ button.order-row:hover {
 .order-sheet-act b small {
   display: block;
   font-size: var(--fs-caption);
-  font-weight: 400;
+  font-weight: var(--fw-note);
 }
 .order-sheet-act small {
   display: block;
@@ -148,13 +148,13 @@ button.order-row:hover {
 .order-sheet-kv dd {
   margin: 0;
   text-align: right;
-  font-weight: 600;
+  font-weight: var(--fw-card-num);
 }
 .order-sheet-kv dd small {
   display: block;
   margin-top: 2px;
   font-size: var(--fs-caption);
-  font-weight: 400;
+  font-weight: var(--fw-note);
   color: var(--text-faint);
 }
 .order-sheet-kv .signal-badges {
@@ -291,16 +291,16 @@ button.order-row:hover {
 }
 .target-table thead th {
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   color: var(--text-dim);
   border-bottom: 1px solid var(--border);
   padding-bottom: 8px;
 }
 .target-table thead .hint {
-  font-weight: 400;
+  font-weight: var(--fw-note);
 }
 .target-table tbody th {
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
 }
 .target-table tbody tr + tr > * {
   border-top: 1px solid var(--border);

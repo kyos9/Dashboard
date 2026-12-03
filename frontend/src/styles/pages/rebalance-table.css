@@ -8,7 +8,7 @@ table.data-table .order-group-row th {
   background: var(--panel);
   border-bottom: 2px solid var(--border-strong);
   font-size: var(--fs-card-title);
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
   color: var(--text);
   text-align: left;
   position: static;
@@ -24,7 +24,7 @@ table.data-table .order-group-row.is-buy th {
 }
 .order-group-count {
   font-size: var(--fs-sub);
-  font-weight: 500;
+  font-weight: var(--fw-note);
   color: var(--text-dim);
 }
 .order-stripe {
@@ -48,7 +48,7 @@ table.data-table .order-group-row.is-buy th {
   background: var(--signal-buy);
 }
 .order-shares {
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
 }
 /* 비중 차이 칩 — 지금 · 목표 · 차이 세 칸 (목업 12d 3) */
 .drift-chip {
@@ -56,7 +56,7 @@ table.data-table .order-group-row.is-buy th {
   padding: 2px 7px;
   border-radius: 6px;
   font-size: var(--fs-caption);
-  font-weight: 700;
+  font-weight: var(--fw-label);
   white-space: nowrap;
 }
 .drift-chip.over {

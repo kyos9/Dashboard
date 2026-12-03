@@ -21,7 +21,7 @@
 .fund-group h4 {
   margin: 0 0 8px;
   font-size: var(--fs-sub);
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
   color: var(--text-dim);
 }
 
@@ -103,7 +103,7 @@
 
 .fund-table thead th {
   font-size: var(--fs-caption);
-  font-weight: 500;
+  font-weight: var(--fw-note);
   color: var(--text-faint);
   word-break: keep-all;
 }
@@ -114,12 +114,12 @@
 }
 
 .fund-table th[scope='row'] {
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
 }
 
 .fund-table th[scope='row'] .hint {
   display: block;
-  font-weight: 400;
+  font-weight: var(--fw-note);
   font-size: var(--fs-caption);
 }
 
@@ -178,7 +178,7 @@
 }
 
 button.sig-item.fd-item {
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
   white-space: normal;
   text-align: left;
 }
@@ -188,7 +188,7 @@ button.sig-item.fd-item.active {
 }
 
 button.sig-item.fd-item.off {
-  font-weight: 400;
+  font-weight: var(--fw-note);
   color: var(--text-faint);
 }
 
@@ -201,7 +201,7 @@ button.sig-item.fd-item.off {
 .fd-group-title {
   margin: 24px 0 8px 4px;
   font-size: var(--fs-sub);
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
   color: var(--text-dim);
 }
 
@@ -325,7 +325,7 @@ button.sig-item.fd-item.off {
 
 .fd-quarters thead th {
   font-size: var(--fs-label);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   color: var(--text-dim);
   background: var(--panel-soft);
   border-bottom: 1px solid var(--border);
@@ -342,14 +342,14 @@ button.sig-item.fd-item.off {
 }
 
 .fd-quarters tbody th {
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
 }
 
 .fd-quarters tbody th small,
 .fd-quarters td small {
   display: block;
   font-size: var(--fs-caption);
-  font-weight: 400;
+  font-weight: var(--fw-note);
   color: var(--text-faint);
 }
 
@@ -371,7 +371,7 @@ button.sig-item.fd-item.off {
 .fd-sec-head h4 .fd-latest {
   margin-left: 10px;
   font-size: var(--fs-caption);
-  font-weight: 500;
+  font-weight: var(--fw-note);
   color: var(--text-dim);
 }
 .fd-more {

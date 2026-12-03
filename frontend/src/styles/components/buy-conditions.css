@@ -31,7 +31,7 @@
   padding: 2px 8px;
   border-radius: 5px;
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   line-height: 1.45;
   border: 1px solid var(--border);
   background: var(--slate-soft);

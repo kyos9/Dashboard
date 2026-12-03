@@ -13,6 +13,7 @@ body {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums; /* 숫자는 자릿수 폭이 같게 — 표·카드의 자리가 맞는다 (4차) */
   font-size: var(--fs-body);
+  font-weight: var(--fw-content); /* 본문 500 (디자인 6차 3c) */
   line-height: 1.55;
   background: var(--bg);
   color: var(--text);

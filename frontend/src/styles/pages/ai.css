@@ -27,7 +27,7 @@
 .ai-key-grid label > span,
 .ai-model-pick label > span {
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   color: var(--text-dim);
   word-break: keep-all;
 }
@@ -220,11 +220,11 @@
 
 .ai-table th {
   color: var(--text-dim);
-  font-weight: 600;
+  font-weight: var(--fw-label);
 }
 
 .ai-table td:first-child {
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
 }
 
 /* 머리글과 지표 이름은 낱말 가운데서 끊지 않는다 — "지/표", "PE/R" 처럼 한 글자씩 세로로 서지 않게.
@@ -249,7 +249,7 @@
 
 .ai-sources h5 .hint {
   margin-left: 8px;
-  font-weight: 400;
+  font-weight: var(--fw-note);
 }
 
 .ai-sources ol {
@@ -317,13 +317,13 @@
 
 .ai-question > label {
   font-size: var(--fs-sub);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   color: var(--text-dim);
   word-break: keep-all;
 }
 
 .ai-question > label .hint {
-  font-weight: 400;
+  font-weight: var(--fw-note);
 }
 
 .ai-question textarea {

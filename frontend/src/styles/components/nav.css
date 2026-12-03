@@ -45,7 +45,7 @@
 }
 
 .bottom-tab.active .bottom-tab-label {
-  font-weight: 800;
+  font-weight: var(--fw-card-title);
 }
 
 /* PC — 왼쪽 메뉴. 본문은 그만큼 오른쪽으로 */
@@ -59,7 +59,7 @@
   border-radius: 10px;
   color: var(--text-dim);
   font-size: var(--fs-body);
-  font-weight: 500;
+  font-weight: var(--fw-content);
   text-decoration: none;
 }
 
@@ -71,7 +71,7 @@
 .side-tab.active {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
   --icon-knock: var(--bg-elevated);
 }
 

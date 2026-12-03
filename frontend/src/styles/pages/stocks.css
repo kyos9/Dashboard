@@ -173,14 +173,14 @@
 }
 .crumbs a {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: var(--fw-label);
 }
 .crumbs-sep {
   color: var(--text-faint);
 }
 .crumbs [aria-current] {
   color: var(--text);
-  font-weight: 600;
+  font-weight: var(--fw-label);
 }
 .stock-wide-head {
   display: flex;

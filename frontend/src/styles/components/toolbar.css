@@ -14,7 +14,7 @@
   background: var(--panel);
   color: var(--text-dim);
   font-size: var(--fs-sub);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   cursor: pointer;
   white-space: normal;
   word-break: keep-all;

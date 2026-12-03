@@ -31,7 +31,7 @@
   border-radius: var(--radius);
   color: var(--text-dim);
   font-size: var(--fs-sub);
-  font-weight: 400;
+  font-weight: var(--fw-note);
   text-align: left;
 }
 .rb-line > span:first-child {
@@ -67,7 +67,7 @@
 }
 .order-group-head span {
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-label);
 }
 .order-card {
   margin: 0;
@@ -126,11 +126,11 @@
   background: var(--accent-soft);
   color: var(--accent);
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   cursor: pointer;
 }
 .rb-review-chip b {
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
 }
 .rb-tools {
   display: flex;
@@ -140,7 +140,7 @@
   min-height: 36px;
   padding: 0 14px;
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-label);
 }
 
 /* 요약 띠 — 칸 제목은 위, 숫자는 왼쪽에 남은 높이의 가운데 (주인) */
@@ -177,7 +177,7 @@ button.rb-strip-cell:hover {
 }
 .rb-strip-k {
   font-size: var(--fs-caption);
-  font-weight: 400;
+  font-weight: var(--fw-note);
   color: var(--text-faint);
 }
 .rb-strip-v {
@@ -189,7 +189,7 @@ button.rb-strip-cell:hover {
 }
 .rb-strip-v b {
   font-size: var(--fs-summary-num);
-  font-weight: 800;
+  font-weight: var(--fw-summary-num);
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
@@ -231,7 +231,7 @@ button.rb-strip-cell:hover {
 }
 .rb-sell-mark {
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   color: var(--text);
   white-space: nowrap;
 }
@@ -240,7 +240,7 @@ button.rb-strip-cell:hover {
 }
 .order-table .rb-zero {
   font-size: var(--fs-label);
-  font-weight: 400;
+  font-weight: var(--fw-note);
   color: var(--text-faint);
 }
 
@@ -295,7 +295,7 @@ button.rb-strip-cell:hover {
   }
   .order-group-head h4 {
     font-size: var(--fs-card-title);
-    font-weight: 700;
+    font-weight: var(--fw-card-title);
   }
   .order-group[aria-label='매도'] .order-group-head {
     border-bottom-color: var(--signal-sell);

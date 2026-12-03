@@ -21,7 +21,7 @@
   background: none;
   color: var(--text-dim);
   font-size: var(--fs-sub);
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
   cursor: pointer;
 }
 
@@ -155,7 +155,7 @@
 
 .stock-edit-fields .field > span:first-child {
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   color: var(--text-dim);
   word-break: keep-all;
 }
@@ -260,7 +260,7 @@
   padding: 1px 6px;
   border-radius: 6px;
   font-size: var(--fs-caption);
-  font-weight: 700;
+  font-weight: var(--fw-label);
   white-space: nowrap;
 }
 
@@ -310,7 +310,7 @@ tr.dirty td {
   gap: 8px;
   min-height: 44px;
   font-size: var(--fs-sub);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   cursor: pointer;
 }
 

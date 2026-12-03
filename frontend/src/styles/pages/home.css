@@ -23,18 +23,18 @@
   align-items: center;
   gap: 12px;
   font-size: var(--fs-sub);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   color: var(--text-faint);
 }
 
 .home-sum-label .link-like {
-  font-weight: 500;
+  font-weight: var(--fw-content);
 }
 
 .home-sum-big {
   margin-top: 6px;
   font-size: var(--fs-x-home-hero);
-  font-weight: 700;
+  font-weight: var(--fw-hero-num);
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: var(--text);
@@ -43,7 +43,7 @@
 .home-sum-pnl {
   margin-top: 8px;
   font-size: var(--fs-card-num);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
 }
 
 .home-sum-review {
@@ -61,7 +61,7 @@
 
 .home-sum-review b {
   font-size: var(--fs-card-num);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
   white-space: nowrap;
 }
 
@@ -125,7 +125,7 @@ button.home-tab {
   background: none;
   color: var(--text-dim);
   font-size: var(--fs-content);
-  font-weight: 600;
+  font-weight: var(--fw-label);
 }
 
 button.home-tab:hover:not(:disabled) {
@@ -148,7 +148,7 @@ button.home-tab.active {
   background: var(--panel-soft);
   color: var(--text-dim);
   font-size: var(--fs-caption);
-  font-weight: 700;
+  font-weight: var(--fw-label);
 }
 
 .home-tab-count.sig {
@@ -218,7 +218,7 @@ button.home-tool.icon-only {
   background: none;
   text-align: left;
   font-size: var(--fs-body);
-  font-weight: 500;
+  font-weight: var(--fw-content);
 }
 
 .pop-menu > button:hover:not(:disabled) {
@@ -227,7 +227,7 @@ button.home-tool.icon-only {
 
 .pop-menu > button.on {
   color: var(--accent);
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
 }
 
 /* 종목 수정 — 고른 수 · 전체 고르기 · 삭제 · 완료 · 수정 (n) */
@@ -241,7 +241,7 @@ button.home-tool.icon-only {
 
 .pick-count {
   font-size: var(--fs-sub);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   color: var(--text-dim);
 }
 
@@ -292,7 +292,7 @@ button.danger-text {
 }
 
 .desktop-home .home-table td b {
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
 }
 
 .cell-sub {
@@ -303,7 +303,7 @@ button.danger-text {
 }
 
 .stock-name.plain {
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
 }
 
 button.badge-btn {
@@ -436,7 +436,7 @@ button.sig-item.active {
   display: block;
   margin-top: 2px;
   font-size: var(--fs-caption);
-  font-weight: 500;
+  font-weight: var(--fw-note);
   color: var(--text-dim);
 }
 
@@ -513,7 +513,7 @@ button.sig-item.active {
 }
 
 .sig-card-count {
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
 }
 
 .sig-card-body {
@@ -541,7 +541,7 @@ button.sig-item.active {
 .sig-mark {
   width: 14px;
   text-align: center;
-  font-weight: 800;
+  font-weight: var(--fw-card-num);
   color: var(--text-faint);
 }
 
@@ -552,7 +552,7 @@ button.sig-item.active {
 .sig-value {
   margin-left: auto;
   font-size: var(--fs-card-num);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -616,7 +616,7 @@ button.sig-item.active {
 .macro-list-pc li.macro-group {
   padding: 16px 16px 8px;
   font-size: var(--fs-body);
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
   color: var(--text);
   background: var(--panel);
   border-bottom: 2px solid var(--border-strong);
@@ -648,7 +648,7 @@ button.sig-item.active {
   border-radius: 0;
   background: none;
   color: var(--text);
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
   text-align: left;
 }
 .macro-item.active .macro-item-open {
@@ -662,7 +662,7 @@ button.sig-item.active {
 }
 .macro-item-value small {
   font-size: var(--fs-caption);
-  font-weight: 500;
+  font-weight: var(--fw-note);
   color: var(--text-dim);
 }
 .macro-zone-dot {
@@ -687,7 +687,7 @@ button.sig-item.active {
 }
 .macro-detail-head h3 small {
   margin-left: 6px;
-  font-weight: 400;
+  font-weight: var(--fw-note);
 }
 .macro-detail-value {
   display: flex;
@@ -697,11 +697,11 @@ button.sig-item.active {
 }
 .macro-detail-value b {
   font-size: var(--fs-x-macro-hero);
-  font-weight: 800;
+  font-weight: var(--fw-hero-num);
 }
 .macro-detail-value span {
   color: var(--text-dim);
-  font-weight: 600;
+  font-weight: var(--fw-card-num);
 }
 .macro-detail-head .seg > button {
   min-height: 34px;
@@ -724,7 +724,7 @@ button.sig-item.active {
 .macro-facts dd {
   margin: 2px 0 0;
   font-size: var(--fs-card-num);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
 }
 .macro-detail-status {
   display: flex;
@@ -821,7 +821,7 @@ button.sig-item.active {
   border-radius: 6px;
   background: none;
   color: var(--text-dim);
-  font-weight: 500;
+  font-weight: var(--fw-content);
   text-align: left;
 }
 .set-toc button:hover {
@@ -830,7 +830,7 @@ button.sig-item.active {
 .set-toc button.on {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 700;
+  font-weight: var(--fw-card-title);
 }
 .set-toc-sep {
   height: 1px;
@@ -849,7 +849,7 @@ button.sig-item.active {
   font-size: var(--fs-card-title);
 }
 .set-sec > h3 small {
-  font-weight: 400;
+  font-weight: var(--fw-note);
 }
 .set-box {
   background: var(--panel);
@@ -902,11 +902,11 @@ button.sig-item.active {
 }
 .set-row-c .up {
   color: var(--up);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
 }
 .set-row-c .down {
   color: var(--down);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
 }
 /* 창에서 가져온 내용 — 제목 줄은 화면 머리가 대신한다 */
 .set-embed .settings-pane-head {
@@ -1141,7 +1141,7 @@ button.sig-item.active {
 .home-sum-next {
   margin-left: auto;
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   color: var(--text-dim);
 }
 .home-sum-next.due {
@@ -1251,13 +1251,13 @@ button.pl-open:hover:not(:disabled) {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--fs-card-title);
-  font-weight: 600;
+  font-weight: var(--fw-card-title);
   color: var(--text);
 }
 .pl-value {
   flex: none;
   font-size: var(--fs-content);
-  font-weight: 700;
+  font-weight: var(--fw-card-num);
   color: var(--text);
 }
 .pl-sub {
@@ -1285,7 +1285,7 @@ button.pl-open:hover:not(:disabled) {
   align-items: center;
   gap: 3px;
   font-size: var(--fs-caption);
-  font-weight: 700;
+  font-weight: var(--fw-label);
 }
 .pl-mark.buy {
   color: var(--signal-buy);
@@ -1384,6 +1384,6 @@ a.home-tool-link {
   background: var(--panel);
   color: var(--text);
   font-size: var(--fs-sub);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   text-decoration: none;
 }

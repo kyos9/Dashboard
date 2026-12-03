@@ -16,7 +16,7 @@
 
 .field > label {
   font-size: var(--fs-caption);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   color: var(--text-dim);
   word-break: keep-all;
 }

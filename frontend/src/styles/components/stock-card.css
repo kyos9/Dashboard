@@ -25,7 +25,7 @@
   display: block;
   font-family: var(--font-num);
   font-size: var(--fs-body);
-  font-weight: 600;
+  font-weight: var(--fw-card-num);
   margin-top: 2px;
 }
 
