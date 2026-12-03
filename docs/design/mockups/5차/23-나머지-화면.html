@@ -267,7 +267,7 @@ th.l,td.l{text-align:left}
 </section>
 <section class="sec" id="rrows">
   <h2>⑥ 리밸런싱 종목 줄 다시</h2>
-  <p>⑤ 는 긴 금액이 굵고 정작 할 일(주문 수량)이 작은 색 글자라 눈에 안 들어왔습니다. 이번에는 유아이볼 한도가 그대로 막혀 있고 찐망고에는 주문 목록 같은 화면이 없어, 앞서 실제로 본 토스증권 "내 투자"(오른쪽 두 줄: 굵은 위, 색 아래)와 코인원 보유자산(이름표 칸 2x2)을 바탕으로 세 가지를 그렸습니다. 가는 수량을 크게, 나는 칸으로 나눠, 다는 비중 막대로 차이를 보이게.</p>
+  <p>⑤ 는 긴 금액이 굵고 정작 할 일(주문 수량)이 작은 색 글자라 눈에 안 들어왔습니다. 이번에는 유아이볼 한도가 그대로 막혀 있고 찐망고에는 주문 목록 같은 화면이 없어, 앞서 실제로 본 토스증권 "내 투자"(오른쪽 두 줄: 굵은 위, 색 아래)와 코인원 보유자산(이름표 칸 2x2)을 바탕으로 세 가지를 그렸습니다. 가는 수량을 크게, 나는 칸으로 나눠, 다는 지금 앱 홈 보유 표의 현재, 목표 막대 둘(주인 고름)로.</p>
   <div class="phs"><div class="ph" id="RA"></div><div class="ph" id="RB"></div><div class="ph" id="RC"></div></div>
 </section>
 
@@ -386,11 +386,11 @@ $('RA').innerHTML = rtop('가') + RX.map(r=>`<div class="li"><span class="lg ${r
 /* 나: 이름 줄 아래 이름표 칸 넷 */
 $('RB').innerHTML = rtop('나') + RX.map(r=>`<div style="padding:14px 0;border-bottom:1px solid var(--border)"><div style="display:flex;align-items:center;gap:12px"><span class="lg ${r[1]}">${r[0]}</span><span class="t-body b" style="flex:1;min-width:0">${r[2]}</span></div>
  <div class="soft tn" style="display:grid;grid-template-columns:1fr 1fr 1.1fr 1.5fr;gap:6px;padding:10px 12px;margin-top:10px">${[['현재',r[3]+U('%'),''],['목표',r[4]+U('%'),''],['주문',qty(r[5]),c(r[5])],['금액',won('₩'+r[6].slice(1)),'']].map(([a,b,k])=>`<div><div class="t-cap">${a}</div><div class="t-body b ${k}" style="white-space:nowrap">${b}</div></div>`).join('')}</div></div>`).join('') + `</div>${tabbar('리밸런싱')}`;
-/* 다: 비중 막대(현재 채움, 목표 눈금) + 수량 크게 */
-const mx = 40;
-$('RC').innerHTML = rtop('다') + RX.map(r=>`<div style="padding:14px 0;border-bottom:1px solid var(--border)"><div style="display:flex;align-items:baseline;gap:12px"><span class="t-body b" style="flex:1;min-width:0">${r[2]}</span><span class="n-md tn ${c(r[5])}" style="white-space:nowrap">${qty(r[5])}</span></div>
- <div style="position:relative;height:8px;border-radius:4px;background:var(--panel-soft);margin:10px 0 8px"><i style="position:absolute;left:0;top:0;bottom:0;width:${r[3]/mx*100}%;border-radius:4px;background:var(--accent)"></i><i style="position:absolute;top:-4px;bottom:-4px;left:${r[4]/mx*100}%;width:2px;background:var(--text)"></i></div>
- <div style="display:flex;justify-content:space-between" class="tn"><span class="t-sub">현재 <b style="color:var(--text)">${r[3]}%</b>, 목표 <b style="color:var(--text)">${r[4]}%</b></span><span class="t-sub">${won('₩'+r[6].slice(1))}</span></div></div>`).join('') + `<div class="t-sub mt14">막대는 현재 비중, 검은 눈금은 목표.</div></div>${tabbar('리밸런싱')}`;
+/* 다: 지금 앱 홈 보유 표의 비중 막대(WeightBars)와 같은 꼴 — 현재(강조색), 목표(흐린 회색) 막대 둘, 왼쪽 이름표, 오른쪽 숫자. 길이는 가장 큰 비중 기준. 허용 폭 밖이면 현재 숫자가 비중 초과 색 */
+const top2 = Math.max(...RX.map(r=>r[3]));
+const wb = (lab,v,cls,out) => `<span class="t-cap">${lab}</span><span style="position:relative;height:7px;border-radius:99px;background:var(--panel-soft);overflow:hidden"><i style="position:absolute;left:0;top:0;bottom:0;border-radius:99px;width:${v/top2*100}%;background:var(${cls})"></i></span><span class="t-body b tn" style="text-align:right;${out?'color:var(--signal-weight)':''}">${v}${U('%')}</span>`;
+$('RC').innerHTML = rtop('다') + RX.map(r=>`<div style="padding:14px 0;border-bottom:1px solid var(--border)"><div style="display:flex;align-items:center;gap:12px"><span class="lg ${r[1]}">${r[0]}</span><span class="t-body b" style="flex:1;min-width:0">${r[2]}</span><div class="r tn" style="text-align:right;white-space:nowrap"><div class="n-md ${c(r[5])}">${qty(r[5])}</div><div class="t-sub">${won('₩'+r[6].slice(1))}</div></div></div>
+ <div style="display:grid;grid-template-columns:auto minmax(64px,1fr) 56px;align-items:center;gap:4px 10px;margin:10px 0 0 48px">${wb('현재',r[3],'--accent',Math.abs(r[3]-r[4])>5)}${wb('목표',r[4],'--text-faint',0)}</div></div>`).join('') + `<div class="t-sub mt14">막대 길이는 가장 큰 비중(35.1%)을 끝으로. 허용 폭 밖이면 현재 숫자가 비중 초과 색.</div></div>${tabbar('리밸런싱')}`;
 </script>
 </body>
 </html>
