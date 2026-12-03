@@ -121,9 +121,22 @@ describe('글씨 단계 (디자인 6차)', () => {
     expect(uses.length).toBeLessThanOrEqual(OLD_NAME_LIMIT)
   })
 
-  // 완료 조건 3: 12px 미만 0. 지금 남은 셋(리밸런싱 11px 두 곳, 폰 --fs-caption 11px)은 커밋 3a · 3b 에서 없앤다
+  // plan.md D4: 옛 이름은 묶음 1 동안 폰에서도 PC 값 — 폰(미디어 쿼리)에서 옛 이름을 다시 정하지 않는다
+  it('옛 글씨 이름은 tokens.css 의 :root 에서만 정한다', () => {
+    const redefined = styleFiles.flatMap((f) =>
+      read(f)
+        .split('\n')
+        .map((line, i) => ({ f, n: i + 1, line }))
+        .filter(({ line }) => /^\s*--fs-(?:caption|sub|body|strong|title|big)\s*:/.test(line))
+        .map(({ f, n }) => `${f}:${n}`),
+    )
+    expect(redefined.every((w) => w.startsWith('src/styles/tokens.css:'))).toBe(true)
+    expect(redefined).toHaveLength(6)
+  })
+
+  // 완료 조건 3: 12px 미만 0. 지금 남은 둘(리밸런싱 11px 두 곳)은 커밋 3b 에서 없앤다 (3a 에서 폰 --fs-caption 11px 을 뺐다)
   it('12px 보다 작은 글자 크기를 적은 곳이 늘지 않는다', () => {
-    const SMALL_LIMIT = 3
+    const SMALL_LIMIT = 2
     const small = styleFiles.flatMap((f) =>
       read(f)
         .split('\n')

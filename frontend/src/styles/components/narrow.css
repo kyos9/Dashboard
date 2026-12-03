@@ -4,13 +4,8 @@
   /* 좌우 여백만 좁힌다. 헤더·탭·본문이 한꺼번에 따라오고, 노치 회피도 그대로 남는다 */
   :root {
     --gutter: 14px;
-    /* 폰 글씨 한 단계 작게 (주인: "글씨가 너무 커", 디자인 5차 ④) */
-    --fs-caption: 11px;
-    --fs-sub: 12px;
-    --fs-body: 13px;
-    --fs-strong: 15px;
-    --fs-title: 18px;
-    --fs-big: 24px;
+    /* 디자인 6차 3a: 5차 ④ 의 "폰 글씨 한 단계 작게"(옛 이름 덮어쓰기)를 뺐다 — 옛 이름은 묶음 1 동안 폰에서도 PC 값
+       (plan.md D4). 폰 값은 새 이름에만 준다(커밋 3d, tokens.css 의 --fs-*-phone). */
   }
 
   .app-header {

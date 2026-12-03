@@ -248,8 +248,9 @@ button.order-row:hover {
 .order-card {
   container-type: inline-size;
 }
-/* 주문 줄 단추에만 — 현금 칸(누를 수 없는 줄)의 안내 글을 금액 옆으로 끌어와 잘렸다(세 번째 검토 조건 1) */
-@container (max-width: 320px) {
+/* 주문 줄 단추에만 — 현금 칸(누를 수 없는 줄)의 안내 글을 금액 옆으로 끌어와 잘렸다(세 번째 검토 조건 1)
+   디자인 6차 3a: 폰 본문이 13 → 15 가 되어 폰 360(카드 약 332px)에서 긴 이름이 세 줄로 접혀 320 → 340 */
+@container (max-width: 340px) {
   button.order-row {
     flex-wrap: wrap;
   }
