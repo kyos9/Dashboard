@@ -134,6 +134,21 @@ describe('글씨 단계 (디자인 6차)', () => {
     expect(redefined).toHaveLength(6)
   })
 
+  // plan.md 2-2 3d: 폰(720px 이하)은 새 이름 세 개만 폰 값으로 덮어쓴다 — 화면 제목 22, 묶음 제목 17, 큰 숫자 32
+  it('폰에서는 새 이름 세 개만 폰 값으로 바꾼다', () => {
+    for (const [name, px] of [['screen-title', 22], ['section-title', 17], ['hero-num', 32]] as const)
+      expect(tokens).toMatch(new RegExp(`--fs-${name}-phone:\\s*${px}px;`))
+    const narrow = read('src/styles/components/narrow.css').replace(/\/\*[\s\S]*?\*\//g, '')
+    const phoneRoot = /@media \(max-width: 720px\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(narrow)
+    expect(phoneRoot).not.toBeNull()
+    const names = [...phoneRoot![1].matchAll(/(--fs-[\w-]+)\s*:\s*([^;]+);/g)].map((m) => `${m[1]}: ${m[2].trim()}`)
+    expect(names).toEqual([
+      '--fs-screen-title: var(--fs-screen-title-phone)',
+      '--fs-section-title: var(--fs-section-title-phone)',
+      '--fs-hero-num: var(--fs-hero-num-phone)',
+    ])
+  })
+
   // 완료 조건 3: 12px 미만 0 (3a 에서 폰 --fs-caption 11px, 3b 에서 리밸런싱 11px 두 곳을 뺐다)
   it('12px 보다 작은 글자 크기를 적은 곳이 없다', () => {
     const SMALL_LIMIT = 0

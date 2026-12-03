@@ -5,7 +5,13 @@
   :root {
     --gutter: 14px;
     /* 디자인 6차 3a: 5차 ④ 의 "폰 글씨 한 단계 작게"(옛 이름 덮어쓰기)를 뺐다 — 옛 이름은 묶음 1 동안 폰에서도 PC 값
-       (plan.md D4). 폰 값은 새 이름에만 준다(커밋 3d, tokens.css 의 --fs-*-phone). */
+       (plan.md D4). 폰 값은 새 이름에만 준다.
+       3d: 새 이름의 폰 값을 켠다 — 화면 제목 26 → 22, 묶음 제목 19 → 17, 큰 숫자 40 → 32 (tokens.css 의 --fs-*-phone).
+       PC 와 폰의 비가 0.8~0.9 로 고르다. 묶음 1 에서는 이 세 이름을 쓰는 자리가 아직 없어 화면은 그대로다 —
+       자리를 옮기는 화면 묶음(2~6)에서 폰 · PC 를 나란히 보고 한 자리만 튀지 않는지 본다. */
+    --fs-screen-title: var(--fs-screen-title-phone);
+    --fs-section-title: var(--fs-section-title-phone);
+    --fs-hero-num: var(--fs-hero-num-phone);
   }
 
   .app-header {

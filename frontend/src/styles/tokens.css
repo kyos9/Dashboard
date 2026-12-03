@@ -161,8 +161,8 @@
   --fw-logo: 800; /* 로고 글자 굵기 (3c) */
 
   /*
-   * 폰 값 — 새 이름에만 준다(옛 이름은 묶음 1 동안 폰에서도 PC 값, plan.md D4). 아직 켜지 않았다:
-   * 커밋 3d 에서 narrow.css 의 폰 블록이 위 세 이름을 이 값으로 덮어쓴다.
+   * 폰 값 — 새 이름에만 준다(옛 이름은 묶음 1 동안 폰에서도 PC 값, plan.md D4).
+   * narrow.css 의 폰 블록(720px 이하)이 위 세 이름을 이 값으로 덮어쓴다(커밋 3d).
    */
   --fs-screen-title-phone: 22px;
   --fs-section-title-phone: 17px;
