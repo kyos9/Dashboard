@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5차 홈 넷</title>
+<!--
+  디자인 5차 목업 20 (2026-12-03): 유아이볼에서 본 실제 앱 넷의 배치, 글씨체, 시그널 표시를 한 벌씩 묶은 홈.
+  가 토스증권 PC      원티드 산스       글자 칩
+  나 Npay 증권 PC     나눔스퀘어 네오   색 점, 등락은 ▲▼ 작은 삼각(Npay 그대로)
+  다 업비트, 코인원   IBM Plex Sans KR  테두리 상자, 촘촘한 표
+  라 Coinbase, OKX    SUIT              꽉 찬 알약, 검정 알약 탭, 종목마다 작은 추세선
+  광고, 이벤트 배너, 팝업은 모두 뺐다. 글꼴은 ../mkfonts-19.sh 로 받는다. 데이터는 가짜, 색은 tokens.css 만.
+-->
+<link rel="stylesheet" href="../../../../frontend/src/styles/tokens.css">
+<link rel="stylesheet" href="../assets/fonts-19/ibmplex/400.css">
+<link rel="stylesheet" href="../assets/fonts-19/ibmplex/500.css">
+<link rel="stylesheet" href="../assets/fonts-19/ibmplex/700.css">
+<style>
+@font-face{font-family:'Wanted Sans';src:url(../assets/fonts-19/wanted.woff2) format('woff2');font-weight:400 800}
+@font-face{font-family:'SUIT';src:url(../assets/fonts-19/suit.woff2) format('woff2');font-weight:400 800}
+@font-face{font-family:'NanumSquare Neo';src:url(../assets/fonts-19/nsneo-bRg.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'NanumSquare Neo';src:url(../assets/fonts-19/nsneo-cBd.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'NanumSquare Neo';src:url(../assets/fonts-19/nsneo-dEb.woff2) format('woff2');font-weight:800}
+@font-face{font-family:'PretendardM';src:url(../assets/PretendardVariable-ko.woff2) format('woff2');font-weight:400 800}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#5f646b}
+body{font-family:'PretendardM',sans-serif;word-break:keep-all;padding:28px 24px 48px;color:#fff;font-size:14px}
+.sec{max-width:1640px;margin:0 auto 56px}
+.sec>h2{font-size:21px;font-weight:700;margin-bottom:4px;font-family:'PretendardM'}
+.sec>p{font-size:13px;opacity:.9;margin-bottom:14px;line-height:1.6;font-family:'PretendardM'}
+.row{display:flex;gap:28px;align-items:flex-start}
+.pc{width:1200px;flex:none;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);background:var(--panel);color:var(--text)}
+.ph{width:390px;flex:none;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);background:var(--panel);color:var(--text);position:relative}
+.tn{font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--text-dim)}.faint{color:var(--text-faint)}
+.buy{--c:var(--signal-buy);--cs:var(--signal-buy-soft)}.sell{--c:var(--signal-sell);--cs:var(--signal-sell-soft)}.wt{--c:var(--signal-weight);--cs:var(--signal-weight-soft)}
+.s{font-size:12px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.s1{color:var(--c);background:var(--cs);padding:4px 9px;border-radius:8px;font-weight:600;font-size:13px}
+.s2{color:var(--text);font-weight:700;font-size:13px}.s2::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c)}
+.s3{color:var(--on-brand);background:var(--c);padding:4px 11px;border-radius:999px}
+.s5{color:var(--c);border:1px solid var(--c);padding:2px 7px;border-radius:4px;font-weight:600}
+.none{color:var(--text-faint);font-size:13px}
+.lg{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;color:var(--on-brand)}
+.l1{background:var(--brand)}.l2{background:var(--accent)}.l3{background:var(--text-dim)}.l4{background:var(--border-strong);color:var(--text)}
+.hd{display:flex;align-items:center;gap:30px;height:60px;padding:0 32px;border-bottom:1px solid var(--border)}
+.hd .logo{font-weight:800;font-size:18px}
+.hd nav{display:flex;gap:26px;font-size:15px;color:var(--text-dim);font-weight:600}
+.hd nav .on{color:var(--text)}
+.hd .r{margin-left:auto;font-size:13px;color:var(--text-dim)}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--border);padding:10px 0 18px;font-size:11px;font-weight:600;color:var(--text-faint);text-align:center}
+.tabbar i{display:block;width:22px;height:22px;border-radius:7px;background:var(--border);margin:0 auto 4px}
+.tabbar .on{color:var(--text)}.tabbar .on i{background:var(--text)}
+table{width:100%;border-collapse:collapse}
+td,th{white-space:nowrap}
+td:first-child,th:first-child{white-space:normal}
+.pc td:first-child,.pc th:first-child{text-align:left!important}
+
+/* ===== 가 토스증권 + 원티드 산스 + 글자 칩 ===== */
+.A{font-family:'Wanted Sans'}
+.A .body{display:grid;grid-template-columns:minmax(0,1fr) 330px}
+.A main{padding:28px 24px 32px 32px;min-width:0}
+.A td:first-child b{white-space:normal;max-width:190px}
+.A aside{border-left:1px solid var(--border);padding:24px 20px}
+.A .bigtabs{display:flex;gap:22px;align-items:baseline;font-size:26px;font-weight:800;color:var(--border-strong);letter-spacing:-.02em}
+.A .bigtabs .on{color:var(--text)}
+.A .bigtabs small{font-size:15px;font-weight:600;margin-left:4px}
+.A .tiles{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;margin:22px 0 26px}
+.A .tile{background:var(--panel-soft);border-radius:16px;padding:16px 18px}
+.A .tile .lb{font-size:13px;color:var(--text-dim);font-weight:600}
+.A .tile .v{font-size:21px;font-weight:700;margin-top:8px}
+.A .tile .v.big{font-size:29px;letter-spacing:-.02em}
+.A .tile small{display:block;font-size:13px;margin-top:3px}
+.A .ai{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:14px;background:var(--accent-soft);margin-bottom:24px}
+.A .ai b{color:var(--accent);font-size:15px}
+.A .ai span{font-size:13px;color:var(--text-dim);margin-left:10px}
+.A .ai em{font-style:normal;font-weight:700;color:var(--accent)}
+.A .tools{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.A .chip{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--text-dim)}
+.A .chip.on{background:var(--panel-soft);color:var(--text)}
+.A .acts{display:flex;gap:16px;font-size:13px;font-weight:700;color:var(--text-dim)}
+.A table{font-size:14px}
+.A th:first-child{padding-left:48px}.A th{font-size:12px;color:var(--text-faint);font-weight:600;text-align:right;padding:12px 6px}
+.A td{text-align:right;padding:12px 6px}
+.A td:first-child{padding-left:0}
+.A .nmc{display:flex;align-items:center;gap:12px}
+.A td:first-child b{display:block;font-size:15px}
+.A td:first-child small{font-size:12px;color:var(--text-faint)}
+.A aside .h{font-size:17px;font-weight:800;margin-bottom:8px}
+.A aside .grp{font-size:12px;color:var(--text-faint);font-weight:600;margin:14px 0 2px}
+.A aside .li{display:flex;align-items:center;gap:10px;padding:9px 0}
+.A aside .li .nm{flex:1}
+.A aside .li .nm b{display:block;font-size:14px}
+.A aside .li .nm small{font-size:12px;color:var(--text-faint)}
+.A aside .li .r{text-align:right;font-size:12px;white-space:nowrap;flex:none}
+.A aside .li .nm{min-width:0}
+.A aside .li .r b{display:block;font-size:14px}
+.Aph{font-family:'Wanted Sans'}
+.Aph .top{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 4px;font-weight:800;font-size:18px}
+.Aph .top small{font-size:12px;font-weight:500;color:var(--text-dim)}
+.Aph .hero{padding:14px 20px 4px}
+.Aph .hero .lb{font-size:13px;color:var(--text-dim);font-weight:600}
+.Aph .hero .v{font-size:32px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.Aph .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 16px}
+.Aph .tile{background:var(--panel-soft);border-radius:14px;padding:12px 14px}
+.Aph .tile .lb{font-size:12px;color:var(--text-dim);font-weight:600}
+.Aph .tile .v{font-size:16px;font-weight:700;margin-top:4px}
+.Aph .ai{margin:0 16px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--accent)}
+.Aph .bigtabs{display:flex;gap:16px;padding:22px 20px 6px;font-size:21px;font-weight:800;color:var(--border-strong)}
+.Aph .bigtabs .on{color:var(--text)}
+.Aph .li{display:flex;align-items:center;gap:12px;padding:11px 20px}
+.Aph .li .nm{flex:1;min-width:0}
+.Aph .li .nm b{display:block;font-size:15px}
+.Aph .li .nm small{font-size:12px;color:var(--text-faint);display:flex;gap:6px;align-items:center;margin-top:3px}
+.Aph .li .r{text-align:right}
+.Aph .li .r b{display:block;font-size:15px}
+.Aph .li .r small{font-size:12px}
+
+/* ===== 나 Npay 증권 + 나눔스퀘어 네오 + 색 점 ===== */
+.B{font-family:'NanumSquare Neo'}
+.B .hd nav{gap:30px}
+.B .hd nav{align-self:stretch;align-items:stretch}.B .hd nav span{display:flex;align-items:center;border-bottom:3px solid transparent}
+.B .hd nav .on{border-bottom-color:var(--text)}
+.B .status{display:flex;gap:18px;padding:16px 32px 0;font-size:13px;color:var(--text-dim)}
+.B .status span::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:2px}
+.B .body{display:grid;grid-template-columns:1fr 290px;gap:28px;padding:14px 32px 32px}
+.B .box{border:1px solid var(--border);border-radius:16px;padding:22px 24px;display:grid;grid-template-columns:1fr 250px;gap:26px}
+.B .lb{font-size:13px;color:var(--text-dim);font-weight:700}
+.B .tot{font-size:38px;font-weight:800;margin:8px 0 4px}
+.B .chg{font-size:15px;font-weight:700}
+.B .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-top:18px;font-size:14px}
+.B .g2 div{display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px}
+.B .g2 span{color:var(--text-faint);font-size:13px}
+.B .bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:20px 0 10px}
+.B .bar i:nth-child(1),.Bph .bar i:nth-child(1){background:var(--brand)}.B .bar i:nth-child(2),.Bph .bar i:nth-child(2){background:var(--accent)}.B .bar i:nth-child(3),.Bph .bar i:nth-child(3){background:var(--text-faint)}.B .bar i:nth-child(4),.Bph .bar i:nth-child(4){background:var(--border-strong)}
+.B .leg{display:flex;gap:16px;font-size:13px;color:var(--text-dim)}
+.B .leg b{color:var(--text);margin-left:4px}
+.B .stat{border-left:1px solid var(--border);padding-left:24px}
+.B .stat h4{font-size:15px;font-weight:800;margin-bottom:12px}
+.B .stat .three{display:grid;grid-template-columns:repeat(3,1fr)}
+.B .stat .three span{display:block;font-size:12px;color:var(--text-faint);margin-bottom:4px}
+.B .stat .three b{font-size:22px;font-weight:800}
+.B .stat .rv{margin-top:18px;font-size:13px;color:var(--text-faint)}
+.B .stat .rv b{display:block;font-size:16px;color:var(--text);margin-top:4px}
+.B .ai{margin-top:20px}
+.B .ai h3{font-size:19px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline}
+.B .ai h3 small{font-size:13px;color:var(--text-faint);font-weight:400}
+.B .ai .bx{background:var(--panel-soft);border-radius:12px;padding:14px 18px;margin-top:10px;font-size:14px;line-height:1.75;color:var(--text-dim)}
+.B .tt{display:flex;align-items:baseline;gap:20px;font-size:18px;font-weight:800;color:var(--text-faint);margin-top:26px}
+.B .tt .on{color:var(--text)}
+.B .tt .acts{margin-left:auto;display:flex;gap:8px}
+.B .tt .acts span{font-size:13px;font-weight:700;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px}
+.B table{font-size:14px;margin-top:10px}
+.B th{font-size:12px;color:var(--text-faint);font-weight:700;text-align:right;padding:10px 8px;border-bottom:1px solid var(--border)}
+.B td{text-align:right;padding:12px 8px;border-bottom:1px solid var(--border)}
+.B td:first-child b{display:block;font-size:15px;font-weight:800}
+.B td:first-child small{font-size:12px;color:var(--text-faint)}
+.B .tri{font-size:10px;margin-right:2px}
+.B aside h4{font-size:17px;font-weight:800;margin-bottom:10px}
+.B aside .rt{display:flex;gap:12px;font-size:15px;font-weight:800;color:var(--text-faint);margin:4px 0 6px}
+.B aside .rt .on{color:var(--text)}
+.B aside .li{display:flex;align-items:center;gap:12px;padding:11px 0}
+.B aside .li .nm{flex:1;font-size:14px;font-weight:700}
+.B aside .li .r{text-align:right}
+.B aside .li .r b{display:block;font-size:15px;font-weight:800}
+.B aside .li .r small{font-size:12px}
+.B aside .card{background:var(--panel-soft);border-radius:12px;padding:10px 16px;margin-bottom:22px}
+.B aside .card div{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+.Bph{font-family:'NanumSquare Neo'}
+.Bph .tabs{display:flex;gap:18px;padding:18px 18px 0;font-size:17px;font-weight:800;color:var(--text-faint);border-bottom:1px solid var(--border)}
+.Bph .tabs span{padding-bottom:10px}.Bph .tabs .on{color:var(--text);border-bottom:3px solid var(--text)}
+.Bph .hero{padding:18px}
+.Bph .lb{font-size:13px;color:var(--text-dim);font-weight:700}
+.Bph .tot{font-size:30px;font-weight:800;margin-top:6px}
+.Bph .chg{font-size:14px;font-weight:700;margin-top:2px}
+.Bph .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:16px 0 8px}
+.Bph .leg{display:flex;gap:12px;font-size:12px;color:var(--text-dim)}
+.Bph .leg b{color:var(--text);margin-left:3px}
+.Bph .sg{display:flex;margin:0 18px;background:var(--panel-soft);border-radius:12px}
+.Bph .sg div{flex:1;text-align:center;padding:10px 0;font-size:12px;color:var(--text-faint)}
+.Bph .sg b{display:block;font-size:18px;font-weight:800;color:var(--text);margin-top:3px}
+.Bph .ai{margin:14px 18px 0;background:var(--panel-soft);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;color:var(--text-dim)}
+.Bph .ai b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
+.Bph .li{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border)}
+.Bph .li .nm{flex:1}
+.Bph .li .nm b{display:block;font-size:15px;font-weight:800}
+.Bph .li .nm span{display:inline-flex;gap:8px;margin-top:4px}
+.Bph .li .r{text-align:right}
+.Bph .li .r b{display:block;font-size:15px;font-weight:800}
+.Bph .li .r small{font-size:12px}
+
+/* ===== 다 업비트, 코인원 + IBM Plex + 테두리 상자 ===== */
+.C{font-family:'IBM Plex Sans KR'}
+.C .hd{background:var(--brand);color:var(--on-brand);border:0;height:54px}
+.C .hd nav{color:var(--on-brand-dim)}.C .hd nav .on{color:var(--on-brand);font-weight:700}
+.C .hd .r{color:var(--on-brand-dim)}
+.C .wrap{padding:20px 28px 28px;background:var(--bg)}
+.C .strip{background:var(--panel);border:1px solid var(--border);display:grid;grid-template-columns:repeat(6,1fr)}
+.C .strip div{padding:14px 16px}
+.C .strip div+div{border-left:1px solid var(--border)}
+.C .strip span{display:block;font-size:12px;color:var(--text-faint)}
+.C .strip b{display:block;font-size:18px;font-weight:700;margin-top:6px}
+.C .strip b.big{font-size:22px}
+.C .mid{display:grid;grid-template-columns:1fr 300px;gap:14px;margin-top:14px}
+.C .panel{background:var(--panel);border:1px solid var(--border)}
+.C .ptabs{display:flex;border-bottom:1px solid var(--border)}
+.C .ptabs span{flex:none;padding:12px 22px;font-size:14px;font-weight:500;color:var(--text-dim);border-bottom:2px solid transparent}
+.C .ptabs span.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.C .ptabs .acts{margin-left:auto;display:flex;gap:6px;align-items:center;padding-right:12px}
+.C .ptabs .acts i{font-style:normal;font-size:12px;border:1px solid var(--border-strong);padding:4px 10px;color:var(--text)}
+.C table{font-size:13px}
+.C th{background:var(--panel-soft);font-size:12px;color:var(--text-dim);font-weight:500;text-align:right;padding:9px 12px;border-bottom:1px solid var(--border)}
+.C td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--border)}
+.C td:first-child b{font-weight:700}
+.C td:first-child small{display:block;font-size:11px;color:var(--text-faint)}
+.C .side h4{font-size:14px;font-weight:700;padding:12px 14px;border-bottom:1px solid var(--border)}
+.C .side .bars{padding:14px}
+.C .side .bars div{display:grid;grid-template-columns:50px 1fr 44px;align-items:center;gap:8px;font-size:12px;margin-bottom:9px}
+.C .side .bars i{display:block;height:8px;background:var(--accent)}
+.C .side .bars i.k{background:var(--brand)}.C .side .bars i.j{background:var(--text-faint)}.C .side .bars i.c{background:var(--border-strong)}
+.C .side .bars b{text-align:right}
+.C .side .q{padding:10px 14px;border-top:1px solid var(--border);font-size:13px;display:flex;justify-content:space-between}
+.C .side .ai{margin:12px 14px 14px;border:1px solid var(--accent);color:var(--accent);text-align:center;padding:9px;font-size:13px;font-weight:700}
+.Cph{font-family:'IBM Plex Sans KR';background:var(--panel)}
+.Cph .top{background:var(--brand);color:var(--on-brand);padding:16px 16px;font-weight:700;font-size:17px;display:flex;justify-content:space-between}
+.Cph .top small{font-size:12px;color:var(--on-brand-dim);font-weight:400}
+.Cph .ptabs{display:flex;border-bottom:1px solid var(--border)}
+.Cph .ptabs span{flex:1;text-align:center;padding:12px 0;font-size:14px;color:var(--text-dim);border-bottom:2px solid transparent}
+.Cph .ptabs span.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.Cph .sum{padding:14px 16px;border-bottom:8px solid var(--panel-soft)}
+.Cph .sum .t{font-size:12px;color:var(--text-faint)}
+.Cph .sum .tot{font-size:26px;font-weight:700;margin:4px 0 12px}
+.Cph .sum .g{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px 10px;font-size:13px}
+.Cph .sum .g span{color:var(--text-faint);font-size:12px}
+.Cph .sum .g b{text-align:right;font-weight:500}
+.Cph .sum .ai{margin-top:12px;border:1px solid var(--accent);color:var(--accent);text-align:center;padding:8px;font-size:13px;font-weight:700}
+.Cph .it{padding:12px 16px;border-bottom:1px solid var(--border)}
+.Cph .it .t{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.Cph .it .k{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 10px;margin-top:8px;font-size:13px}
+.Cph .it .k span{color:var(--text-faint);font-size:12px}
+.Cph .it .k b{text-align:right;font-weight:500}
+
+/* ===== 라 Coinbase, OKX + SUIT + 꽉 찬 알약 ===== */
+.D{font-family:'SUIT'}
+.D .hd{border:0;height:68px}
+.D .hd nav{gap:6px}
+.D .hd nav span{padding:9px 16px;border-radius:999px}
+.D .hd nav .on{background:var(--text);color:var(--panel)}
+.D .body{padding:8px 32px 32px;display:grid;grid-template-columns:1fr 340px;gap:24px}
+.D .hero .lb{font-size:14px;color:var(--text-dim);font-weight:600}
+.D .hero .tot{font-size:50px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.D .hero .chg{font-size:16px;font-weight:700}
+.D .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 28px}
+.D .cat{background:var(--panel-soft);border-radius:16px;padding:14px 16px}
+.D .cat .lb{font-size:13px;font-weight:700}
+.D .cat .v{font-size:13px;margin-top:2px}
+.D .cat svg{display:block;width:100%;height:34px;margin-top:8px}
+.D .pills{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.D .pills span{padding:8px 16px;border-radius:999px;font-size:14px;font-weight:700;color:var(--text-dim)}
+.D .pills span.on{background:var(--text);color:var(--panel)}
+.D .pills .acts{margin-left:auto;display:flex;gap:8px}
+.D .pills .acts span{background:var(--panel-soft);color:var(--text)}
+.D .li{display:grid;grid-template-columns:40px 1fr 110px 150px 150px;align-items:center;gap:14px;padding:12px 4px;border-radius:14px}
+.D .li .nm b{display:block;font-size:15px;font-weight:700}
+.D .li .nm small{font-size:12px;color:var(--text-faint)}
+.D .li svg{width:110px;height:30px}
+.D .li .r{text-align:right}
+.D .li .r b{display:block;font-size:15px;font-weight:700}
+.D .li .r small{font-size:13px;font-weight:600}
+.D .li .sg{display:flex;gap:6px;justify-content:flex-end}
+.D aside .card{background:var(--panel-soft);border-radius:20px;padding:20px}
+.D aside .card+.card{margin-top:14px}
+.D aside h4{font-size:16px;font-weight:800;margin-bottom:12px}
+.D aside .ai{background:var(--text);color:var(--panel)}
+.D aside .ai p{font-size:13px;opacity:.8;line-height:1.6;margin:6px 0 14px}
+.D aside .ai span{display:inline-block;background:var(--panel);color:var(--text);border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px}
+.D aside .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.D aside .three div{background:var(--panel);border-radius:12px;padding:10px 0}
+.D aside .three b{display:block;font-size:22px;font-weight:800;color:var(--c)}
+.D aside .three span{font-size:12px;color:var(--text-dim);font-weight:600}
+.D aside .rv{display:flex;justify-content:space-between;font-size:14px;padding:6px 0}
+.Dph{font-family:'SUIT';background:var(--panel)}
+.Dph .top{display:flex;justify-content:space-between;align-items:center;padding:18px 18px 0;font-size:13px;color:var(--text-dim)}
+.Dph .top b{font-size:17px;color:var(--text)}
+.Dph .hero{padding:16px 18px}
+.Dph .hero .tot{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.Dph .hero .chg{font-size:14px;font-weight:700}
+.Dph .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 18px}
+.Dph .cat{background:var(--panel-soft);border-radius:14px;padding:10px 12px;font-size:12px;font-weight:700}
+.Dph .cat b{display:block;font-size:17px;color:var(--c)}
+.Dph .ai{margin:12px 18px 0;background:var(--text);color:var(--panel);border-radius:14px;padding:13px 16px;display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.Dph .pills{display:flex;gap:6px;padding:18px 18px 6px}
+.Dph .pills span{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--text-dim)}
+.Dph .pills span.on{background:var(--text);color:var(--panel)}
+.Dph .li{display:grid;grid-template-columns:36px minmax(0,1fr) 64px auto;align-items:center;gap:10px;padding:10px 18px}
+.Dph .li .nm b{display:block;font-size:14px;font-weight:700;word-break:break-all}
+.Dph .li .nm small{font-size:11px}
+.Dph .li svg{width:64px;height:26px}
+.Dph .li .r{text-align:right}
+.Dph .li .r b{display:block;font-size:14px;font-weight:700}
+.Dph .li .r small{font-size:12px;font-weight:600}
+.Dph .float{margin:12px 14px 16px;border-radius:999px;background:var(--panel-soft);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px;font-size:11px;font-weight:700;color:var(--text-faint);text-align:center}
+.Dph .float span{padding:6px 0;border-radius:999px}
+.Dph .float .on{background:var(--text);color:var(--panel)}
+</style>
+</head>
+<body>
+
+<section class="sec" id="ga">
+  <h2>가. 토스증권 결, 원티드 산스, 글자 칩</h2>
+  <p>흰 바탕과 테두리 없는 회색 타일, 크고 굵은 탭 제목, 오른쪽 시그널 레일. 시그널은 기호 없이 옅은 칩에 글자만. 원티드 산스는 토스 프로덕트 산스와 가장 닮은 공개 글꼴입니다.</p>
+  <div class="row"><div class="pc A" id="A"></div><div class="ph Aph" id="Aph"></div></div>
+</section>
+<section class="sec" id="na">
+  <h2>나. Npay 증권 결, 나눔스퀘어 네오, 색 점</h2>
+  <p>테두리 큰 카드에 요약과 시그널 현황, 위에 장 상태 점, 회색 상자 AI 요약, 오른쪽 레일. 시그널은 앞에 색 점을 찍은 검정 글자. 등락은 Npay 처럼 작은 ▲▼ 삼각을 숫자 앞에 둡니다. 광고 단추와 라이브 배너는 뺐습니다.</p>
+  <div class="row"><div class="pc B" id="B"></div><div class="ph Bph" id="Bph"></div></div>
+</section>
+<section class="sec" id="da">
+  <h2>다. 업비트, 코인원 결, IBM Plex Sans KR, 테두리 상자</h2>
+  <p>남색 머리줄, 칸을 세로 줄로 나눈 요약 띠, 회색 머리 촘촘한 표, 오른쪽 구성 막대. 모서리를 둥글리지 않은 거래소 화면 결. 시그널은 얇은 색 테두리 상자. 한 화면에 종목이 가장 많이 보입니다.</p>
+  <div class="row"><div class="pc C" id="C"></div><div class="ph Cph" id="Cph"></div></div>
+</section>
+<section class="sec" id="ra">
+  <h2>라. Coinbase, OKX 결, SUIT, 꽉 찬 알약</h2>
+  <p>아주 큰 총액, 검정 알약 탭, 둥근 회색 타일, 종목마다 작은 한 달 추세선, 폰은 떠 있는 둥근 아래 탭. 시그널은 색을 꽉 채운 알약. 해외 앱처럼 시원하고 큼직합니다. 추세선은 종목별 한 달 시세가 필요합니다(앱에 있는 데이터).</p>
+  <div class="row"><div class="pc D" id="D"></div><div class="ph Dph" id="Dph"></div></div>
+</section>
+
+<script>
+const H = [
+  ['TIGER 미국필라델피아반도체나스닥','TG','l1','2,000주','₩94,088','+13.6%','₩188,176,000','+₩22,581,120',35.1,6,['wt'],1],
+  ['삼성전자','삼','l2','1,500주','₩47,616','-7.4%','₩71,424,000','-₩5,713,920',13.3,10,['buy'],2],
+  ['삼성전자우','삼','l2','600주','₩105,622','+11.1%','₩63,373,200','+₩6,337,320',11.8,4,['wt'],3],
+  ['AAPL','AA','l3','30주','$1,476.67','+17.6%','₩61,364,499','+₩9,204,654',11.4,5,['sell','wt'],4],
+  ['NVDA','NV','l1','45주','$673.44','+66.7%','₩41,978,209','+₩16,791,533',7.8,6,['buy'],5],
+  ['QQQ','QQ','l4','25주','$803.33','+28.2%','₩27,819,318','+₩6,120,160',5.2,10,[],6],
+  ['KODEX 200','KO','l3','900주','₩27,812','+8.7%','₩25,030,800','+₩2,002,464',4.7,6,[],7],
+  ['도요타자동차','도','l4','300주','¥2,915','-9.1%','₩12,811,491','-₩1,281,149',2.4,4,['sell'],8],
+];
+const NAME = {buy:'매수',sell:'매도',wt:'비중 초과'};
+const c = s => s[0]=='-' ? 'down' : 'up';
+const sg = (st, a) => a.length ? a.map(k => `<span class="s ${st} ${k}">${NAME[k]}</span>`).join(' ') : '<span class="none">없음</span>';
+const tri = s => `<span class="tri">${s[0]=='-'?'▼':'▲'}</span>${s.replace(/^[+-]/,'')}`;
+const spark = (seed, up, w=110, h=30) => { let v=50, pts=[]; for(let i=0;i<24;i++){ v += Math.sin(seed*7.3+i*1.7)*6 + (up?1.2:-1.2); pts.push(v); }
+  const mn=Math.min(...pts), mx=Math.max(...pts); const d=pts.map((p,i)=>`${i?'L':'M'}${(i/23*w).toFixed(1)},${(h-2-(p-mn)/(mx-mn||1)*(h-4)).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="var(--${up?'up':'down'})" stroke-width="1.6"/></svg>`; };
+const hd = (nav=1) => `<div class="hd"><span class="logo">자산관리</span><nav><span class="on">홈</span><span>재무</span><span>리밸런싱</span><span>매크로</span></nav><span class="r">방금 받음</span></div>`;
+const tabbar = `<div class="tabbar"><span class="on"><i></i>홈</span><span><i></i>재무</span><span><i></i>리밸런싱</span><span><i></i>매크로</span><span><i></i>설정</span></div>`;
+const by = k => H.filter(h => h[10].includes(k));
+const $ = id => document.getElementById(id);
+
+/* 가 */
+$('A').innerHTML = hd() + `<div class="body"><main>
+  <div class="bigtabs"><span class="on">보유<small>15</small></span><span>관심<small>0</small></span><span>시그널<small>9</small></span></div>
+  <div class="tiles"><div class="tile"><div class="lb">총 평가금액</div><div class="v big tn">₩536,056,032</div><small class="up tn">+₩58,161,026 (+12.2%)</small></div>
+   <div class="tile"><div class="lb">현금</div><div class="v tn">₩12,400,000</div><small class="faint">평가금액의 2.3%</small></div>
+   <div class="tile"><div class="lb">다음 리뷰</div><div class="v">12월 30일</div><small class="faint">27일 남음</small></div>
+   <div class="tile"><div class="lb">오늘 시그널</div><div class="v">9종목</div><small class="faint">매수 3, 매도 4, 비중 5</small></div></div>
+  <div class="ai"><div><b>AI 포트폴리오 점검</b><span>비중, 수익, 신호를 한 번에 보고 지금 할 일을 정리합니다.</span></div><em>점검하기</em></div>
+  <div class="tools"><div><span class="chip on">평가금액순</span><span class="chip">수익률순</span><span class="chip">내 순서</span></div><div class="acts"><span>₩ $</span><span>종목 추가</span><span>종목 수정</span></div></div>
+  <table><tr><th>종목</th><th>현재가</th><th>수익률</th><th>평가금액</th><th>평가손익</th><th>비중 현재, 목표</th><th>신호</th></tr>
+  ${H.map(h=>`<tr><td><div class="nmc"><span class="lg ${h[2]}">${h[1]}</span><div><b>${h[0]}</b><small>${h[3]}</small></div></div></td><td class="tn">${h[4]}</td><td class="tn ${c(h[5])}">${h[5]}</td><td class="tn"><b>${h[6]}</b></td><td class="tn ${c(h[5])}">${h[7]}</td><td class="tn">${h[8]}%, ${h[9]}%</td><td>${sg('s1',h[10])}</td></tr>`).join('')}</table></main>
+  <aside><div class="h">오늘 시그널</div>${['buy','sell','wt'].map(k=>`<div class="grp">${NAME[k].replace(' 초과','')}</div>`+by(k).map(h=>`<div class="li"><span class="lg ${h[2]}">${h[1]}</span><div class="nm"><b>${h[0]}</b><small>비중 ${h[8]}%, 목표 ${h[9]}%</small></div><div class="r"><b class="tn">${h[4]}</b><span class="${c(h[5])}">${h[5]}</span></div></div>`).join('')).join('')}</aside></div>`;
+$('Aph').innerHTML = `<div class="top">자산관리 <small>방금 받음</small></div><div class="hero"><div class="lb">총 평가금액</div><div class="v tn">₩536,056,032</div><div class="up tn" style="font-weight:600">+₩58,161,026 (+12.2%)</div></div>
+  <div class="tiles"><div class="tile"><div class="lb">오늘 시그널</div><div class="v">매수 3, 매도 4</div></div><div class="tile"><div class="lb">다음 리뷰</div><div class="v">12월 30일</div></div></div>
+  <div class="ai"><span>AI 포트폴리오 점검</span><span>›</span></div><div class="bigtabs"><span class="on">보유</span><span>관심</span><span>시그널</span></div>
+  ${H.slice(0,6).map(h=>`<div class="li"><span class="lg ${h[2]}">${h[1]}</span><div class="nm"><b>${h[0]}</b><small>${h[3]} ${h[10].length?sg('s1',h[10]):''}</small></div><div class="r"><b class="tn">${h[6]}</b><small class="${c(h[5])}">${h[7]} (${h[5]})</small></div></div>`).join('')}${tabbar}`;
+
+/* 나 */
+$('B').innerHTML = hd() + `<div class="status"><span>국내 정규장 마감</span><span>미국 개장 전</span><span>12월 3일 장 마감 기준</span></div><div class="body"><main>
+  <div class="box"><div><div class="lb">총 평가금액</div><div class="tot tn">₩536,056,032</div><div class="chg up tn">${tri('+₩58,161,026')} (+12.2%)</div>
+   <div class="g2"><div><span>매수금액</span><b class="tn">₩477,895,006</b></div><div><span>현금</span><b class="tn">₩12,400,000</b></div><div><span>평가손익</span><b class="tn up">+₩58,161,026</b></div><div><span>보유 종목</span><b>15</b></div></div>
+   <div class="bar"><i style="flex:58"></i><i style="flex:27"></i><i style="flex:9"></i><i style="flex:6"></i></div><div class="leg"><span>미국<b>58%</b></span><span>한국<b>27%</b></span><span>일본<b>9%</b></span><span>현금<b>6%</b></span></div></div>
+   <div class="stat"><h4>시그널 현황</h4><div class="three"><div><span>매수</span><b class="buy" style="color:var(--c)">3</b></div><div><span>매도</span><b class="sell" style="color:var(--c)">4</b></div><div><span>비중</span><b class="wt" style="color:var(--c)">5</b></div></div>
+   <div class="rv">다음 리뷰, 분기마다<b>12월 30일 (27일 남음)</b></div></div></div>
+  <div class="ai"><h3><span>AI 포트폴리오 점검</span><small>11월 28일 점검, 다시 점검 ›</small></h3><div class="bx">반도체 ETF 비중이 목표보다 크게 높습니다.<br>삼성전자와 NVDA 에 매수 시그널이 켜졌고, AAPL 은 매도 시그널과 비중 초과가 함께 있습니다.</div></div>
+  <div class="tt"><span class="on">보유 종목 15</span><span>관심 0</span><span>시그널 9</span><div class="acts"><span>₩</span><span>종목 추가</span><span>종목 수정</span></div></div>
+  <table><tr><th>종목</th><th>현재가</th><th>수익률</th><th>평가금액</th><th>평가손익</th><th>비중 현재, 목표</th><th>신호</th></tr>
+  ${H.map(h=>`<tr><td><b>${h[0]}</b><small>${h[3]}</small></td><td class="tn">${h[4]}</td><td class="tn ${c(h[5])}">${tri(h[5])}</td><td class="tn"><b>${h[6]}</b></td><td class="tn ${c(h[5])}">${tri(h[7])}</td><td class="tn">${h[8]}%, ${h[9]}%</td><td>${sg('s2',h[10])}</td></tr>`).join('')}</table></main>
+  <aside><h4>오늘 할 일</h4><div class="card"><div><span>매수 시그널</span><b>3종목</b></div><div><span>비중 조절 검토</span><b>5종목</b></div><div><span>리뷰까지</span><b>27일</b></div></div>
+  <div class="rt"><span class="on">매수</span><span>매도</span><span>비중</span></div>${by('buy').concat(by('sell')).map(h=>`<div class="li"><span class="lg ${h[2]}">${h[1]}</span><span class="nm">${h[0]}</span><div class="r"><b class="tn">${h[4]}</b><small class="${c(h[5])}">${tri(h[5])}</small></div></div>`).join('')}</aside></div>`;
+$('Bph').innerHTML = `<div class="tabs"><span class="on">홈</span><span>보유</span><span>관심</span><span>시그널</span></div>
+  <div class="hero"><div class="lb">총 평가금액</div><div class="tot tn">₩536,056,032</div><div class="chg up tn">${tri('+₩58,161,026')} (+12.2%)</div>
+   <div class="bar"><i style="flex:58"></i><i style="flex:27"></i><i style="flex:9"></i><i style="flex:6"></i></div><div class="leg"><span>미국<b>58%</b></span><span>한국<b>27%</b></span><span>일본<b>9%</b></span><span>현금<b>6%</b></span></div></div>
+  <div class="sg"><div>매수<b>3</b></div><div>매도<b>4</b></div><div>비중<b>5</b></div><div>리뷰<b>D-27</b></div></div>
+  <div class="ai"><b>AI 포트폴리오 점검 ›</b>반도체 ETF 비중이 목표보다 크게 높습니다.</div><div style="height:8px"></div>
+  ${H.slice(0,5).map(h=>`<div class="li"><span class="lg ${h[2]}">${h[1]}</span><div class="nm"><b>${h[0]}</b><span>${h[10].length?sg('s2',h[10]):''}</span></div><div class="r"><b class="tn">${h[6]}</b><small class="${c(h[5])}">${tri(h[5])}</small></div></div>`).join('')}${tabbar}`;
+
+/* 다 */
+$('C').innerHTML = hd() + `<div class="wrap"><div class="strip">
+  <div><span>총 평가금액</span><b class="big tn">₩536,056,032</b></div><div><span>매수금액</span><b class="tn">₩477,895,006</b></div><div><span>평가손익</span><b class="tn up">+₩58,161,026</b></div>
+  <div><span>수익률</span><b class="tn up">+12.17%</b></div><div><span>현금</span><b class="tn">₩12,400,000</b></div><div><span>다음 리뷰</span><b>12.30 (D-27)</b></div></div>
+  <div class="mid"><div class="panel"><div class="ptabs"><span class="on">보유 종목 15</span><span>관심 종목 0</span><span>시그널 9</span><div class="acts"><i>₩</i><i>$</i><i>종목 추가</i><i>종목 수정</i></div></div>
+  <table><tr><th>종목</th><th>현재가</th><th>수익률</th><th>평가금액</th><th>평가손익</th><th>비중</th><th>목표</th><th>신호</th></tr>
+  ${H.concat(H.slice(1,4).map(h=>[...h])).map(h=>`<tr><td><b>${h[0]}</b><small>${h[3]}</small></td><td class="tn">${h[4]}</td><td class="tn ${c(h[5])}">${h[5]}</td><td class="tn">${h[6]}</td><td class="tn ${c(h[5])}">${h[7]}</td><td class="tn">${h[8]}%</td><td class="tn dim">${h[9]}%</td><td>${sg('s5',h[10])}</td></tr>`).join('')}</table></div>
+  <div class="panel side"><h4>자산 구성</h4><div class="bars"><div><span>미국</span><i class="k" style="width:100%"></i><b>58%</b></div><div><span>한국</span><i style="width:47%"></i><b>27%</b></div><div><span>일본</span><i class="j" style="width:16%"></i><b>9%</b></div><div><span>현금</span><i class="c" style="width:10%"></i><b>6%</b></div></div>
+  <h4 style="border-top:1px solid var(--border)">오늘 시그널</h4><div class="q"><span>매수</span><b class="buy" style="color:var(--c)">3종목</b></div><div class="q"><span>매도</span><b class="sell" style="color:var(--c)">4종목</b></div><div class="q"><span>비중 초과</span><b class="wt" style="color:var(--c)">5종목</b></div>
+  <div class="ai">AI 포트폴리오 점검</div></div></div></div>`;
+$('Cph').innerHTML = `<div class="top">자산관리 <small>방금 받음</small></div><div class="ptabs"><span class="on">보유</span><span>관심</span><span>시그널</span></div>
+  <div class="sum"><div class="t">총 평가금액</div><div class="tot tn">₩536,056,032</div><div class="g"><span>매수금액</span><b class="tn">₩477,895,006</b><span>평가손익</span><b class="tn up">+₩58,161,026</b><span>현금</span><b class="tn">₩12,400,000</b><span>수익률</span><b class="tn up">+12.17%</b></div><div class="ai">AI 포트폴리오 점검</div></div>
+  ${H.slice(0,4).map(h=>`<div class="it"><div class="t">${h[0]} ${sg('s5',h[10])}</div><div class="k"><span>평가손익</span><b class="${c(h[5])}">${h[7]}</b><span>수익률</span><b class="${c(h[5])}">${h[5]}</b><span>평가금액</span><b>${h[6]}</b><span>보유수량</span><b>${h[3]}</b><span>비중</span><b>${h[8]}%</b><span>목표</span><b>${h[9]}%</b></div></div>`).join('')}${tabbar}`;
+
+/* 라 */
+$('D').innerHTML = hd() + `<div class="body"><main>
+  <div class="hero"><div class="lb">총 평가금액</div><div class="tot tn">₩536,056,032</div><div class="chg up tn">+₩58,161,026 (+12.2%)</div></div>
+  <div class="cats">${[['미국 주식','+14.8%',1],['한국 주식','+6.1%',1],['일본 주식','-4.2%',0]].map(([n,v,u],i)=>`<div class="cat"><div class="lb">${n}</div><div class="v ${u?'up':'down'}">${v}</div>${spark(i+11,u,300,34)}</div>`).join('')}</div>
+  <div class="pills"><span class="on">보유 15</span><span>관심 0</span><span>시그널 9</span><div class="acts"><span>₩</span><span>종목 추가</span><span>종목 수정</span></div></div>
+  ${H.map(h=>`<div class="li"><span class="lg ${h[2]}">${h[1]}</span><div class="nm"><b>${h[0]}</b><small>${h[3]}, 비중 ${h[8]}%, 목표 ${h[9]}%</small></div>${spark(h[11],h[5][0]!='-')}<div class="sg">${h[10].length?sg('s3',h[10]):''}</div><div class="r"><b class="tn">${h[6]}</b><small class="${c(h[5])}">${h[5]}</small></div></div>`).join('')}</main>
+  <aside><div class="card ai"><h4>AI 포트폴리오 점검</h4><p>비중, 수익, 신호를 한 번에 보고 지금 할 일을 정리합니다.</p><span>점검하기</span></div>
+  <div class="card"><h4>오늘 시그널</h4><div class="three"><div class="buy"><b>3</b><span>매수</span></div><div class="sell"><b>4</b><span>매도</span></div><div class="wt"><b>5</b><span>비중</span></div></div></div>
+  <div class="card"><h4>다음 리뷰</h4><div class="rv"><span>날짜</span><b>12월 30일</b></div><div class="rv"><span>남은 날</span><b>27일</b></div><div class="rv"><span>현금</span><b class="tn">₩12,400,000</b></div></div></aside></div>`;
+$('Dph').innerHTML = `<div class="top"><b>자산관리</b><span>방금 받음</span></div><div class="hero"><div class="faint" style="font-size:13px;font-weight:600">총 평가금액</div><div class="tot tn">₩536,056,032</div><div class="chg up tn">+₩58,161,026 (+12.2%)</div></div>
+  <div class="cats"><div class="cat buy">매수<b>3</b></div><div class="cat sell">매도<b>4</b></div><div class="cat wt">비중<b>5</b></div></div>
+  <div class="ai"><span>AI 포트폴리오 점검</span><span>›</span></div><div class="pills"><span class="on">보유</span><span>관심</span><span>시그널</span></div>
+  ${H.slice(0,6).map(h=>`<div class="li"><span class="lg ${h[2]}">${h[1]}</span><div class="nm"><b>${h[0]}</b>${h[10].length?sg('s3',h[10]):`<small class="faint">${h[3]}</small>`}</div>${spark(h[11],h[5][0]!='-',64,26)}<div class="r"><b class="tn">${h[6]}</b><small class="${c(h[5])}">${h[5]}</small></div></div>`).join('')}
+  <div class="float"><span class="on">홈</span><span>재무</span><span>리밸런싱</span><span>매크로</span><span>설정</span></div>`;
+</script>
+</body>
+</html>
