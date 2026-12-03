@@ -418,6 +418,13 @@ function measure(opts) {
     }
   }
 
+  // 6-1. 글꼴 (디자인 6차 완료 조건 1) — 본문 계산 글꼴의 첫 이름이 Wanted Sans 이고, 그 글꼴 하나 이상이 불러온 상태.
+  //      document.fonts.check() 는 글꼴이 없어도 참이라 쓰지 않는다
+  const firstFamily = getComputedStyle(document.body).fontFamily.split(',')[0].replace(/['"]/g, '').trim()
+  const wantedLoaded = [...document.fonts].some((f) => f.family.replace(/['"]/g, '') === 'Wanted Sans' && f.status === 'loaded')
+  if (firstFamily !== 'Wanted Sans' || !wantedLoaded)
+    out.push({ check: 'font-missing', where: 'document', text: '', first: firstFamily, loaded: wantedLoaded })
+
   // 6-3. 12px 미만 글자 (디자인 6차 완료 조건 3) — 차트 안 글자는 뺀다
   for (const el of textEls) {
     if (el.closest('.chart, .chart-box, .tv-lightweight-charts')) continue
@@ -564,7 +571,7 @@ function measure(opts) {
 
 /* ---------- 실행 ---------- */
 
-const CHECKS = ['page-overflow', 'clipped', 'orphan', 'num-split', 'folded3', 'folded2-360', 'touch', 'contrast', 'console', 'cond-missing', 'nowrap-split', 'sticky-left', 'fake-button', 'quiet-target', 'color-unread', 'tnum-width', 'text-overlap', 'focus-ring', 'input-font', 'font-small']
+const CHECKS = ['page-overflow', 'clipped', 'orphan', 'num-split', 'folded3', 'folded2-360', 'touch', 'contrast', 'console', 'cond-missing', 'nowrap-split', 'sticky-left', 'fake-button', 'quiet-target', 'color-unread', 'tnum-width', 'text-overlap', 'focus-ring', 'input-font', 'font-small', 'font-missing']
 
 const XCOND = {
   key: 'audit_extra_condition',
