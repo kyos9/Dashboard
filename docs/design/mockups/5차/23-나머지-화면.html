@@ -270,6 +270,11 @@ th.l,td.l{text-align:left}
   <p>⑤ 는 긴 금액이 굵고 정작 할 일(주문 수량)이 작은 색 글자라 눈에 안 들어왔습니다. 이번에는 유아이볼 한도가 그대로 막혀 있고 찐망고에는 주문 목록 같은 화면이 없어, 앞서 실제로 본 토스증권 "내 투자"(오른쪽 두 줄: 굵은 위, 색 아래)와 코인원 보유자산(이름표 칸 2x2)을 바탕으로 세 가지를 그렸습니다. 가는 수량을 크게, 나는 칸으로 나눠, 다는 지금 앱 홈 보유 표의 현재, 목표 막대 둘(주인 고름)로.</p>
   <div class="phs"><div class="ph" id="RA"></div><div class="ph" id="RB"></div><div class="ph" id="RC"></div></div>
 </section>
+<section class="sec" id="rpc">
+  <h2>⑦ 리밸런싱 PC (주인 고름: 막대 + 금액 강조)</h2>
+  <p>폰 다와 같은 규칙. 비중 칸은 홈 보유 표처럼 현재, 목표 막대 둘. 주문은 금액을 굵은 색 숫자로, 주식 수는 아래 회색 덧붙임. 차이 칸은 막대가 보여 줘서 뺐습니다.</p>
+  <div class="pc" id="RP"></div>
+</section>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -389,8 +394,25 @@ $('RB').innerHTML = rtop('나') + RX.map(r=>`<div style="padding:14px 0;border-b
 /* 다: 지금 앱 홈 보유 표의 비중 막대(WeightBars)와 같은 꼴 — 현재(강조색), 목표(흐린 회색) 막대 둘, 왼쪽 이름표, 오른쪽 숫자. 길이는 가장 큰 비중 기준. 허용 폭 밖이면 현재 숫자가 비중 초과 색 */
 const top2 = Math.max(...RX.map(r=>r[3]));
 const wb = (lab,v,cls,out) => `<span class="t-cap">${lab}</span><span style="position:relative;height:7px;border-radius:99px;background:var(--panel-soft);overflow:hidden"><i style="position:absolute;left:0;top:0;bottom:0;border-radius:99px;width:${v/top2*100}%;background:var(${cls})"></i></span><span class="t-body b tn" style="text-align:right;${out?'color:var(--signal-weight)':''}">${v}${U('%')}</span>`;
-$('RC').innerHTML = rtop('다') + RX.map(r=>`<div style="padding:14px 0;border-bottom:1px solid var(--border)"><div style="display:flex;align-items:center;gap:12px"><span class="lg ${r[1]}">${r[0]}</span><span class="t-body b" style="flex:1;min-width:0">${r[2]}</span><div class="r tn" style="text-align:right;white-space:nowrap"><div class="n-md ${c(r[5])}">${qty(r[5])}</div><div class="t-sub">${won('₩'+r[6].slice(1))}</div></div></div>
+$('RC').innerHTML = rtop('다') + RX.map(r=>`<div style="padding:14px 0;border-bottom:1px solid var(--border)"><div style="display:flex;align-items:center;gap:12px"><span class="lg ${r[1]}">${r[0]}</span><span class="t-body b" style="flex:1;min-width:0">${r[2]}</span><div class="r tn" style="text-align:right;white-space:nowrap"><div class="n-md ${c(r[5])}">${won(r[5][0]+'₩'+r[6].slice(1))}</div><div class="t-sub">${r[5].replace('-','').replace('+','')} ${r[5][0]=='-'?'매도':'매수'}</div></div></div>
  <div style="display:grid;grid-template-columns:auto minmax(64px,1fr) 56px;align-items:center;gap:4px 10px;margin:10px 0 0 48px">${wb('현재',r[3],'--accent',Math.abs(r[3]-r[4])>5)}${wb('목표',r[4],'--text-faint',0)}</div></div>`).join('') + `<div class="t-sub mt14">막대 길이는 가장 큰 비중(35.1%)을 끝으로. 허용 폭 밖이면 현재 숫자가 비중 초과 색.</div></div>${tabbar('리밸런싱')}`;
+
+/* ⑦ 리밸런싱 PC */
+const PS=[['TG','l1','TIGER 미국필라델피아반도체나스닥','지수',35.1,6,'-1,658주','₩156,012,638','없음'],['삼','l2','삼성전자우','알파',11.8,4,'-396주','₩41,930,959','있음'],['AA','l3','AAPL','알파',11.4,5,'-16주','₩34,561,697','있음'],['삼','l2','삼성전자','알파',13.3,10,'-374주','₩17,818,397','있음']];
+const PB=[['VO','l4','VOO','지수',1.1,18,'+602주','₩90,478,872','있음'],['QQ','l4','QQQ','지수',5.2,10,'+23주','₩25,786,285','있음'],['SC','l3','SCHD','지수',1.5,6,'+367주','₩24,244,451','있음']];
+const ptop = 35.1;
+const pwb = (lab,v,cls,out) => `<span class="t-cap">${lab}</span><span style="position:relative;height:7px;border-radius:99px;background:var(--panel-soft);overflow:hidden"><i style="position:absolute;left:0;top:0;bottom:0;border-radius:99px;width:${v/ptop*100}%;background:var(${cls})"></i></span><span class="t-body b tn" style="text-align:right;${out?'color:var(--signal-weight)':''}">${v}${U('%')}</span>`;
+const prow = r => `<tr class="tn t-body"><td><div class="nmc"><span class="lg ${r[1]}">${r[0]}</span><div><b>${r[2]}</b><span class="t-sub">${r[3]}</span></div></div></td>
+ <td style="width:300px"><div style="display:grid;grid-template-columns:auto minmax(80px,1fr) 64px;align-items:center;gap:4px 10px">${pwb('현재',r[4],'--accent',Math.abs(r[4]-r[5])>5)}${pwb('목표',r[5],'--text-faint',0)}</div></td>
+ <td><div class="n-md ${c(r[6])}">${won(r[6][0]+r[7])}</div><div class="t-sub">${r[6].replace(/[+-]/,'')} ${r[6][0]=='-'?'매도':'매수'}</div></td>
+ <td class="l" style="padding-left:24px">${r[8]=='있음'?'<span class="dot sell">있음</span>':'<span class="none">없음</span>'}</td><td><span class="btn">거래 입력</span></td></tr>`;
+$('RP').innerHTML = hd('리밸런싱') + `<div class="wrap"><div class="ptitle"><div class="l"><span class="t-page">리밸런싱</span><span class="t-sub">다음 리뷰 12월 30일, 27일 남음</span></div><div class="acts"><span class="btn">목표 수정</span><span class="btn">리뷰 기록</span><span class="btn">설정</span></div></div>
+ <div class="rsum"><div><div class="t-cap">전체 자금, 현금 포함</div><div class="n-lg tn mt8">${won('₩536,056,032')}</div></div><div><div class="t-cap">매도 6종목</div><div class="n-lg tn mt8 down">${won('-₩269,045,651')}</div></div><div><div class="t-cap">매수 9종목</div><div class="n-lg tn mt8 up">${won('+₩215,440,047')}</div></div>
+  <div><div class="t-cap">목표 합계</div><div class="n-lg tn mt8">90.0${U('%')}</div><div class="t-sub">10.0%p 비어 있음</div></div><div><div class="t-cap">이번에 새로 넣을 돈</div><div class="inp"><span class="box2 t-body tn">0</span><span class="t-sub">원</span></div><div class="t-sub mt8">팔지 않고 새 돈만 나누기 꺼짐</div></div></div>
+ <table class="mt24"><tr class="t-cap"><th style="padding-left:48px">종목</th><th class="l">비중</th><th>주문 금액</th><th class="l" style="padding-left:24px">이번 분기 매도 시그널</th><th></th></tr>
+ <tr class="grph"><td colspan="5"><span class="dot sell" style="font-size:17px;font-weight:700">매도 6종목</span></td></tr>${PS.map(prow).join('')}
+ <tr class="grph"><td colspan="5"><span class="dot buy" style="font-size:17px;font-weight:700">매수 9종목</span></td></tr>${PB.map(prow).join('')}</table>
+ <div class="t-sub mt14">막대 길이는 가장 큰 비중(35.1%)을 끝으로. 허용 폭 밖이면 현재 숫자가 비중 초과 색.</div></div>`;
 </script>
 </body>
 </html>
