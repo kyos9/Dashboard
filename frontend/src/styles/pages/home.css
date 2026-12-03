@@ -376,11 +376,14 @@ button.badge-btn:hover:not(:disabled) {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--border-strong);
+  /* 디자인 6차: 못 채운 조건은 빈 고리(조건 점 .cmark 와 같은 문법) */
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--text-faint);
 }
 
 .cond-dots i.on {
   background: var(--signal-buy);
+  box-shadow: none;
 }
 
 .cond-dots small {

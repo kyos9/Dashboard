@@ -361,7 +361,7 @@ export function SettingsPage() {
                 )}
                 {row(
                   '상승 색',
-                  '가격, 수익률, 평가손익에 씁니다. 시그널은 모양(▲ ▼ ◆)이 같이 붙습니다.',
+                  '가격, 수익률, 평가손익에 씁니다. 시그널은 색 점 옆에 글자가 같이 붙습니다.',
                   <div className="set-inline">
                     <div className="seg set-seg" role="group" aria-label="상승 색">
                       {RISE_CHOICES.map((r) => (

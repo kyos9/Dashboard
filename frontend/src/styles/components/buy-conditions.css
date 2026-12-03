@@ -1,22 +1,27 @@
 /* ---------- 매수 조건 표시 (지표 칸에 붙는다) ---------- */
 
-/* 조건 점 (디자인 5차 — ✓ · ? 글자 대신). 채운 점은 둘레 글자색을 따른다 */
+/* 조건 점 (디자인 5차 — ✓ · ? 글자 대신). 맞음 = 채운 점(둘레 글자색), 안 맞음 = 빈 고리, 판정 불가 = 점선 고리.
+   디자인 6차: 안 맞음을 회색 채운 점에서 빈 고리로(목업 22). 고리 선은 흐린 글자색 — 바탕과 3:1 이상(두 테마).
+   읽어 주기는 옆 글자 · aria-label 의 "충족 / 미충족 / 판정 불가" 가 맡는다 */
 .cmark {
   display: inline-block;
   flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--border-strong);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--text-faint);
   vertical-align: middle;
 }
 
 .cmark.on {
   background: currentColor;
+  box-shadow: none;
 }
 
 .cmark.unknown {
   background: transparent;
+  box-shadow: none;
   border: 1.5px dashed var(--text-faint);
 }
 
