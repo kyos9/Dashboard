@@ -5,7 +5,7 @@
  * 합계가 어긋날 수 없다. 여기서 하는 일은 **줄 세우기·신호 모으기·말 만들기**뿐이다.
  */
 import type { Currency, DashboardCard, FxInfo, RebalanceRow } from '../types'
-import { trafficLight } from './display'
+import { shownZero, trafficLight } from './display'
 
 /** 한 종목 — 리밸런싱 행(돈)과 대시보드 카드(시세·시그널)를 티커로 붙인 것 */
 export interface PortfolioItem {
@@ -200,9 +200,10 @@ export function savePnlCurrency(choice: PnlCurrency) {
 
 /* ---------- 말 ---------- */
 
-/** 오르면 up, 내리면 down — 색은 CSS 가 정한다 */
-export function tone(value: number | null | undefined): string {
-  if (value === null || value === undefined || value === 0 || Number.isNaN(value)) return ''
+/** 오르면 up, 내리면 down — 색은 CSS 가 정한다.
+ *  `digits` 는 옆에 보이는 글의 자릿수 — 그 자릿수로 0 이면 색을 칠하지 않는다(−0.004 를 "0.00%" 로 보이면 색 없음, 디자인 6차 5a) */
+export function tone(value: number | null | undefined, digits: number): string {
+  if (value === null || value === undefined || Number.isNaN(value) || shownZero(value, digits)) return ''
   return value > 0 ? 'up' : 'down'
 }
 

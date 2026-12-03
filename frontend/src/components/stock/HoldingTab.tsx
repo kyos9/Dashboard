@@ -145,7 +145,7 @@ export function HoldingTab({
               </div>
               <div>
                 <dt>수익률</dt>
-                <dd className={`mono ${tone(row.shown_return_pct ?? row.return_pct)}`}>
+                <dd className={`mono ${tone(row.shown_return_pct ?? row.return_pct, 1)}`}>
                   {row.avg_cost === null ? <span className="hint">평단가 없음</span> : signed(row.shown_return_pct ?? row.return_pct, 1, '%')}
                   {row.avg_cost !== null && (
                     <span className="detail-kv-sub">{signedAmount(row.shown_pnl ?? row.unrealized_pnl, row.shown_currency ?? row.currency)}</span>

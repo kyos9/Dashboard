@@ -24,7 +24,7 @@ function dayLabel(iso: string | null | undefined): string | null {
 function Change({ label, value }: { label: string; value: number | null }) {
   return (
     <small>
-      <em>{label}</em> <span className={tone(value)}>{signed(value, 1, '%')}</span>
+      <em>{label}</em> <span className={tone(value, 1)}>{signed(value, 1, '%')}</span>
     </small>
   )
 }

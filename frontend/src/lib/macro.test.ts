@@ -38,8 +38,14 @@ describe('변화폭', () => {
     expect(macroChange(-5.1, 'level')).toBe('−5.1')
   })
 
-  it('변화가 없으면 ±로 적는다 — 빈칸이면 "못 받았다"로 읽힌다', () => {
-    expect(macroChange(0, 'percent')).toBe('±0.00%p')
+  it('변화가 없으면 부호 없이 0 을 적는다 — 빈칸이면 "못 받았다"로 읽힌다 (디자인 6차 5a: "±" 대신)', () => {
+    expect(macroChange(0, 'percent')).toBe('0.00%p')
+  })
+
+  it('보이는 자릿수로 0 이면 부호 없이 — "−0.0" 은 내렸다로 읽힌다 (디자인 6차 5a)', () => {
+    expect(macroChange(-0.004, 'percent')).toBe('0.00%p')
+    expect(macroChange(-0.04, 'level')).toBe('0.0')
+    expect(macroChange(0.04, 'level')).toBe('0.0')
   })
 
   it('직전 값이 없으면 아무것도 안 붙인다', () => {

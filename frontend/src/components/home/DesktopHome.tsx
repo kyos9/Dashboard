@@ -10,7 +10,7 @@ import { AddStockDialog } from './AddStockDialog'
 import { SignalPanel } from './SignalPanel'
 import { HeldList, SignalList, WatchList, type EditControls } from './PhoneLists'
 import { useNarrow } from '../../lib/narrow'
-import { amount, avgPrice, num, price, qty, REVIEW_PERIOD_LABEL, rowLabel, savedStocksText, signed, signedAmount, stockLabel } from '../../lib/display'
+import { amount, avgPrice, currencyMeta, num, price, qty, REVIEW_PERIOD_LABEL, rowLabel, savedStocksText, signed, signedAmount, stockLabel } from '../../lib/display'
 import {
   joinItems,
   loadPnlCurrency,
@@ -193,7 +193,7 @@ function Summary({ current, narrow }: { current: RebalanceCurrent; narrow: boole
           )}
         </div>
         <div className="home-sum-big summary-num">{amount(current.total_value_base, base)}</div>
-        <div className={`home-sum-pnl summary-num ${tone(pnl)}`}>
+        <div className={`home-sum-pnl summary-num ${tone(pnl, currencyMeta(base).amountDigits)}`}>
           {pnl === null ? (
             <span className="hint">평단가를 적으면 손익이 나옵니다</span>
           ) : (
@@ -580,11 +580,11 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
                 <b className="mono">{price(row.last_close, row.currency)}</b>
                 <span className="cell-sub mono">{row.avg_cost === null ? '평단가 없음' : avgPrice(row.avg_cost, row.currency)}</span>
               </td>
-              <td className={`mono ${tone(ret)}`}>{row.avg_cost === null ? '—' : signed(ret, 1, '%')}</td>
+              <td className={`mono ${tone(ret, 1)}`}>{row.avg_cost === null ? '—' : signed(ret, 1, '%')}</td>
               <td title={row.currency === base ? undefined : `현지 ${amount(row.current_value, row.currency)}`}>
                 <b className="mono">{amount(row.current_value_base, base)}</b>
               </td>
-              <td className={`mono ${tone(pnl.value)}`}>{signedAmount(pnl.value, pnl.currency)}</td>
+              <td className={`mono ${tone(pnl.value, currencyMeta(pnl.currency).amountDigits)}`}>{signedAmount(pnl.value, pnl.currency)}</td>
               <td>
                 <WeightBars row={row} top={weightTop} />
               </td>
@@ -625,7 +625,7 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
               <td>
                 <b className="mono">{price(row.last_close, row.currency)}</b>
               </td>
-              <td className={`mono ${tone(row.change_pct ?? null)}`}>{signed(row.change_pct ?? null, 2, '%')}</td>
+              <td className={`mono ${tone(row.change_pct ?? null, 2)}`}>{signed(row.change_pct ?? null, 2, '%')}</td>
               <td>
                 {conds.length > 0 ? (
                   <span className="cond-dots" aria-label={`매수 조건 ${conds.length}개 중 ${metCount}개`}>

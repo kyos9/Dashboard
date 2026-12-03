@@ -29,6 +29,7 @@ import {
   stockLabel,
 } from '../lib/display'
 import { fxFromInput, fxToInput, fxUnitLabel } from '../lib/fxInput'
+import { tone } from '../lib/portfolio'
 import { useMedia, useNarrow } from '../lib/narrow'
 import {
   buildOrderPlan,
@@ -420,6 +421,7 @@ function SnapshotList({
         const base = snapshot.base_currency
         const previous = snapshots[index + 1]
         // 기준통화가 다르면 금액을 나란히 빼는 게 뜻이 없다
+        // 색은 홈 · 종목과 같은 규칙 — 보이는 자릿수로 0 이면 칠하지 않는다 (디자인 6차 5a)
         const change =
           previous && previous.base_currency === base
             ? snapshot.total_value_base - previous.total_value_base
@@ -431,7 +433,7 @@ function SnapshotList({
               <span className="mono">{snapshot.taken_at.slice(0, 10)}</span>
               <span className="snapshot-total">{amount(snapshot.total_value_base, base)}</span>
               {change !== null && (
-                <span className={`metric-note ${change > 0 ? 'up' : change < 0 ? 'down' : ''}`}>
+                <span className={`metric-note ${tone(change, CURRENCY_META[base].amountDigits)}`}>
                   직전 대비 {signedAmount(change, base)}
                 </span>
               )}

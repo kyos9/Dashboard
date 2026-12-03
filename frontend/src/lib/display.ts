@@ -57,16 +57,29 @@ export function currencyMeta(currency: Currency | null | undefined): CurrencyMet
   return CURRENCY_META[currency ?? 'USD'] ?? CURRENCY_META.USD
 }
 
-/* ---------- 숫자 포맷 ---------- */
+/* ---------- 숫자 포맷 ----------
+   디자인 6차 5a (주인 Q1 나): 빼기 글자는 하이픈(-)이 아니라 빼기(−) 하나. 화면에 보일 자릿수로 반올림해 0 이면
+   부호도 오름 · 내림 색도 붙이지 않는다 — "−0.00%" 는 내렸다로, "0.00% 인데 파랑"은 움직였다로 읽혔다. */
+
+/** 화면에 보이는 빼기 글자 */
+export const MINUS = '−'
+
+/** 이 자릿수로 적으면 0 으로 보이나 — 예 −0.004 를 2자리로 적으면 "0.00" (부호 · 색을 붙이지 않는다) */
+export function shownZero(value: number, digits: number): boolean {
+  return !/[1-9]/.test(Math.abs(value).toFixed(digits))
+}
 
 export function num(value: number | null | undefined, digits = 2): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  return value.toLocaleString('ko-KR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  const body = Math.abs(value).toLocaleString('ko-KR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  return value < 0 && /[1-9]/.test(body) ? `${MINUS}${body}` : body
 }
 
 export function signed(value: number | null | undefined, digits = 2, suffix = ''): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  return `${value > 0 ? '+' : ''}${num(value, digits)}${suffix}`
+  const body = num(Math.abs(value), digits)
+  const sign = !/[1-9]/.test(body) ? '' : value > 0 ? '+' : MINUS
+  return `${sign}${body}${suffix}`
 }
 
 /** 종목 가격 — 원화는 정수, 달러는 센트까지 */
@@ -111,17 +124,22 @@ export function amount(value: number | null | undefined, currency: Currency): st
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
   if (amountsHidden) return HIDDEN_TEXT
   const { symbol, amountDigits } = currencyMeta(currency)
-  return `${symbol}${value.toLocaleString('ko-KR', {
+  const body = Math.abs(value).toLocaleString('ko-KR', {
     minimumFractionDigits: amountDigits,
     maximumFractionDigits: amountDigits,
-  })}`
+  })
+  // 빼기는 기호 앞에 − 로 — "₩-5,000" 이 아니라 "−₩5,000", 보이는 자릿수로 0 이면 부호 없이 (디자인 6차 5a)
+  return `${value < 0 && /[1-9]/.test(body) ? MINUS : ''}${symbol}${body}`
 }
 
 /** 부호를 붙인 금액 — 조정 필요금액처럼 방향이 중요한 자리에 쓴다 */
 export function signedAmount(value: number | null | undefined, currency: Currency): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
   if (amountsHidden) return HIDDEN_TEXT
-  return `${value > 0 ? '+' : value < 0 ? '−' : ''}${amount(Math.abs(value), currency)}`
+  const body = amount(Math.abs(value), currency)
+  // 보이는 자릿수로 0 이면 부호 없이 — 원화 −0.4 는 "₩0" (디자인 6차 5a)
+  const sign = !/[1-9]/.test(body) ? '' : value > 0 ? '+' : MINUS
+  return `${sign}${body}`
 }
 
 /** 보유수량처럼 소수가 길어질 수 있는 값을 읽기 좋게 자른다 */
@@ -209,8 +227,9 @@ export function readAdx(v: number | null, trend: number = LEGACY_SIGNAL_RULES.th
 export function readDi(plus: number | null, minus: number | null): Reading {
   if (plus === null || minus === null) return { tone: 'grey', note: '데이터 없음' }
   const gap = plus - minus
-  if (gap > 0) return { tone: 'up', note: `강세 우위 +${num(gap, 1)}` }
-  if (gap < 0) return { tone: 'down', note: `약세 우위 ${num(gap, 1)}` }
+  // 부호는 signed 가 붙인다 — 보이는 자릿수로 0 이면 "+0.0" 대신 "0.0" (디자인 6차 5a)
+  if (gap > 0) return { tone: 'up', note: `강세 우위 ${signed(gap, 1)}` }
+  if (gap < 0) return { tone: 'down', note: `약세 우위 ${signed(gap, 1)}` }
   return { tone: 'grey', note: '방향 중립' }
 }
 
@@ -287,7 +306,7 @@ export function trafficLight(card: DashboardCard, rules: SignalRules = LEGACY_SI
 export interface ReasonBadge {
   label: string
   desc: string
-  /** 비중조절(과중·미달)이면 ◆ — 정기 리뷰는 모든 종목에 걸리는 날짜라 모양을 붙이지 않는다 */
+  /** 비중조절(과중·미달)이면 비중 색 점(`SignalShape` rebalance) — 정기 리뷰는 모든 종목에 걸리는 날짜라 점을 붙이지 않는다 */
   rebalance: boolean
 }
 
@@ -322,7 +341,7 @@ export function reasonBadge(reason: string): ReasonBadge {
 // 조건 목록·문구·기준값은 서버 규칙에서 온다 (`lib/signalRules.ts`, 0.41.0). 옛 서버면 0.40.0 의 규칙.
 
 /** 조건 충족 여부를 점(CSS .cmark)과 말로. null은 "판정 불가"이지 "미충족"이 아니다.
-   디자인 5차: ✓ · ? 글자 대신 점 — 채운 점(충족), 흐린 점(미충족), 점선 고리(판정 불가) */
+   디자인 5차: ✓ · ? 글자 대신 점. 디자인 6차: 채운 점(충족), 빈 고리(미충족), 점선 고리(판정 불가) */
 export type MarkTone = 'on' | 'off' | 'unknown'
 export function conditionMark(met: boolean | null | undefined): { tone: MarkTone; word: string } {
   if (met === true) return { tone: 'on', word: '충족' }

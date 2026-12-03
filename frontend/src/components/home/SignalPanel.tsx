@@ -141,7 +141,7 @@ export function SignalPanel({ items, selected, onSelect, onOpen }: Props) {
                   <b>{labelOf(it)}</b>
                   <small>
                     {price(it.row.last_close, it.row.currency)}{' '}
-                    <span className={tone(it.row.change_pct ?? null)}>{signed(it.row.change_pct ?? null, 2, '%')}</span>
+                    <span className={tone(it.row.change_pct ?? null, 2)}>{signed(it.row.change_pct ?? null, 2, '%')}</span>
                   </small>
                 </span>
                 <SignalBadges signals={signalsOf(it)} />

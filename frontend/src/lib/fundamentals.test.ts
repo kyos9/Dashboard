@@ -32,7 +32,7 @@ describe('재무 숫자', () => {
     expect(metricValue(metric('per'), 'USD')).toBe('28.1배')
     expect(metricValue(metric('pbr'), 'USD')).toBe('4.70배')
     expect(metricValue(metric('dividend_yield'), 'USD')).toBe('0.34%')
-    expect(metricValue(metric('operating_income_yoy'), 'USD')).toBe('-3.2%')
+    expect(metricValue(metric('operating_income_yoy'), 'USD')).toBe('−3.2%')
     expect(metricValue(metric('revenue_yoy'), 'USD')).toBe('+24.6%')
     expect(metricValue(metric('fcf'), 'USD')).toBe('—')
     expect(metricValue({ ...metric('per'), value: null, note: '적자' }, 'USD')).toBe('적자')

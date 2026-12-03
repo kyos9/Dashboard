@@ -84,9 +84,30 @@ describe('숫자 표기', () => {
     expect(num(null)).toBe('—')
   })
 
-  it('부호와 단위를 붙인다', () => {
+  it('부호와 단위를 붙인다 — 빼기는 하이픈이 아니라 − (디자인 6차 5a)', () => {
     expect(signed(4.2, 2, '%')).toBe('+4.20%')
-    expect(signed(-4.2, 2, '%')).toBe('-4.20%')
+    expect(signed(-4.2, 2, '%')).toBe('−4.20%')
+  })
+
+  it('빼기 글자는 − 하나 — num 도 하이픈을 쓰지 않는다 (디자인 6차 5a)', () => {
+    expect(num(-1234.5, 1)).toBe('−1,234.5')
+    expect(readDi(20, 21.2).note).toBe('약세 우위 −1.2')
+    expect(readDi(21.2, 20).note).toBe('강세 우위 +1.2')
+    expect(readDi(20.04, 20).note).toBe('강세 우위 0.0')
+  })
+
+  it('보이는 자릿수로 0 이면 부호를 붙이지 않는다 — "−0.00%" 는 내렸다로 읽힌다 (디자인 6차 5a)', () => {
+    expect(signed(-0.004, 2, '%')).toBe('0.00%')
+    expect(signed(0.004, 2, '%')).toBe('0.00%')
+    expect(signed(0, 1, '%')).toBe('0.0%')
+    expect(signed(-0.006, 2, '%')).toBe('−0.01%')
+    expect(num(-0.001, 2)).toBe('0.00')
+    expect(signedAmount(-0.4, 'KRW')).toBe('₩0')
+    expect(signedAmount(0.004, 'USD')).toBe('$0.00')
+    expect(signedAmount(-1, 'KRW')).toBe('−₩1')
+    expect(signedAmount(2.5, 'USD')).toBe('+$2.50')
+    expect(amount(-5000, 'KRW')).toBe('−₩5,000')
+    expect(amount(-0.4, 'KRW')).toBe('₩0')
   })
 })
 

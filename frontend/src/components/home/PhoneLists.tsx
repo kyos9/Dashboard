@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Icon } from '../icons/Icon'
 import { SignalShape, type ShapeKind } from '../SignalShape'
-import { amount, num, price, qty, rowLabel, signed, signedAmount, stockLabel } from '../../lib/display'
+import { amount, currencyMeta, num, price, qty, rowLabel, signed, signedAmount, stockLabel } from '../../lib/display'
 import { pnlIn, signalsOf, tone, type PnlCurrency, type PortfolioItem, type SignalKind } from '../../lib/portfolio'
 import { cardConditions } from '../../lib/signalRules'
 import type { Currency, FxInfo } from '../../types'
@@ -124,7 +124,7 @@ export function HeldList({
             </span>
             <span className="pl-line">
               <span className="pl-sub mono">{qty(row.quantity)}주</span>
-              <span className={`pl-pnl mono ${tone(pnl.value)}`}>
+              <span className={`pl-pnl mono ${tone(pnl.value, currencyMeta(pnl.currency).amountDigits)}`}>
                 {row.avg_cost === null ? (
                   <span className="faint">평단가 없음</span>
                 ) : (
@@ -162,7 +162,7 @@ export function WatchList({ items, edit, onOpen }: { items: PortfolioItem[]; edi
             </span>
             <span className="pl-line">
               <span className="pl-sub">{conds.length > 0 ? `매수 조건 ${met}/${conds.length}` : '지표 없음'}</span>
-              <span className={`pl-pnl mono ${tone(row.change_pct ?? null)}`}>{signed(row.change_pct ?? null, 2, '%')}</span>
+              <span className={`pl-pnl mono ${tone(row.change_pct ?? null, 2)}`}>{signed(row.change_pct ?? null, 2, '%')}</span>
             </span>
             {signalsOf(item).length > 0 && (
               <span className="pl-line pl-third">
@@ -226,7 +226,7 @@ export function SignalList({ items, onOpen }: { items: PortfolioItem[]; onOpen: 
                 </span>
                 <span className="pl-line">
                   <Marks item={item} />
-                  <span className={`pl-pnl mono ${tone(item.row.change_pct ?? null)}`}>{signed(item.row.change_pct ?? null, 2, '%')}</span>
+                  <span className={`pl-pnl mono ${tone(item.row.change_pct ?? null, 2)}`}>{signed(item.row.change_pct ?? null, 2, '%')}</span>
                 </span>
               </span>
             </button>

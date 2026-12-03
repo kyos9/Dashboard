@@ -41,7 +41,8 @@ export function macroChange(change: number | null | undefined, unit: string): st
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   })
-  const sign = change > 0 ? '+' : change < 0 ? '−' : '±'
+  // 보이는 자릿수로 0 이면 부호 없이 — "±0.00%p" · "−0.0" 대신 "0.00%p" · "0.0" (디자인 6차 5a)
+  const sign = !/[1-9]/.test(body) ? '' : change > 0 ? '+' : '−'
   return `${sign}${body}${unit === 'percent' ? '%p' : ''}`
 }
 

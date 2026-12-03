@@ -3,7 +3,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { FxInfo, FxQuote, RebalanceRow } from '../types'
-import { convertAmount, loadPnlCurrency, pnlCurrencyOptions, pnlIn, savePnlCurrency } from './portfolio'
+import { convertAmount, loadPnlCurrency, pnlCurrencyOptions, pnlIn, savePnlCurrency, tone } from './portfolio'
 
 function quote(currency: 'USD' | 'JPY', krw_rate: number): FxQuote {
   return { currency, krw_rate, source: 'stored', updated_at: null, is_estimate: false }
@@ -92,5 +92,28 @@ describe('기억', () => {
     expect(loadPnlCurrency()).toBe('USD')
     localStorage.setItem('dashboard.pnl-currency', 'EUR')
     expect(loadPnlCurrency()).toBe('local')
+  })
+})
+
+describe('오르내림 색 tone — 보이는 자릿수로 정한다 (디자인 6차 5a)', () => {
+  it('보이는 글이 0 이면 색을 칠하지 않는다 — "0.00% 인데 파랑"을 막는다', () => {
+    expect(tone(-0.004, 2)).toBe('')
+    expect(tone(0.004, 2)).toBe('')
+    expect(tone(0.04, 1)).toBe('')
+    expect(tone(-0.4, 0)).toBe('')
+    expect(tone(0, 2)).toBe('')
+  })
+
+  it('보이는 글이 0 이 아니면 부호대로 up / down', () => {
+    expect(tone(-0.006, 2)).toBe('down')
+    expect(tone(0.06, 1)).toBe('up')
+    expect(tone(-0.6, 0)).toBe('down')
+    expect(tone(1234, 0)).toBe('up')
+  })
+
+  it('값이 없으면 색 없음', () => {
+    expect(tone(null, 2)).toBe('')
+    expect(tone(undefined, 2)).toBe('')
+    expect(tone(Number.NaN, 2)).toBe('')
   })
 })

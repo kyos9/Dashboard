@@ -268,7 +268,7 @@ export function StockDetail({ ticker, name, card, initialTab = 'chart', lead, tr
         {card && ind?.close != null && (
           <p className="stock-hero-price">
             <span className="stock-hero-close mono">{price(ind?.close ?? null, card.currency)}</span>
-            <span className={`stock-hero-change mono ${toneOf(change)}`}>{signed(change, 2, '%')}</span>
+            <span className={`stock-hero-change mono ${toneOf(change, 2)}`}>{signed(change, 2, '%')}</span>
             {ind?.date && <span className="hint nowrap">{ind.date} 종가</span>}
           </p>
         )}
