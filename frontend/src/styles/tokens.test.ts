@@ -89,3 +89,80 @@ describe('색표 (tokens.css)', () => {
     for (const n of names) for (const bg of [val('bg'), val('panel'), val('panel-soft')]) expect(ratio(val(n), bg)).toBeGreaterThanOrEqual(4.5)
   })
 })
+
+/*
+ * 글씨 단계 지키기 — 디자인 6차 묶음 1 준비 커밋(plan.md 2-2 "1 준비"). 화면을 옮기기 전에 먼저 건다.
+ * 브라우저에서 계산한 크기는 docs/design/audit.mjs 의 input-font · font-small 이 잰다. 여기서는 CSS 글을 본다.
+ */
+describe('글씨 단계 (디자인 6차)', () => {
+  const styleFiles = [...files('src/styles', /\.css$/), 'src/index.css']
+  const codeFiles = files('src', /\.tsx?$/).filter((f) => !/\.test\.tsx?$/.test(f) && !f.startsWith('src/test/'))
+  // CSS 규칙(선택자 { 선언 }) — 주석을 지우고 가장 안쪽 블록만 본다(@media 안의 규칙도 잡힌다)
+  const rules = (f: string) =>
+    [...read(f).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+      f,
+      selector: m[1].trim().replace(/\s+/g, ' '),
+      body: m[2],
+    }))
+
+  it('아홉 단계 · 입력칸 · 단위 이름이 tokens.css 에 있다', () => {
+    const names = ['screen-title', 'section-title', 'card-title', 'content', 'note', 'label', 'hero-num', 'summary-num', 'card-num']
+    for (const n of names) {
+      expect(tokens).toMatch(new RegExp(`--fs-${n}:\\s*\\d+px;`))
+      expect(tokens).toMatch(new RegExp(`--fw-${n}:\\s*\\d00;`))
+    }
+    for (const n of ['--fs-input', '--unit-ratio', '--fs-unit']) expect(tokens).toContain(`${n}:`)
+  })
+
+  // plan.md D1: 옛 여섯 이름은 화면을 옮길 때마다 줄인다. 묶음마다 이 상한을 내리고, 묶음 7 끝에 0
+  it('옛 글씨 이름(--fs-caption · sub · body · strong · title · big)을 쓰는 곳이 늘지 않는다', () => {
+    const OLD_NAME_LIMIT = 214 // 디자인 6차 묶음 1 준비 커밋 (기준선 215 — 폰 입력칸 한 곳이 --fs-input 으로)
+    const uses = [...styleFiles, ...codeFiles].flatMap((f) => read(f).match(/var\(--fs-(?:caption|sub|body|strong|title|big)\)/g) ?? [])
+    expect(uses.length).toBeLessThanOrEqual(OLD_NAME_LIMIT)
+  })
+
+  // 완료 조건 3: 12px 미만 0. 지금 남은 셋(리밸런싱 11px 두 곳, 폰 --fs-caption 11px)은 커밋 3a · 3b 에서 없앤다
+  it('12px 보다 작은 글자 크기를 적은 곳이 늘지 않는다', () => {
+    const SMALL_LIMIT = 3
+    const small = styleFiles.flatMap((f) =>
+      read(f)
+        .split('\n')
+        .map((line, i) => ({ f, n: i + 1, line }))
+        .filter(({ line }) => {
+          const m = /(?:font-size|--fs-[\w-]+)\s*:\s*(\d+(?:\.\d+)?)px/.exec(line)
+          return m !== null && Number(m[1]) < 12
+        })
+        .map(({ f, n, line }) => `${f}:${n} ${line.trim()}`),
+    )
+    expect(small.length, small.join('\n')).toBeLessThanOrEqual(SMALL_LIMIT)
+  })
+
+  // plan.md D5(막음): 16px 보다 작은 입력칸을 누르면 아이폰 사파리가 화면을 확대하고 되돌려주지 않는다
+  it('폰(손가락)에서 입력칸 · 고르기 칸 · 긴 글 칸의 글자는 --fs-input 이고 16px 이상이다', () => {
+    const defs = styleFiles.flatMap((f) => [...read(f).matchAll(/--fs-input:\s*([^;]+);/g)].map((m) => `${f} ${m[1].trim()}`))
+    expect(defs.length).toBeGreaterThan(0)
+    for (const d of defs) {
+      const m = /(\d+(?:\.\d+)?)px$/.exec(d)
+      expect(m && Number(m[1]), d).toBeGreaterThanOrEqual(16)
+    }
+    const login = read('src/styles/pages/login.css').replace(/\/\*[\s\S]*?\*\//g, '')
+    const coarse = login.slice(login.indexOf('@media (pointer: coarse)'))
+    expect(coarse).toMatch(/input,\s*select,\s*textarea\s*\{\s*font-size:\s*var\(--fs-input\);/)
+    // 위 규칙을 이기는 규칙이 없어야 한다: 입력칸을 고르는 규칙이 글자 크기를 정하면 --fs-input 이거나,
+    // 요소 이름만으로 고르고(같은 무게) login.css 보다 먼저 읽혀야 한다(PC 의 작은 입력칸 글자)
+    const order = [...read('src/index.css').matchAll(/@import '\.\/(styles\/[^']+)'/g)].map((m) => `src/${m[1]}`)
+    const loginAt = order.indexOf('src/styles/pages/login.css')
+    expect(loginAt).toBeGreaterThan(0)
+    const bad = styleFiles
+      .flatMap(rules)
+      .filter(({ selector, body }) => /(?:^|[\s,>+~(])(?:input|select|textarea)\b/.test(selector) && /font-size\s*:/.test(body))
+      .filter(({ f, selector, body }) => {
+        if (/font-size\s*:\s*var\(--fs-input\)/.test(body)) return false
+        const bareElements = selector.split(',').every((s) => /^(?:input|select|textarea|button)$/.test(s.trim()))
+        const before = order.indexOf(f) >= 0 && order.indexOf(f) < loginAt
+        return !(bareElements && before)
+      })
+      .map(({ f, selector }) => `${f} ${selector}`)
+    expect(bad).toEqual([])
+  })
+})

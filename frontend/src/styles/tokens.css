@@ -126,6 +126,7 @@
   /*
    * 글자 크기는 이 여섯 개뿐이다 (ROADMAP 8-4). 새 크기를 만들지 말고 가까운 것을 쓴다.
    * 폰에서도 12px 아래는 없다.
+   * (디자인 6차: 이 여섯은 옛 이름이다 — 새로 쓰는 곳은 아래 아홉 단계 이름을 쓴다)
    */
   --fs-caption: 12px; /* 설명·단위·표 머리 */
   --fs-sub: 13px; /* 보조 글·배지·버튼 */
@@ -133,6 +134,52 @@
   --fs-strong: 16px; /* 강조 — 카드 숫자·소제목 */
   --fs-title: 20px; /* 화면 제목 */
   --fs-big: 26px; /* 큰 숫자 — 총 평가금액 */
+
+  /*
+   * 디자인 6차 — 글씨 아홉 단계 (목업 22 `#scale`, 주인 고름). 위 여섯 이름(옛 이름)은 묶음 1~7 동안
+   * 화면을 옮기며 이 이름으로 바꾸고, 묶음 7 끝에 지운다. 옛 이름을 쓰는 곳 수는 늘지 않는다(tokens.test.ts).
+   * 크기와 굵기는 짝으로 쓴다(역할 하나 = 크기 + 굵기). "흐림"은 색이라 여기 없다(--text-dim · --text-faint).
+   */
+  --fs-screen-title: 26px; /* 화면 제목 */
+  --fw-screen-title: 800;
+  --fs-section-title: 19px; /* 묶음 제목 */
+  --fw-section-title: 700;
+  --fs-card-title: 15px; /* 카드 제목 */
+  --fw-card-title: 700;
+  --fs-content: 15px; /* 내용(본문) */
+  --fw-content: 500;
+  --fs-note: 13px; /* 덧붙임 — 흐린 글자색과 함께 */
+  --fw-note: 500;
+  --fs-label: 12px; /* 이름표 — 더 흐린 글자색과 함께. 12px 아래는 없다 */
+  --fw-label: 600;
+  --fs-hero-num: 40px; /* 큰 숫자 */
+  --fw-hero-num: 700;
+  --fs-summary-num: 22px; /* 요약 숫자 */
+  --fw-summary-num: 700;
+  --fs-card-num: 17px; /* 카드 숫자 */
+  --fw-card-num: 700;
+
+  /*
+   * 폰 값 — 새 이름에만 준다(옛 이름은 묶음 1 동안 폰에서도 PC 값, plan.md D4). 아직 켜지 않았다:
+   * 커밋 3d 에서 narrow.css 의 폰 블록이 위 세 이름을 이 값으로 덮어쓴다.
+   */
+  --fs-screen-title-phone: 22px;
+  --fs-section-title-phone: 17px;
+  --fs-hero-num-phone: 32px;
+
+  /*
+   * 입력칸 글자 — 따로 둔다(plan.md D5). 16px 보다 작은 입력칸을 누르면 아이폰 사파리가 화면을 확대하고
+   * 되돌려주지 않는다. 카드 숫자 단계 값(17)이고, 폰에서도 내려가지 않는다(tokens.test.ts 가 지킨다).
+   */
+  --fs-input: 17px;
+
+  /*
+   * 숫자 뒤 작은 단위(원, %, 주, 배, %p) — 고정 px 가 아니라 **숫자 크기에 대한 비율**(주인 답 Q4).
+   * 단위를 감싼 요소에 `font-size: var(--fs-unit)` 를 주면 그 숫자 글자의 --unit-ratio 배가 되고,
+   * 이름표 크기(12px) 아래로는 내려가지 않는다. 비율 값은 커밋 5c 에서 화면을 보고 정한다. 아직 쓰는 곳은 없다.
+   */
+  --unit-ratio: 0.7;
+  --fs-unit: max(var(--fs-label), calc(var(--unit-ratio) * 1em));
 
   /* 화면 좌우 여백. 헤더·탭·본문이 같은 선에서 시작하도록 한 군데서 정한다. */
   --gutter: clamp(16px, 3vw, 28px);

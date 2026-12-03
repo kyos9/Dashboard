@@ -8,6 +8,8 @@
 // 결과: <out>/results.json (문제 하나하나), <out>/summary.md (화면 × 조건 × 검사 수치)
 // --quick: 폰 390 다크 + PC 1400 다크만.  --shots: 화면마다 첫 화면 스크린샷.
 // --only <이름,...>: 그 화면만.  --base <주소>: 기본 http://127.0.0.1:8150
+// --grid6: 디자인 6차 확인 폭 — PC 1400 · 150%(933) · 폰 390 · 360 × 두 테마 × 상승 초록 · 빨강 (16 조건).
+//          --vps pc1400,pc-zoom150,ph390,ph360 로 폭을 골라 나눠 돌릴 수 있다
 import { createRequire } from 'node:module'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -26,6 +28,8 @@ const BASE = arg('--base', 'http://127.0.0.1:8150')
 const QUICK = args.includes('--quick')
 const SHOTS = args.includes('--shots')
 const ONLY = arg('--only', '')?.split(',').filter(Boolean)
+const GRID6 = args.includes('--grid6')
+const VPS = arg('--vps', '')?.split(',').filter(Boolean)
 const EXEC = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 
 /* ---------- 조건 ---------- */
@@ -41,6 +45,14 @@ const ZOOM150 = { name: 'pc-zoom150', width: 933, height: 600, dsf: 1.5, phone: 
 const TEXT130 = { name: 'ph390-text130', width: 300, height: 650, dsf: 3.9, phone: true }
 
 function conditions() {
+  if (GRID6) {
+    const out = []
+    for (const vp of [VIEWPORTS[0], ZOOM150, VIEWPORTS[1], VIEWPORTS[2]]) {
+      if (VPS?.length && !VPS.includes(vp.name)) continue
+      for (const theme of ['dark', 'light']) for (const rise of ['green', 'red']) out.push({ vp, theme, rise })
+    }
+    return out
+  }
   if (QUICK)
     return [
       { vp: VIEWPORTS[1], theme: 'dark', rise: 'green' },
@@ -397,6 +409,22 @@ function measure(opts) {
     }
   }
 
+  // 6-2. 입력칸 글자 (디자인 6차 D5, 폰만) — 16px 보다 작은 입력칸을 누르면 아이폰 사파리가 화면을 확대하고 되돌려주지 않는다
+  if (phone) {
+    for (const el of root.querySelectorAll('input, select, textarea')) {
+      if (!visible(el) || /^(checkbox|radio|range|hidden|button|submit|reset|color|file|image)$/.test(el.type)) continue
+      const size = parseFloat(getComputedStyle(el).fontSize)
+      if (size < 16) add('input-font', el, { size })
+    }
+  }
+
+  // 6-3. 12px 미만 글자 (디자인 6차 완료 조건 3) — 차트 안 글자는 뺀다
+  for (const el of textEls) {
+    if (el.closest('.chart, .chart-box, .tv-lightweight-charts')) continue
+    const size = parseFloat(getComputedStyle(el).fontSize)
+    if (size < 12) add('font-small', el, { size })
+  }
+
   // 7. 대비
   function parse(c) {
     const m = c.match(/rgba?\(([^)]+)\)/)
@@ -536,7 +564,7 @@ function measure(opts) {
 
 /* ---------- 실행 ---------- */
 
-const CHECKS = ['page-overflow', 'clipped', 'orphan', 'num-split', 'folded3', 'folded2-360', 'touch', 'contrast', 'console', 'cond-missing', 'nowrap-split', 'sticky-left', 'fake-button', 'quiet-target', 'color-unread', 'tnum-width', 'text-overlap', 'focus-ring']
+const CHECKS = ['page-overflow', 'clipped', 'orphan', 'num-split', 'folded3', 'folded2-360', 'touch', 'contrast', 'console', 'cond-missing', 'nowrap-split', 'sticky-left', 'fake-button', 'quiet-target', 'color-unread', 'tnum-width', 'text-overlap', 'focus-ring', 'input-font', 'font-small']
 
 const XCOND = {
   key: 'audit_extra_condition',
