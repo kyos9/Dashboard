@@ -365,14 +365,15 @@ describe('폰 홈 (디자인 5차 ④, 목업 16 · 16b 다)', () => {
   beforeEach(() => pretendPhone())
   afterEach(() => forgetPhone())
 
-  it('보기 탭은 짧게(보유 · 관심 · 시그널), 표 대신 두 줄 목록 + 셋째 줄 "비중 x%, 목표 y%"', async () => {
+  it('보기 탭은 짧게(보유 · 관심 · 시그널), 표 대신 두 줄 목록 + 셋째 줄 "현재 x%, 목표 y%"', async () => {
     renderHome()
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['보유2', '관심1', '시그널1'])
     expect(screen.queryByRole('table')).toBeNull()
     const list = screen.getByRole('list', { name: '보유 종목' })
     const schd = list.querySelector('[data-ticker="SCHD"]') as HTMLElement
     expect(schd).toHaveTextContent('100주')
-    expect(schd).toHaveTextContent('비중 1.4%, 목표 6%')
+    // 디자인 6차 사용자 확인: "비중" 꼬리표와 겹치지 않게 숫자 쪽은 "현재"
+    expect(schd).toHaveTextContent('현재 1.4%, 목표 6%')
     expect(within(schd).getByTitle(/매수/)).toBeInTheDocument()
   })
 

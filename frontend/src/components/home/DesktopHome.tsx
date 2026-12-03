@@ -10,7 +10,7 @@ import { AddStockDialog } from './AddStockDialog'
 import { SignalPanel } from './SignalPanel'
 import { HeldList, SignalList, WatchList, type EditControls } from './PhoneLists'
 import { useNarrow } from '../../lib/narrow'
-import { amount, avgPrice, currencyMeta, num, price, qty, REVIEW_PERIOD_LABEL, rowLabel, savedStocksText, signed, signedAmount, stockLabel } from '../../lib/display'
+import { amount, currencyMeta, num, price, qty, REVIEW_PERIOD_LABEL, rowLabel, savedStocksText, signed, signedAmount, stockLabel } from '../../lib/display'
 import {
   joinItems,
   loadPnlCurrency,
@@ -578,7 +578,7 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
               {nameCell(item, `${qty(row.quantity)}주`)}
               <td>
                 <b className="mono">{price(row.last_close, row.currency)}</b>
-                <span className="cell-sub mono">{row.avg_cost === null ? '평단가 없음' : avgPrice(row.avg_cost, row.currency)}</span>
+                <span className="cell-sub mono">{row.avg_cost === null ? '평단가 없음' : price(row.avg_cost, row.currency)}</span>
               </td>
               <td className={`mono ${tone(ret, 1)}`}>{row.avg_cost === null ? '—' : signed(ret, 1, '%')}</td>
               <td title={row.currency === base ? undefined : `현지 ${amount(row.current_value, row.currency)}`}>

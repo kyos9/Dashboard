@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Icon } from '../icons/Icon'
+import { SignalShape } from '../SignalShape'
 
 /** 한 주문 줄에 보일 것 — 계산은 리밸런싱 화면(buildOrderPlan)이 하고 여기는 그리기만 한다 */
 export interface OrderRowItem {
@@ -12,8 +13,10 @@ export interface OrderRowItem {
   money: string
   /** "33.2% → 6%" */
   weights: string
-  /** 비중이 밴드 밖(비중조절 신호) — 이름 앞 ◆ */
+  /** 비중이 밴드 밖(비중조절 신호) — 비중 색 점 + 글자 */
   weightSignal: boolean
+  /** 그 글자 — "비중 초과" · "비중 미달" (홈 · 종목 안과 같은 말) */
+  weightLabel?: string
   /** 읽기 프로그램용 한 줄 — 글씨 "사기·팔기"를 화면에서 뺐으니 여기서는 말로 ("AAPL 16주 팔기") */
   spoken: string
 }
@@ -34,10 +37,18 @@ export function OrderRowButton({ item, onOpen }: { item: OrderRowItem; onOpen: (
       >
         <span className="order-row-name">
           <span className="order-row-title">
-            {item.weightSignal && <i className="weight-dot" title="비중이 밴드 밖" aria-hidden="true" />}
             <span className="order-row-label">{item.label}</span>
           </span>
-          <span className="order-row-sub mono">{item.weights}</span>
+          {/* 디자인 6차: 글자 없는 ◆ 대신 다른 화면과 같은 색 점 + "비중 초과 / 미달" (사용자 확인 묶음 1) */}
+          <span className="order-row-sub">
+            {item.weightSignal && (
+              <span className="order-row-flag">
+                <SignalShape kind="rebalance" size={8} />
+                {item.weightLabel ?? '비중 밴드 밖'}
+              </span>
+            )}
+            <span className="mono">{item.weights}</span>
+          </span>
         </span>
         <span className="order-row-act">
           <b className="mono">{item.shares}</b>

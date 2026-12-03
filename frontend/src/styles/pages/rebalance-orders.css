@@ -8,14 +8,15 @@
   min-width: 0;
 }
 
-.weight-dot {
-  display: inline-block;
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: var(--signal-weight);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  vertical-align: 0;
+/* 주문 줄의 비중 신호 — 색 점 + "비중 초과 / 미달" (디자인 6차, 예전 글자 없는 ◆) */
+.order-row-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+  color: var(--signal-weight);
+  font-weight: var(--fw-label);
+  white-space: nowrap;
 }
 
 /* 한 줄 단추 — 새로 넣을 돈 · 유지 */

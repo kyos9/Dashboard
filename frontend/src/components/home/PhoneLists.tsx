@@ -21,7 +21,9 @@ function pctText(value: number): string {
   return String(Number(value.toFixed(2)))
 }
 
-const MARK_TEXT: Record<SignalKind, string> = { buy: '매수', sell: '매도', over: '비중', under: '비중' }
+// 디자인 6차 사용자 확인: "비중" 하나로 줄이면 옆 "비중 55.6%" 의 이름표로도 읽히고 많다 · 적다를 숫자로 비교해야 알았다 —
+// PC 표 · 종목 안과 같은 "비중 초과 / 비중 미달"
+const MARK_TEXT: Record<SignalKind, string> = { buy: '매수', sell: '매도', over: '비중 초과', under: '비중 미달' }
 type Group = 'buy' | 'sell' | 'weight'
 const MARK_SHAPE: Record<SignalKind, Group> = { buy: 'buy', sell: 'sell', over: 'weight', under: 'weight' }
 const SHAPE: Record<Group, ShapeKind> = { buy: 'buy', sell: 'sell', weight: 'rebalance' }
@@ -29,7 +31,7 @@ const SHAPE: Record<Group, ShapeKind> = { buy: 'buy', sell: 'sell', weight: 'reb
 function Marks({ item }: { item: PortfolioItem }) {
   const signals = signalsOf(item)
   if (signals.length === 0) return null
-  // 비중 초과 · 미달은 한 종목에 하나뿐이라 "비중" 하나로 (목업 16b)
+  // 비중 초과 · 미달은 한 종목에 하나뿐이다 (목업 16b)
   return (
     <span className="pl-marks">
       {signals.map((s) => (
@@ -137,7 +139,7 @@ export function HeldList({
             <span className="pl-line pl-third">
               <Marks item={item} />
               <span className="pl-weight mono">
-                비중 {num(row.actual_weight_pct, 1)}%, 목표 {pctText(row.target_weight_pct)}%
+                현재 {num(row.actual_weight_pct, 1)}%, 목표 {pctText(row.target_weight_pct)}%
               </span>
             </span>
           </Row>

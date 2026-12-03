@@ -23,6 +23,7 @@ import {
   qty,
   REVIEW_PERIOD_LABEL,
   reviewCountdown,
+  reasonBadge,
   rowLabel,
   signed,
   signedAmount,
@@ -970,6 +971,7 @@ export function RebalancePanel() {
       // "현재 33.2%, 목표 6%" — 어느 쪽이 목표인지 글자로 (주인, 디자인 5차 ④)
       weights: `현재 ${num(weightNowOf(row), 1)}%, 목표 ${num(row.current.target_weight_pct, 0)}%`,
       weightSignal: row.current.rebalance_signal.active,
+      weightLabel: row.current.rebalance_signal.reasons.map(reasonBadge).find((b) => b.rebalance)?.label,
       spoken: [
         orderTitle(label, order),
         `비중 ${num(weightNowOf(row), 1)}%에서 목표 ${num(row.current.target_weight_pct, 0)}%`,

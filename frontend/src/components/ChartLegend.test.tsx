@@ -34,7 +34,7 @@ describe('차트 범례 · 말 (디자인 2차)', () => {
     } as never
     render(<ChartLegend history={history} loading={false} />)
     // 디자인 6차: 점이 찍히는 자리(선 아래)를 범례가 말한다
-    const buy = screen.getByText((_, el) => el?.tagName === 'SPAN' && el.hasAttribute('title') && el.textContent === '매수 선 아래 3일 (2번)')
+    const buy = screen.getByText((_, el) => el?.tagName === 'SPAN' && el.hasAttribute('title') && el.textContent === '매수 선 아래 3거래일 (2번)')
     expect(buy).toHaveAttribute('title', expect.stringContaining('한 번으로 센'))
     expect(screen.queryByText(/구간/)).toBeNull()
   })
@@ -49,5 +49,12 @@ describe('차트 범례 · 길게 누르기 풀이 (0.45.2 C3)', () => {
     expect(hint).toHaveTextContent('길게 누른 채 밀면 날짜가 따라옵니다')
     rerender(<ChartLegend history={history} loading />)
     expect(container.querySelector('.touch-only')).toBeNull()
+  })
+  it('풀이는 "n거래일 표시" 에 쉼표째 붙는다 — 따로 칸이 되어 쉼표 앞이 뜨지 않게 (디자인 6차 사용자 확인)', () => {
+    const { container } = render(<ChartLegend history={history} loading={false} />)
+    const hint = container.querySelector('.legend-row > .hint')!
+    // .legend-row > span 은 inline-flex — 글 전체가 한 칸(자식 하나)이어야 쉼표가 앞 글에 붙는다
+    expect(hint.children).toHaveLength(1)
+    expect(hint.textContent).toBe('1거래일 표시, 길게 누른 채 밀면 날짜가 따라옵니다')
   })
 })

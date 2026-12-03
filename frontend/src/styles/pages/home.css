@@ -657,8 +657,14 @@ button.sig-item.active {
   border-radius: 0;
   background: none;
   color: var(--text);
+  /* 디자인 6차: 폰 목록(이름 15 · 값 17)과 같은 역할 — PC 가 13 으로 더 작았다 (사용자 확인) */
+  font-size: var(--fs-content);
   font-weight: var(--fw-card-title);
   text-align: left;
+}
+.macro-item-value b {
+  font-size: var(--fs-card-num);
+  font-weight: var(--fw-card-num);
 }
 .macro-item.active .macro-item-open {
   color: var(--accent);

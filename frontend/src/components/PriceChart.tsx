@@ -459,7 +459,7 @@ export function coverageText(history: HistoryResponse | null): string {
   return `저장된 시세 ${coverage.first_date} ~ ${coverage.last_date}, ${coverage.rows.toLocaleString('ko-KR')}거래일`
 }
 
-const STREAK_HINT = '시그널이 뜬 날 수. 괄호는 며칠 이어서 뜬 것을 한 번으로 센 횟수(차트의 점 하나가 한 번)'
+const STREAK_HINT = '시그널이 뜬 거래일 수. 괄호는 며칠 이어서 뜬 것을 한 번으로 센 횟수(차트의 점 하나가 한 번)'
 
 export function ChartLegend({
   history,
@@ -479,25 +479,28 @@ export function ChartLegend({
       <span title={STREAK_HINT}>
         <SignalShape kind="buy" />
         <span>
-          <span className="nowrap">매수 선 아래</span> <span className="nowrap">{counts.buy.days}일</span>{' '}
+          <span className="nowrap">매수 선 아래</span> <span className="nowrap">{counts.buy.days}거래일</span>{' '}
           <span className="nowrap">({counts.buy.streaks}번)</span>
         </span>
       </span>
       <span title={STREAK_HINT}>
         <SignalShape kind="sell" />
         <span>
-          <span className="nowrap">매도 선 위</span> <span className="nowrap">{counts.sell.days}일</span>{' '}
+          <span className="nowrap">매도 선 위</span> <span className="nowrap">{counts.sell.days}거래일</span>{' '}
           <span className="nowrap">({counts.sell.streaks}번)</span>
         </span>
       </span>
+      {/* 글을 한 덩어리로 감싼다 — .legend-row > span 이 inline-flex 라 덧말이 따로 칸이 되어 "표시  ," 처럼 쉼표 앞이 떴다 (디자인 6차 사용자 확인) */}
       <span className="hint">
-        {loading
-          ? '불러오는 중…'
-          : history
-            ? `${history.prices.length}거래일 표시`
-            : ''}
-        {/* 손가락으로 밀면 차트가 통째로 밀린다 — 날짜를 따라가게 하는 길 (0.45.2 C3). 마우스는 올리기만 해도 따라와 손가락 기기에만 */}
-        {!loading && history && <span className="touch-only">, 길게 누른 채 밀면 날짜가 따라옵니다</span>}
+        <span>
+          {loading
+            ? '불러오는 중…'
+            : history
+              ? `${history.prices.length}거래일 표시`
+              : ''}
+          {/* 손가락으로 밀면 차트가 통째로 밀린다 — 날짜를 따라가게 하는 길 (0.45.2 C3). 마우스는 올리기만 해도 따라와 손가락 기기에만 */}
+          {!loading && history && <span className="touch-only">, 길게 누른 채 밀면 날짜가 따라옵니다</span>}
+        </span>
       </span>
     </div>
   )

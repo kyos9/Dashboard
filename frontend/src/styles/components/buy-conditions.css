@@ -53,8 +53,9 @@
 }
 
 .cond.met {
-  color: var(--green);
-  background: var(--green-soft);
-  border-color: var(--green-line);
+  /* 채운 매수 조건은 매수 시그널 색 — 상승 빨강이면 빨강(초록이면 "초록 = 매수?"로 헷갈렸다, 디자인 6차 사용자 확인) */
+  color: var(--signal-buy);
+  background: var(--signal-buy-soft);
+  border-color: var(--signal-buy-line);
 }
 

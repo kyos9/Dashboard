@@ -3,6 +3,9 @@ import { CURRENCY_META, num, REVIEW_PERIOD_LABEL } from '../../lib/display'
 import type { CashRow, Currency, FxInfo, ReviewPeriod, Settings, SettingsUpdate } from '../../types'
 import { NumberInput } from '../NumberInput'
 
+/** 현금 칸 이름표 — 통화 이름 */
+const CASH_NAME: Record<Currency, string> = { KRW: '원화', USD: '달러', JPY: '엔화' }
+
 /** 숫자 칸의 처음 값 — 소수 끝자리 잡음은 떼고 */
 function initial(value: number | null | undefined): string {
   return value === null || value === undefined ? '' : String(Number(value.toFixed(4)))
@@ -124,7 +127,9 @@ export function SettingsForm({
             <div className="sf-pairs">
               {cashCurrencies.map((c) => (
                 <div className="sf-row" key={c}>
-                  <span className="sf-k">{CURRENCY_META[c].symbol}</span>
+                  {/* 디자인 6차: 이름표는 통화 이름("원화 · 달러 · 엔화") — 기호 "원 [ ]" 은 단위가 칸 앞에 붙은 것처럼 읽혀
+                      옆 환율 줄 "$1 [ ] 원"(단위가 뒤)과 섞였다 (사용자 확인 묶음 1) */}
+                  <span className="sf-k">{CASH_NAME[c]}</span>
                   <NumberInput
                     value={cashIn[c] ?? ''}
                     onChange={(v) => setCashIn((prev) => ({ ...prev, [c]: v }))}
