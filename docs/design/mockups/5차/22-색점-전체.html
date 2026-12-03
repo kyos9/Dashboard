@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5차 색 점 전체</title>
+<!--
+  디자인 5차 목업 22 (2026-12-03): 주인 "색 점으로 하자. 글씨 크기도 제목, 내용별로 구분 잘 되게".
+  21 의 나 구조 + 원티드 산스 + 색 점을 홈, 종목 안, 재무, 리밸런싱, 매크로에 입힌다.
+  글씨 단계는 맨 위 표 하나로 정하고 모든 화면이 그 단계만 쓴다(.t-* 와 .n-* 반 밖의 크기 없음).
+  시그널은 색 점 + 글자. 차트 위 시그널 자리도 화살표 대신 색 점. 조건 충족은 꽉 찬 점, 안 됨은 빈 고리.
+  등락은 +, - 부호. 데이터는 가짜, 색은 tokens.css 만. 글꼴은 ../mkfonts-19.sh 로 받는다.
+-->
+<link rel="stylesheet" href="../../../../frontend/src/styles/tokens.css">
+<style>
+@font-face{font-family:'Wanted Sans';src:url(../assets/fonts-19/wanted.woff2) format('woff2');font-weight:400 800}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#5f646b}
+body{font-family:'Wanted Sans',sans-serif;word-break:keep-all;padding:28px 24px 48px;color:#fff;font-size:15px}
+.sec{max-width:1640px;margin:0 auto 56px}
+.sec>h2{font-size:21px;font-weight:700;margin-bottom:4px}
+.sec>p{font-size:13px;opacity:.9;margin-bottom:14px;line-height:1.6}
+.row{display:flex;gap:28px;align-items:flex-start}
+.pc{width:1200px;flex:none;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);background:var(--panel);color:var(--text)}
+.ph{width:390px;flex:none;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);background:var(--panel);color:var(--text)}
+
+/* ===== 글씨 단계: 이 여덟 개만 쓴다 ===== */
+.t-page{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.3}  /* 화면 제목: 재무, 리밸런싱, AAPL */
+.t-sec {font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.35} /* 묶음 제목: 보유, 실적, 오늘 시그널 */
+.t-card{font-size:15px;font-weight:700;line-height:1.4}                         /* 카드 제목: 비중, PER, 오늘 할 일 */
+.t-body{font-size:15px;font-weight:500;line-height:1.6}                         /* 내용: 표 칸, 문장, 종목 이름 */
+.t-sub {font-size:13px;font-weight:500;line-height:1.5;color:var(--text-dim)}   /* 덧붙임: 수량, 날짜, 목표 */
+.t-cap {font-size:12px;font-weight:600;line-height:1.4;color:var(--text-faint)} /* 이름표: 표 머리, 숫자 위 이름 */
+.n-hero{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.15} /* 큰 숫자: 총액, 현재가 */
+.n-lg  {font-size:22px;font-weight:700;line-height:1.3}                         /* 요약 숫자 */
+.n-md  {font-size:17px;font-weight:700;line-height:1.35}                        /* 카드 안 숫자 */
+.ph .t-page{font-size:22px}.ph .t-sec{font-size:17px}.ph .n-hero{font-size:32px}
+
+.tn{font-variant-numeric:tabular-nums}
+.b{font-weight:700}
+.up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--text-dim)}.faint{color:var(--text-faint)}
+.buy{--c:var(--signal-buy)}.sell{--c:var(--signal-sell)}.wt{--c:var(--signal-weight)}
+.dot{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;font-weight:600;color:var(--text)}
+.dot::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c,var(--text-faint));flex:none}
+.dot.ring::before{background:none;box-shadow:inset 0 0 0 1.5px var(--text-faint)}
+.dots{display:inline-flex;gap:12px;flex-wrap:wrap}
+td .dots{flex-wrap:nowrap;gap:10px}
+.ph .li .nm .t-body{word-break:break-all}
+.none{color:var(--text-faint);font-size:13px}
+.lg{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;color:var(--on-brand)}
+.l1{background:var(--brand)}.l2{background:var(--accent)}.l3{background:var(--text-dim)}.l4{background:var(--border-strong);color:var(--text)}
+.card{border:1px solid var(--border);border-radius:16px;padding:20px 22px}
+.soft{background:var(--panel-soft);border-radius:14px}
+.btn{font-size:13px;font-weight:600;border:1px solid var(--border);border-radius:8px;padding:7px 13px;white-space:nowrap;color:var(--text);background:var(--panel)}
+.btn.pri{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.seg{display:inline-flex;background:var(--panel-soft);border-radius:10px;padding:3px}
+.seg span{font-size:13px;font-weight:600;padding:6px 13px;border-radius:8px;color:var(--text-dim)}
+.seg span.on{background:var(--panel);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chip{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--text-dim)}
+.chip.on{background:var(--panel-soft);color:var(--text)}
+
+/* 머리줄 */
+.hd{display:flex;align-items:stretch;gap:30px;height:60px;padding:0 32px;border-bottom:1px solid var(--border)}
+.hd .logo{font-weight:800;font-size:18px;display:flex;align-items:center}
+.hd nav{display:flex;gap:28px;font-size:15px;color:var(--text-dim);font-weight:600}
+.hd nav span{display:flex;align-items:center;border-bottom:3px solid transparent}
+.hd nav .on{color:var(--text);border-bottom-color:var(--text)}
+.hd .r{margin-left:auto;display:flex;align-items:center;gap:14px}
+.hd .r .live{font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:6px}
+.hd .r .live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green)}
+.wrap{padding:24px 32px 34px}
+.ph .wrap{padding:16px 18px 20px}
+.ptitle{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.ptitle .l{display:flex;align-items:baseline;gap:12px}
+.ptitle .acts{display:flex;gap:8px}
+
+/* 표 */
+table{width:100%;border-collapse:collapse}
+th{text-align:right;padding:11px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{text-align:right;padding:14px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{white-space:normal}
+th.l,td.l{text-align:left}
+.nmc{display:flex;align-items:center;gap:12px}
+.nmc b{display:block;font-weight:700;max-width:190px}
+
+/* 단계표 */
+.scale{padding:28px 32px}
+.scale .r{display:grid;grid-template-columns:150px 170px 1fr;align-items:baseline;gap:20px;padding:13px 0;border-bottom:1px solid var(--border)}
+.scale .r:last-child{border-bottom:0}
+
+/* 홈 */
+.box{border:1px solid var(--border);border-radius:18px;padding:24px 26px;display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:28px}
+.cells{display:grid;grid-template-columns:auto auto auto;justify-content:start;white-space:nowrap;margin-top:20px;border-top:1px solid var(--border);padding-top:14px}
+.cells>div{padding:0 22px}.cells>div:first-child{padding-left:0}.cells>div+div{border-left:1px solid var(--border)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:20px 0 10px}
+.bar i:nth-child(1){background:var(--brand)}.bar i:nth-child(2){background:var(--accent)}.bar i:nth-child(3){background:var(--text-faint)}.bar i:nth-child(4){background:var(--border-strong)}
+.leg{display:flex;gap:16px}
+.stat{border-left:1px solid var(--border);padding-left:26px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px}
+.three .n-lg{color:var(--c);font-size:28px}
+.homeg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}
+.aib{padding:16px 20px;margin-top:10px}
+.aib div{display:flex;gap:10px}
+.aib div::before{content:'';flex:none;width:5px;height:5px;border-radius:50%;background:var(--text-faint);margin-top:11px}
+.tabs{display:flex;align-items:baseline;gap:20px}
+.tabs span{color:var(--text-faint)}.tabs .on{color:var(--text)}
+.tabs small{font-size:15px;margin-left:3px}
+.tools{display:flex;align-items:center;justify-content:space-between;margin:12px 0 4px}
+.side .grp{margin:18px 0 4px}
+.side .li{display:flex;align-items:center;gap:10px;padding:9px 0}
+.side .li .nm{flex:1;min-width:0}
+.side .li .r{text-align:right;white-space:nowrap}
+.todo{padding:6px 16px;margin:12px 0 26px}
+.todo div{display:flex;justify-content:space-between;padding:9px 0}
+.todo div+div{border-top:1px solid var(--border)}
+
+/* 종목 안 */
+.dg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+.chart svg{display:block;width:100%}
+.conds{display:grid;grid-template-columns:110px 1fr;gap:12px 16px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;margin-top:14px}
+.wbar{display:grid;grid-template-columns:36px 1fr 48px;gap:10px;align-items:center;margin-top:10px}
+.wbar i{display:block;height:8px;border-radius:4px;background:var(--border)}
+.wbar i b{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.wbar i b.t{background:var(--text-faint)}
+.cardh{display:flex;justify-content:space-between;align-items:center}
+
+/* 재무 */
+.fg{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}
+.slist div{padding:11px 14px;border-radius:10px}
+.slist div.on{background:var(--panel-soft);font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0 26px}
+.metrics .card{padding:16px}
+.metrics .r span{white-space:nowrap}
+.metrics .r{gap:8px;display:flex;justify-content:space-between;align-items:baseline;padding:7px 0}
+.metrics .r+.r{border-top:1px solid var(--border)}
+
+/* 리밸런싱 */
+.rsum .n-lg{white-space:nowrap}
+.rsum{display:grid;grid-template-columns:1.1fr 1.1fr 1.1fr .8fr 1.4fr;border:1px solid var(--border);border-radius:16px}
+.rsum>div{padding:18px 18px}
+.rsum>div+div{border-left:1px solid var(--border)}
+.inp{display:flex;align-items:center;gap:8px;margin-top:8px}
+.inp span.box2{flex:1;border:1px solid var(--border-strong);border-radius:8px;padding:8px 12px;text-align:right}
+.grph td{padding:22px 0 10px;border-bottom:0}
+.diff{display:inline-block;padding:3px 8px;border-radius:6px;background:var(--panel-soft);font-weight:700;font-size:13px}
+
+/* 매크로 */
+.mg{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px}
+.ml .grp{padding:16px 0 6px}
+.ml .li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px}
+.ml .li.on{background:var(--panel-soft)}
+.ml .li .nm{flex:1}
+.ml .li .r{text-align:right}
+.ml .li svg{flex:none}
+.banner{display:flex;align-items:center;gap:16px;padding:14px 20px;margin-bottom:18px}
+.mstats{display:flex;gap:34px;margin-top:14px}
+
+/* 폰 */
+.ph .top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 0}
+.ph .li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.ph .li .nm{flex:1;min-width:0}
+.ph .li .r{text-align:right;white-space:nowrap}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--border);padding:10px 0 18px;font-size:11px;font-weight:600;color:var(--text-faint);text-align:center}
+.tabbar i{display:block;width:22px;height:22px;border-radius:7px;background:var(--border);margin:0 auto 4px}
+.tabbar .on{color:var(--text)}.tabbar .on i{background:var(--text)}
+.mt8{margin-top:8px}.mt14{margin-top:14px}.mt24{margin-top:24px}.mt30{margin-top:30px}
+</style>
+</head>
+<body>
+
+<section class="sec" id="scale">
+  <h2>글씨 단계</h2>
+  <p>모든 화면이 이 아홉 단계만 씁니다. 제목은 굵기 700 이상, 내용은 500, 덧붙임과 이름표는 작게 하고 흐린 색으로. 한 단계마다 크기가 2px 이상 차이 나서 제목과 내용이 섞이지 않습니다. 폰은 화면 제목과 묶음 제목, 큰 숫자만 한 단계 작게.</p>
+  <div class="pc scale" id="S"></div>
+</section>
+<section class="sec" id="home">
+  <h2>홈</h2>
+  <p>21 의 ② 색 점을 단계표에 맞춰 정리했습니다. 묶음 제목(AI 포트폴리오 점검, 보유, 오늘 할 일, 오늘 시그널)이 모두 같은 크기입니다.</p>
+  <div class="row"><div class="pc" id="H"></div><div class="ph" id="Hp"></div></div>
+</section>
+<section class="sec" id="detail">
+  <h2>종목 안</h2>
+  <p>차트 위 시그널 자리는 화살표 대신 색 점. 아래 조건 줄은 맞으면 꽉 찬 점, 아니면 빈 고리. 오른쪽 카드 제목은 모두 카드 제목 단계.</p>
+  <div class="row"><div class="pc" id="D"></div><div class="ph" id="Dp"></div></div>
+</section>
+<section class="sec" id="fund">
+  <h2>재무</h2>
+  <p>왼쪽 종목 목록, 오른쪽 지표 다섯 칸과 실적 표. 칸 이름은 이름표, 숫자는 내용 굵게.</p>
+  <div class="pc" id="F"></div>
+</section>
+<section class="sec" id="rebal">
+  <h2>리밸런싱</h2>
+  <p>매도와 매수 묶음 머리에 색 점. 차이는 회색 칸 안 숫자, 주문 수량만 색. 거래 입력은 글자 단추.</p>
+  <div class="pc" id="R"></div>
+</section>
+<section class="sec" id="macro">
+  <h2>매크로</h2>
+  <p>왼쪽 지표 목록에 작은 추세선을 더해 값만 보고 오르내림을 알 수 있게 했습니다. 별 기호 대신 "내 지표" 묶음 하나로.</p>
+  <div class="pc" id="M"></div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const c = s => s[0]=='-' ? 'down' : 'up';
+const NAME = {buy:'매수',sell:'매도',wt:'비중 초과'};
+const dots = a => a.length ? `<span class="dots">${a.map(k=>`<span class="dot ${k}">${NAME[k]}</span>`).join('')}</span>` : '<span class="none">없음</span>';
+const hd = on => `<div class="hd"><span class="logo">자산관리</span><nav>${['홈','재무','리밸런싱','매크로'].map(n=>`<span class="${n==on?'on':''}">${n}</span>`).join('')}</nav><div class="r"><span class="live">방금 받음</span><span class="btn">새로 받기</span><span class="btn">설정</span></div></div>`;
+const tabbar = on => `<div class="tabbar">${['홈','재무','리밸런싱','매크로','설정'].map(n=>`<span class="${n==on?'on':''}"><i></i>${n}</span>`).join('')}</div>`;
+function series(seed, n, drift){ let v=100, a=[]; for(let i=0;i<n;i++){ v += Math.sin(seed*3.1+i*.37)*2.2 + Math.sin(i*1.9+seed)*1.4 + drift; a.push(v);} return a; }
+function path(a, w, h, pad=4){ const mn=Math.min(...a), mx=Math.max(...a); return a.map((p,i)=>`${i?'L':'M'}${(i/(a.length-1)*w).toFixed(1)},${(h-pad-(p-mn)/(mx-mn||1)*(h-pad*2)).toFixed(1)}`).join(''); }
+const spark = (seed, up) => { const a=series(seed,30,up?.25:-.25); return `<svg width="60" height="24" viewBox="0 0 60 24"><path d="${path(a,60,24)}" fill="none" stroke="var(--${up?'up':'down'})" stroke-width="1.5"/></svg>`; };
+
+/* 단계표 */
+const SC = [
+ ['t-page','화면 제목','26 / 800','리밸런싱'],
+ ['t-sec','묶음 제목','19 / 700','오늘 시그널'],
+ ['t-card','카드 제목','15 / 700','비중'],
+ ['t-body','내용','15 / 500','반도체 ETF 비중이 목표보다 크게 높습니다.'],
+ ['t-sub','덧붙임','13 / 500','1,500주, 12월 30일 리뷰'],
+ ['t-cap','이름표','12 / 600','평가금액'],
+ ['n-hero tn','큰 숫자','40 / 700','₩536,056,032'],
+ ['n-lg tn','요약 숫자','22 / 700','₩12,400,000'],
+ ['n-md tn','카드 숫자','17 / 700','17.5배'],
+];
+$('S').innerHTML = SC.map(([k,n,s,e])=>`<div class="r"><span class="t-card">${n}</span><span class="t-sub">${s}</span><span class="${k}">${e}</span></div>`).join('');
+
+/* 홈 */
+const H = [
+  ['TIGER 미국필라델피아반도체나스닥','TG','l1','2,000주','₩94,088','+13.6%','₩188,176,000','+₩22,581,120',35.1,6,['wt']],
+  ['삼성전자','삼','l2','1,500주','₩47,616','-7.4%','₩71,424,000','-₩5,713,920',13.3,10,['buy']],
+  ['삼성전자우','삼','l2','600주','₩105,622','+11.1%','₩63,373,200','+₩6,337,320',11.8,4,['wt']],
+  ['AAPL','AA','l3','30주','$1,476.67','+17.6%','₩61,364,499','+₩9,204,654',11.4,5,['sell','wt']],
+  ['NVDA','NV','l1','45주','$673.44','+66.7%','₩41,978,209','+₩16,791,533',7.8,6,['buy']],
+  ['QQQ','QQ','l4','25주','$803.33','+28.2%','₩27,819,318','+₩6,120,160',5.2,10,[]],
+  ['KODEX 200','KO','l3','900주','₩27,812','+8.7%','₩25,030,800','+₩2,002,464',4.7,6,[]],
+];
+const by = k => H.filter(h => h[10].includes(k));
+const legend = `<div class="bar"><i style="flex:58"></i><i style="flex:27"></i><i style="flex:9"></i><i style="flex:6"></i></div><div class="leg t-sub">${[['미국',58],['한국',27],['일본',9],['현금',6]].map(([n,v])=>`<span>${n} <b style="color:var(--text)">${v}%</b></span>`).join('')}</div>`;
+$('H').innerHTML = hd('홈') + `<div class="wrap"><div class="homeg"><main style="min-width:0">
+ <div class="box"><div><div class="t-cap">총 평가금액</div><div class="n-hero tn mt8">₩536,056,032</div><div class="t-body up b tn">+₩58,161,026 (+12.2%)</div>
+  <div class="cells"><div><div class="t-cap">매수금액</div><div class="n-md tn mt8">₩477,895,006</div></div><div><div class="t-cap">평가손익</div><div class="n-md tn up mt8">+₩58,161,026</div></div><div><div class="t-cap">현금</div><div class="n-md tn mt8">₩12,400,000</div></div></div>${legend}</div>
+  <div class="stat"><div class="t-card">오늘 시그널</div><div class="three"><div class="buy"><div class="t-cap">매수</div><div class="n-lg">3</div></div><div class="sell"><div class="t-cap">매도</div><div class="n-lg">4</div></div><div class="wt"><div class="t-cap">비중 초과</div><div class="n-lg">5</div></div></div>
+  <div style="margin-top:22px;padding-top:14px;border-top:1px solid var(--border)"><div class="t-cap">다음 리뷰</div><div class="n-md mt8">12월 30일</div><div class="t-sub">27일 남음, 분기마다</div></div></div></div>
+ <div class="mt30" style="display:flex;justify-content:space-between;align-items:baseline"><span class="t-sec">AI 포트폴리오 점검</span><span class="t-sub">11월 28일 점검 <b style="color:var(--accent);margin-left:8px">다시 점검</b></span></div>
+ <div class="soft aib t-body"><div>반도체 ETF 비중이 35.1%로 목표 6%보다 크게 높습니다.</div><div>삼성전자와 NVDA 에 매수 시그널이 켜졌습니다.</div><div>AAPL 은 매도 시그널과 비중 초과가 함께 있습니다.</div></div>
+ <div class="tabs t-sec mt30"><span class="on">보유<small>15</small></span><span>관심<small>0</small></span><span>시그널<small>9</small></span></div>
+ <div class="tools"><div><span class="chip on">평가금액순</span><span class="chip">수익률순</span><span class="chip">내 순서</span></div><div style="display:flex;gap:8px"><span class="btn">₩ $</span><span class="btn">종목 추가</span><span class="btn">종목 수정</span></div></div>
+ <table><tr class="t-cap"><th style="padding-left:48px">종목</th><th>현재가</th><th>수익률</th><th>평가금액</th><th>평가손익</th><th>비중</th><th class="l" style="padding-left:16px">신호</th></tr>
+ ${H.map(h=>`<tr class="t-body tn"><td><div class="nmc"><span class="lg ${h[2]}">${h[1]}</span><div><b>${h[0]}</b><span class="t-sub">${h[3]}</span></div></div></td><td>${h[4]}</td><td class="${c(h[5])}">${h[5]}</td><td class="b">${h[6]}</td><td class="${c(h[5])}">${h[7]}</td><td>${h[8]}%<div class="t-sub">목표 ${h[9]}%</div></td><td class="l" style="padding-left:16px;width:160px">${dots(h[10])}</td></tr>`).join('')}</table></main>
+ <aside class="side"><div class="t-sec">오늘 할 일</div><div class="soft todo t-body">${[['매수 검토','3종목'],['매도 검토','4종목'],['비중 조절 검토','5종목'],['다음 리뷰까지','27일']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+ <div class="t-sec">오늘 시그널</div>${['buy','sell','wt'].map(k=>`<div class="grp"><span class="dot ${k}">${NAME[k]}</span></div>`+by(k).map(h=>`<div class="li"><span class="lg ${h[2]}">${h[1]}</span><div class="nm"><div class="t-body b">${h[0]}</div><div class="t-sub">비중 ${h[8]}%, 목표 ${h[9]}%</div></div><div class="r tn"><div class="t-body b">${h[4]}</div><div class="t-sub ${c(h[5])}">${h[5]}</div></div></div>`).join('')).join('')}</aside></div></div>`;
+$('Hp').innerHTML = `<div class="top"><span class="t-page">자산관리</span><span class="t-sub">방금 받음</span></div><div class="wrap">
+ <div class="t-cap">총 평가금액</div><div class="n-hero tn mt8">₩536,056,032</div><div class="t-body up b tn">+₩58,161,026 (+12.2%)</div>${legend}
+ <div class="soft mt14" style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:10px 0">${[['buy','매수',3],['sell','매도',4],['wt','비중 초과',5],['','리뷰','27일']].map(([k,n,v])=>`<div class="${k}"><div class="t-cap">${n}</div><div class="n-md" style="color:var(--c,var(--text))">${v}</div></div>`).join('')}</div>
+ <div class="soft mt14" style="padding:13px 16px"><div style="display:flex;justify-content:space-between"><span class="t-card">AI 포트폴리오 점검</span><span class="t-sub" style="color:var(--accent)">다시 점검</span></div><div class="t-body mt8">반도체 ETF 비중이 35.1%로 목표 6%보다 크게 높습니다.</div></div>
+ <div class="tabs t-sec mt24"><span class="on">보유<small>15</small></span><span>관심<small>0</small></span><span>시그널<small>9</small></span></div>
+ ${H.slice(0,5).map(h=>`<div class="li"><span class="lg ${h[2]}">${h[1]}</span><div class="nm"><div class="t-body b">${h[0]}</div>${h[10].length?dots(h[10]):`<div class="t-sub">${h[3]}</div>`}</div><div class="r tn"><div class="t-body b">${h[6]}</div><div class="t-sub ${c(h[5])}">${h[7]} (${h[5]})</div></div></div>`).join('')}</div>${tabbar('홈')}`;
+
+/* 종목 안 */
+function chart(w,h){ const a=series(5,120,.55); const d=path(a,w-60,h-30,10); const mn=Math.min(...a),mx=Math.max(...a);
+  const pt=i=>[(i/(a.length-1)*(w-60)), (h-30-10-(a[i]-mn)/(mx-mn)*(h-30-20))];
+  const S=[[8,'buy'],[30,'buy'],[44,'sell'],[63,'sell'],[78,'buy'],[96,'sell'],[104,'sell'],[112,'sell'],[118,'sell']];
+  const grid=[0,1,2,3,4].map(i=>`<line x1="0" x2="${w-60}" y1="${10+i*(h-50)/4}" y2="${10+i*(h-50)/4}" stroke="var(--border)"/><text x="${w-52}" y="${14+i*(h-50)/4}" font-size="12" fill="var(--text-faint)">${(1700-i*250).toLocaleString()}</text>`).join('');
+  const xs=['2026','3월','5월','7월','9월','11월'].map((t,i)=>`<text x="${i*(w-60)/5.4}" y="${h-6}" font-size="12" fill="var(--text-faint)" font-weight="600">${t}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${grid}${xs}<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.8"/>${S.map(([i,k])=>{const [x,y]=pt(i);return `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--signal-${k})" stroke="var(--panel)" stroke-width="2"/>`}).join('')}</svg>`; }
+const cond = (lab, sub, items) => `<div><div class="t-card">${lab}</div><div class="t-sub">${sub}</div></div><div class="dots">${items.map(([t,on,k])=>`<span class="dot ${on?k:'ring'}" style="${on?'':'color:var(--text-dim)'}">${t}</span>`).join('')}</div>`;
+$('D').innerHTML = hd('홈') + `<div class="wrap"><div class="t-sub">홈 › AAPL</div>
+ <div class="ptitle mt8"><div><div class="l"><span class="t-page">AAPL</span><span class="t-sub">미국, 알파</span></div>
+  <div style="display:flex;align-items:baseline;gap:12px;margin-top:6px"><span class="n-hero tn">$1,476.67</span><span class="t-body up b">+1.29%</span><span class="t-sub">12월 3일 종가</span></div>
+  <div class="dots mt8">${dots(['sell','wt'])}</div></div><div class="acts"><span class="btn">AI 분석</span></div></div>
+ <div class="dg"><div class="card chart"><div class="cardh"><div class="dots"><span class="dot buy">매수 9일 (3번)</span><span class="dot sell">매도 54일 (14번)</span><span class="t-sub">262거래일</span></div><span class="seg"><span>6개월</span><span class="on">1년</span><span>5년</span><span>전체</span></span></div>
+  <div class="mt14">${chart(740,330)}</div>
+  <div class="conds">${cond('매수 조건','2/4, 12월 3일',[['이격도 0 아래',0,'buy'],['ADX 20 위',1,'buy'],['DI 약세',0,'buy'],['변동성과 거래량',1,'buy']])}${cond('매도 조건','3/3, 참고',[['MA50 위',1,'sell'],['ADX 상승',1,'sell'],['거래량 받침',1,'sell']])}</div>
+  <div class="t-sub mt14">저장된 시세 2022년 1월 3일부터 2026년 12월 3일까지, 1,284거래일</div></div>
+ <div style="display:flex;flex-direction:column;gap:14px">
+  <div class="card"><div class="cardh"><span class="t-card">보유</span><span class="btn">수정</span></div><div class="kv">${[['수량','30주'],['평단가','$1,255.17'],['매수 환율','1,343.64원'],['평가금액','₩61,364,499'],['수익률','+17.6%','up'],['평가손익','+$6,645.00','up']].map(([a,b,k])=>`<div><div class="t-cap">${a}</div><div class="n-md tn mt8 ${k||''}">${b}</div></div>`).join('')}</div>
+   <div style="display:flex;gap:8px;margin-top:16px"><span class="btn">시세 갱신</span><span class="btn" style="color:var(--down)">삭제</span></div></div>
+  <div class="card"><div class="cardh"><span class="t-card">비중</span><span class="dot wt">비중 초과</span></div>
+   <div class="wbar"><span class="t-cap">현재</span><i><b style="width:84%"></b></i><span class="t-body b tn" style="text-align:right">11.4%</span></div>
+   <div class="wbar"><span class="t-cap">목표</span><i><b class="t" style="width:37%"></b></i><span class="t-body b tn" style="text-align:right">5.0%</span></div>
+   <div class="t-sub mt14">목표보다 6.4%p 많습니다. 허용 범위는 0%에서 10%까지.</div></div>
+  <div class="card"><div class="cardh"><span class="t-card">재무 요약</span><span class="t-sub" style="color:var(--accent)">자세히</span></div><div class="kv">${[['PER','17.5배'],['PER 5년 평균','9.8배'],['ROE','14.5%'],['매출, 작년 같은 분기','+4.4%','up']].map(([a,b,k])=>`<div><div class="t-cap">${a}</div><div class="n-md tn mt8 ${k||''}">${b}</div></div>`).join('')}</div></div>
+ </div></div></div>`;
+$('Dp').innerHTML = `<div class="top"><span class="t-sub">‹ 홈</span><span class="btn">AI 분석</span></div><div class="wrap">
+ <div class="l"><span class="t-page">AAPL</span> <span class="t-sub">미국, 알파</span></div><div class="n-hero tn mt8">$1,476.67</div><div><span class="t-body up b">+1.29%</span> <span class="t-sub">12월 3일 종가</span></div>
+ <div class="mt8">${dots(['sell','wt'])}</div>
+ <div class="mt14" style="display:flex;justify-content:flex-end"><span class="seg"><span>6개월</span><span class="on">1년</span><span>5년</span><span>전체</span></span></div>
+ <div class="chart mt8">${chart(354,220)}</div>
+ <div class="dots mt8"><span class="dot buy">매수 3번</span><span class="dot sell">매도 14번</span></div>
+ <div class="t-sec mt24">보유</div><div class="kv">${[['수량','30주'],['평단가','$1,255.17'],['평가금액','₩61,364,499'],['수익률','+17.6%','up']].map(([a,b,k])=>`<div><div class="t-cap">${a}</div><div class="n-md tn mt8 ${k||''}">${b}</div></div>`).join('')}</div>
+ <div class="t-sec mt24">비중</div><div class="wbar"><span class="t-cap">현재</span><i><b style="width:84%"></b></i><span class="t-body b tn" style="text-align:right">11.4%</span></div><div class="wbar"><span class="t-cap">목표</span><i><b class="t" style="width:37%"></b></i><span class="t-body b tn" style="text-align:right">5.0%</span></div>
+ </div>${tabbar('홈')}`;
+
+/* 재무 */
+const met = [['PER',[['현재','17.5배'],['5년 평균','9.8배'],['5년 범위','7.9에서 17.5'],['평균과 차이','+79%']]],['가치',[['PBR','2.53배'],['배당수익률','없음']]],['수익성',[['ROE','14.5%'],['영업이익률','25.6%']]],['성장',[['매출','+4.4%'],['영업이익','+7.8%'],['EPS','+7.8%']]],['안정',[['부채비율','70.0%'],['FCF, 최근 1년','없음']]]];
+const Q=[['2026년 3분기','$18.6B','+8.2%','$5.3B','+28.2%','$4.1B','+28.2%','$24.61','+28.2%'],['2026년 2분기','$17.2B','+0.4%','$4.1B','-8.7%','$3.2B','-8.7%','$19.20','-8.7%'],['2026년 1분기','$17.1B','-2.1%','$4.5B','+8.0%','$3.5B','+8.0%','$21.04','+8.0%'],['2025년 4분기','$17.5B','-1.9%','$4.2B','-14.6%','$3.2B','-14.6%','$19.49','-14.6%']];
+$('F').innerHTML = hd('재무') + `<div class="wrap"><div class="ptitle"><span class="t-page">재무</span></div><div class="fg">
+ <div><div class="t-cap" style="padding:0 14px 6px">재무가 있는 종목</div><div class="slist t-body">${['AAPL','MSFT','NVDA','GOOG','TSLA','삼성전자','삼성전자우','SK하이닉스','도요타자동차'].map((n,i)=>`<div class="${i?'':'on'}">${n}</div>`).join('')}</div>
+  <div class="t-cap" style="padding:18px 14px 6px">재무가 없는 종목</div><div class="slist t-body dim">${['VOO','QQQ','SCHD','KODEX 200'].map(n=>`<div>${n}</div>`).join('')}</div></div>
+ <div style="min-width:0"><div style="display:flex;align-items:baseline;gap:12px"><span class="t-sec">AAPL</span><span class="t-sub">2026년 3분기까지 SEC 공시, 종가는 12월 3일</span></div>
+  <div class="metrics">${met.map(([t,rs])=>`<div class="card"><div class="t-card" style="margin-bottom:6px">${t}</div>${rs.map(([a,b])=>`<div class="r"><span class="t-sub">${a}</span><span class="t-body b tn ${b[0]=='+'?'up':''} ${b=='없음'?'faint':''}">${b}</span></div>`).join('')}</div>`).join('')}</div>
+  <div style="display:flex;align-items:baseline;gap:12px"><span class="t-sec">회사 가이던스</span><span class="t-sub">아직 모으지 않습니다</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center" class="mt24"><div style="display:flex;align-items:baseline;gap:12px"><span class="t-sec">실적</span><span class="t-sub">최근 분기 2026년 3분기</span></div><span class="seg"><span class="on">분기</span><span>연</span></span></div>
+  <table class="mt8"><tr class="t-cap"><th>분기</th><th>매출</th><th>영업이익</th><th>순이익</th><th>EPS</th></tr>
+  ${Q.map(q=>`<tr class="tn"><td class="t-body b">${q[0]}</td>${[1,3,5,7].map(i=>`<td><div class="t-body b">${q[i]}</div><div class="t-sub">전분기 <span class="${c(q[i+1])}">${q[i+1]}</span></div></td>`).join('')}</tr>`).join('')}</table>
+  <div class="t-sub mt14" style="text-align:center;color:var(--accent)">4개 더 보기</div></div></div></div>`;
+
+/* 리밸런싱 */
+const RS=[['TIGER 미국필라델피아반도체나스닥','지수','35.1%','6%','+29.1%p','-1,658주','-₩156,012,638','없음'],['삼성전자우','알파','11.8%','4%','+7.8%p','-396주','-₩41,930,959','있음'],['AAPL','알파','11.4%','5%','+6.4%p','-16주','-₩34,561,697','있음'],['삼성전자','알파','13.3%','10%','+3.3%p','-374주','-₩17,818,397','있음']];
+const RB=[['VOO','지수','1.1%','18%','-16.9%p','+602주','+₩90,478,872','있음'],['QQQ','지수','5.2%','10%','-4.8%p','+23주','+₩25,786,285','있음'],['SCHD','지수','1.5%','6%','-4.5%p','+367주','+₩24,244,451','있음']];
+const rrow = r => `<tr class="tn t-body"><td><b>${r[0]}</b> <span class="t-sub">${r[1]}</span></td><td>${r[2]}</td><td class="dim">${r[3]}</td><td><span class="diff">${r[4]}</span></td><td class="b ${c(r[5])}">${r[5]}</td><td>${r[6]}</td><td class="${r[7]=='있음'?'':'faint'}">${r[7]}</td><td><span class="btn">거래 입력</span></td></tr>`;
+$('R').innerHTML = hd('리밸런싱') + `<div class="wrap"><div class="ptitle"><div class="l"><span class="t-page">리밸런싱</span><span class="t-sub">다음 리뷰 27일 남음</span></div><div class="acts"><span class="btn">목표 수정</span><span class="btn">리뷰 기록</span><span class="btn">설정</span></div></div>
+ <div class="rsum"><div><div class="t-cap">전체 자금, 현금 포함</div><div class="n-lg tn mt8">₩536,056,032</div></div><div><div class="t-cap">매도 6종목</div><div class="n-lg tn mt8 down">-₩269,045,651</div></div><div><div class="t-cap">매수 9종목</div><div class="n-lg tn mt8 up">+₩215,440,047</div></div>
+  <div><div class="t-cap">목표 합계</div><div class="n-lg tn mt8">90.0%</div><div class="t-sub">10.0%p 비어 있음</div></div><div><div class="t-cap">이번에 새로 넣을 돈</div><div class="inp"><span class="t-sub">₩</span><span class="box2 t-body tn">0</span></div><div class="t-sub mt8">팔지 않고 새 돈만 나누기 꺼짐</div></div></div>
+ <table class="mt24"><tr class="t-cap"><th>종목</th><th>현재</th><th>목표</th><th>차이</th><th>주문</th><th>금액</th><th>이번 분기 매도 시그널</th><th></th></tr>
+ <tr class="grph"><td colspan="8"><span class="dot sell t-card" style="font-size:15px;font-weight:700">매도 6종목</span></td></tr>${RS.map(rrow).join('')}
+ <tr class="grph"><td colspan="8"><span class="dot buy t-card" style="font-size:15px;font-weight:700">매수 9종목</span></td></tr>${RB.map(rrow).join('')}</table></div>`;
+
+/* 매크로 */
+const ML=[['내 지표',[['VIX','21.0','-0.0',1,1],['공포 탐욕 지수','37.9','-5.2',2,0]]],['주식',[['S&P 500','5,779.3','-7.4',3,1],['코스피','3,302.7','+8.0',4,1]]],['금리',[['미 10년물 금리','4.37%','+0.06%p',5,1],['미 2년물 금리','4.01%','-0.02%p',6,0],['미 기준금리','4.33%','0.00%p',7,1]]],['물가',[['근원 PCE','3.03%','-0.10%p',8,0],['PCE 물가','2.36%','+0.09%p',9,1]]]];
+function walk(n){ let x=7,v=17,a=[]; for(let i=0;i<n;i++){ x=(x*9301+49297)%233280; const r=x/233280-.5; v+= r*3.2 + (17-v)*.06 + (r>.47?6:0); a.push(v);} return a; }
+function mchart(w,h){ const a=walk(260); const d=path(a,w-50,h-30,8);
+  const grid=[0,1,2,3,4].map(i=>`<line x1="0" x2="${w-50}" y1="${8+i*(h-38)/4}" y2="${8+i*(h-38)/4}" stroke="var(--border)"/><text x="${w-42}" y="${12+i*(h-38)/4}" font-size="12" fill="var(--text-faint)">${(27.5-i*5).toFixed(1)}</text>`).join('');
+  const xs=['2024','2025','2026'].map((t,i)=>`<text x="${i*(w-50)/2.6}" y="${h-6}" font-size="12" fill="var(--text-faint)" font-weight="600">${t}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${grid}${xs}<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.6"/></svg>`; }
+$('M').innerHTML = hd('매크로') + `<div class="wrap"><div class="ptitle"><span class="t-page">매크로 지표</span><div class="acts" style="align-items:center"><span class="t-sub">12월 3일 11:27에 받음</span><span class="btn">AI 정리</span><span class="btn">새로 받기</span></div></div>
+ <div class="soft banner"><span class="t-card">눈에 띄는 국면 없음</span><span class="t-body">장단기 금리차 <b class="tn">+0.36%p</b>, 정상</span><span class="t-sub" style="margin-left:auto">여기 숫자는 매수, 매도 시그널에 들어가지 않습니다.</span></div>
+ <div class="mg"><div class="ml">${ML.map(([g,it])=>`<div class="grp t-cap">${g}</div>`+it.map(([n,v,d,s,u],i)=>`<div class="li ${g=='내 지표'&&!i?'on':''}"><span class="nm t-body ${g=='내 지표'&&!i?'b':''}">${n}</span>${spark(s,u)}<div class="r tn"><div class="t-body b">${v}</div><div class="t-sub">${d}</div></div></div>`).join('')).join('')}</div>
+ <div class="card" style="min-width:0"><div class="cardh"><div><div style="display:flex;align-items:baseline;gap:10px"><span class="t-sec">VIX</span><span class="t-sub">변동성 지수, 시장의 공포</span></div><div style="display:flex;align-items:baseline;gap:10px;margin-top:6px"><span class="n-hero tn">21.0</span><span class="t-body dim">-0.0</span></div></div><span class="seg"><span>1년</span><span class="on">5년</span><span>10년</span><span>전체</span></span></div>
+  <div class="mt14">${mchart(780,300)}</div>
+  <div class="mstats">${[['5년 평균','17.2'],['5년 범위','8.2에서 24.5'],['1년 전','13.7'],['기준','12월 3일']].map(([a,b])=>`<div><div class="t-cap">${a}</div><div class="n-md tn mt8">${b}</div></div>`).join('')}</div></div></div></div>`;
+</script>
+</body>
+</html>
