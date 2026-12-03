@@ -79,7 +79,7 @@ button.macro-row-open:hover {
   text-align: right;
 }
 .macro-row-value b {
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-num);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -192,7 +192,7 @@ button.macro-row-open:hover {
   margin: 0 0 8px;
   padding: 0 4px 8px;
   border-bottom: 2px solid var(--border-strong);
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-title);
   font-weight: 700;
   color: var(--text);
 }

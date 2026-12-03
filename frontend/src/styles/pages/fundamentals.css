@@ -229,7 +229,7 @@ button.sig-item.fd-item.off {
 .fd-card h4 {
   margin: 0;
   padding: 9px 14px;
-  font-size: 14px;
+  font-size: var(--fs-card-title);
   background: var(--panel-soft);
 }
 
@@ -246,7 +246,7 @@ button.sig-item.fd-item.off {
   gap: 8px;
   padding: 9px 14px;
   border-top: 1px solid var(--border);
-  font-size: 13px;
+  font-size: var(--fs-note);
   white-space: nowrap;
 }
 
@@ -255,7 +255,7 @@ button.sig-item.fd-item.off {
 }
 
 .fd-card li b {
-  font-size: 15px;
+  font-size: var(--fs-content);
   font-variant-numeric: tabular-nums;
 }
 
@@ -265,7 +265,7 @@ button.sig-item.fd-item.off {
 
 .fd-sec h4 {
   margin: 0 0 10px;
-  font-size: 15px;
+  font-size: var(--fs-card-title);
 }
 
 .fd-line {
@@ -273,13 +273,13 @@ button.sig-item.fd-item.off {
   align-items: baseline;
   gap: 10px;
   margin-top: 18px;
-  font-size: 13px;
+  font-size: var(--fs-note);
   color: var(--text-faint);
 }
 
 .fd-line h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-card-title);
   color: var(--text);
 }
 
@@ -324,7 +324,7 @@ button.sig-item.fd-item.off {
 }
 
 .fd-quarters thead th {
-  font-size: 13px;
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--text-dim);
   background: var(--panel-soft);
@@ -355,7 +355,7 @@ button.sig-item.fd-item.off {
 
 .fd-quarters td b {
   display: block;
-  font-size: 15px;
+  font-size: var(--fs-content);
   font-variant-numeric: tabular-nums;
 }
 

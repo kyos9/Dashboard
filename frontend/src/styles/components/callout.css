@@ -59,7 +59,7 @@
 
 .empty-state h3 {
   margin: 0 0 8px;
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-title);
   color: var(--text);
 }
 

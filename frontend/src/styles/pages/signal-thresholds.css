@@ -57,7 +57,7 @@
   display: flex;
   gap: 16px;
   margin: 0;
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-num);
   font-weight: 700;
 }
 

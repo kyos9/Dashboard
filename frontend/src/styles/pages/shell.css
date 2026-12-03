@@ -36,7 +36,7 @@
 
 .top-brand-name {
   margin: 0;
-  font-size: var(--fs-strong);
+  font-size: var(--fs-logo);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -54,7 +54,7 @@
   margin-bottom: -1px;
   border-bottom: 3px solid transparent;
   color: var(--text-dim);
-  font-size: 15px;
+  font-size: var(--fs-content);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;

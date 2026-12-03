@@ -33,7 +33,7 @@
 
 .home-sum-big {
   margin-top: 6px;
-  font-size: 38px;
+  font-size: var(--fs-x-home-hero);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -42,7 +42,7 @@
 
 .home-sum-pnl {
   margin-top: 8px;
-  font-size: 18px;
+  font-size: var(--fs-card-num);
   font-weight: 700;
 }
 
@@ -60,7 +60,7 @@
 }
 
 .home-sum-review b {
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-num);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -84,7 +84,7 @@
 .ai-band-text b {
   display: block;
   color: var(--accent);
-  font-size: 15px;
+  font-size: var(--fs-card-title);
 }
 
 .ai-band-text span {
@@ -124,7 +124,7 @@ button.home-tab {
   border-radius: 0;
   background: none;
   color: var(--text-dim);
-  font-size: 15px;
+  font-size: var(--fs-content);
   font-weight: 600;
 }
 
@@ -508,7 +508,7 @@ button.sig-item.active {
 
 .sig-card-head h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-card-title);
   color: inherit;
 }
 
@@ -551,7 +551,7 @@ button.sig-item.active {
 
 .sig-value {
   margin-left: auto;
-  font-size: 17px;
+  font-size: var(--fs-card-num);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -683,7 +683,7 @@ button.sig-item.active {
 }
 .macro-detail-head h3 {
   margin: 0;
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-title);
 }
 .macro-detail-head h3 small {
   margin-left: 6px;
@@ -696,7 +696,7 @@ button.sig-item.active {
   margin-top: 6px;
 }
 .macro-detail-value b {
-  font-size: 28px;
+  font-size: var(--fs-x-macro-hero);
   font-weight: 800;
 }
 .macro-detail-value span {
@@ -723,7 +723,7 @@ button.sig-item.active {
 }
 .macro-facts dd {
   margin: 2px 0 0;
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-num);
   font-weight: 700;
 }
 .macro-detail-status {
@@ -747,14 +747,14 @@ button.sig-item.active {
   border-radius: var(--radius);
 }
 .macro-regime > b {
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-title);
 }
 .macro-regime-spread {
   color: var(--text-dim);
 }
 .macro-regime-spread b {
   color: var(--text);
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-num);
 }
 .macro-regime-note {
   margin: 0 0 0 auto;
@@ -846,7 +846,7 @@ button.sig-item.active {
   align-items: baseline;
   gap: 10px;
   margin: 0 0 10px;
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-title);
 }
 .set-sec > h3 small {
   font-weight: 400;
@@ -1148,7 +1148,7 @@ button.sig-item.active {
   color: var(--amber);
 }
 .phone-home .home-sum-big {
-  font-size: 26px;
+  font-size: var(--fs-x-home-hero-phone);
 }
 .phone-home .home-sum-pnl {
   margin-top: 4px;
@@ -1171,7 +1171,7 @@ a.ai-band-phone .icon {
 }
 .phone-home button.home-tab {
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: var(--fs-content);
 }
 .phone-home .home-tools {
   flex: 1 0 100%;
@@ -1250,13 +1250,13 @@ button.pl-open:hover:not(:disabled) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 15px;
+  font-size: var(--fs-card-title);
   font-weight: 600;
   color: var(--text);
 }
 .pl-value {
   flex: none;
-  font-size: 15px;
+  font-size: var(--fs-content);
   font-weight: 700;
   color: var(--text);
 }
@@ -1343,7 +1343,7 @@ button.pl-chip {
   font-size: var(--fs-caption);
 }
 button.pl-chip b {
-  font-size: 18px;
+  font-size: var(--fs-card-num);
 }
 button.pl-chip.buy b {
   color: var(--signal-buy);

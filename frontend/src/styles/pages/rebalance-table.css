@@ -7,7 +7,7 @@ table.data-table .order-group-row th {
   padding: 18px 12px 8px;
   background: var(--panel);
   border-bottom: 2px solid var(--border-strong);
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-title);
   font-weight: 700;
   color: var(--text);
   text-align: left;

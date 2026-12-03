@@ -6,7 +6,7 @@
   min-width: 0;
   border: none;
   background: none;
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-num);
   line-height: 1;
   color: var(--text-faint);
   cursor: pointer;

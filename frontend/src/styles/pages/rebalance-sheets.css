@@ -68,7 +68,7 @@ button.order-row:hover {
 }
 .order-row-act b {
   display: block;
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-num);
   font-weight: 700;
   color: var(--c);
 }
@@ -107,7 +107,7 @@ button.order-row:hover {
   --c: var(--signal-buy);
 }
 .order-sheet-act b {
-  font-size: 22px;
+  font-size: var(--fs-summary-num);
   color: var(--c);
 }
 .order-sheet-act > span {

@@ -116,7 +116,7 @@ describe('글씨 단계 (디자인 6차)', () => {
 
   // plan.md D1: 옛 여섯 이름은 화면을 옮길 때마다 줄인다. 묶음마다 이 상한을 내리고, 묶음 7 끝에 0
   it('옛 글씨 이름(--fs-caption · sub · body · strong · title · big)을 쓰는 곳이 늘지 않는다', () => {
-    const OLD_NAME_LIMIT = 214 // 디자인 6차 묶음 1 준비 커밋 (기준선 215 — 폰 입력칸 한 곳이 --fs-input 으로)
+    const OLD_NAME_LIMIT = 191 // 디자인 6차 3b (기준선 215 → 준비 커밋 214 → 3b 에서 --fs-strong 23곳을 역할 이름으로)
     const uses = [...styleFiles, ...codeFiles].flatMap((f) => read(f).match(/var\(--fs-(?:caption|sub|body|strong|title|big)\)/g) ?? [])
     expect(uses.length).toBeLessThanOrEqual(OLD_NAME_LIMIT)
   })
@@ -134,9 +134,9 @@ describe('글씨 단계 (디자인 6차)', () => {
     expect(redefined).toHaveLength(6)
   })
 
-  // 완료 조건 3: 12px 미만 0. 지금 남은 둘(리밸런싱 11px 두 곳)은 커밋 3b 에서 없앤다 (3a 에서 폰 --fs-caption 11px 을 뺐다)
-  it('12px 보다 작은 글자 크기를 적은 곳이 늘지 않는다', () => {
-    const SMALL_LIMIT = 2
+  // 완료 조건 3: 12px 미만 0 (3a 에서 폰 --fs-caption 11px, 3b 에서 리밸런싱 11px 두 곳을 뺐다)
+  it('12px 보다 작은 글자 크기를 적은 곳이 없다', () => {
+    const SMALL_LIMIT = 0
     const small = styleFiles.flatMap((f) =>
       read(f)
         .split('\n')
@@ -148,6 +148,19 @@ describe('글씨 단계 (디자인 6차)', () => {
         .map(({ f, n, line }) => `${f}:${n} ${line.trim()}`),
     )
     expect(small.length, small.join('\n')).toBeLessThanOrEqual(SMALL_LIMIT)
+  })
+
+  // 완료 조건 3: 크기는 토큰 이름으로만 — 묶음 1 예외 표의 자리도 tokens.css 의 이름(--fs-x-*, --fs-logo)을 쓴다
+  it('tokens.css 밖에서 font-size 에 값을 직접 쓰지 않는다', () => {
+    const raw = [...styleFiles.filter((f) => !f.endsWith('/tokens.css'))].flatMap((f) =>
+      read(f)
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .split('\n')
+        .map((line, i) => ({ f, n: i + 1, line }))
+        .filter(({ line }) => /font-size\s*:/.test(line) && !/font-size\s*:\s*(?:var\(--fs-[\w-]+\)|inherit|1em|100%)\s*;/.test(line))
+        .map(({ f, line }) => `${f} ${line.trim()}`),
+    )
+    expect(raw).toEqual([])
   })
 
   // plan.md D5(막음): 16px 보다 작은 입력칸을 누르면 아이폰 사파리가 화면을 확대하고 되돌려주지 않는다

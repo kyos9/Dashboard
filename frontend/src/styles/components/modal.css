@@ -47,7 +47,7 @@
 
 .modal-title h3 {
   margin: 0;
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-title);
 }
 
 /* 제목 옆 안내는 "짧은 안내"(맨 위 원칙) — balance. 폰에서 제목이 ✕ 와 한 줄을 나눠 쓰면서 좁아져

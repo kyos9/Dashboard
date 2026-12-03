@@ -188,7 +188,7 @@ button.rb-strip-cell:hover {
   align-items: flex-start;
 }
 .rb-strip-v b {
-  font-size: 20px;
+  font-size: var(--fs-summary-num);
   font-weight: 800;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -226,7 +226,7 @@ button.rb-strip-cell:hover {
 /* 한 줄 표 */
 .rb-kind {
   margin-left: 6px;
-  font-size: 11px;
+  font-size: var(--fs-label);
   color: var(--text-faint);
 }
 .rb-sell-mark {
@@ -239,7 +239,7 @@ button.rb-strip-cell:hover {
   color: var(--text-faint);
 }
 .order-table .rb-zero {
-  font-size: 11px;
+  font-size: var(--fs-label);
   font-weight: 400;
   color: var(--text-faint);
 }
@@ -285,7 +285,7 @@ button.rb-strip-cell:hover {
     border-left: 0;
   }
   .rb-strip-v b {
-    font-size: 15px;
+    font-size: var(--fs-card-num);
   }
   .order-group-head {
     margin-top: 6px;
@@ -294,7 +294,7 @@ button.rb-strip-cell:hover {
     margin-bottom: 8px;
   }
   .order-group-head h4 {
-    font-size: var(--fs-strong);
+    font-size: var(--fs-card-title);
     font-weight: 700;
   }
   .order-group[aria-label='매도'] .order-group-head {

@@ -171,7 +171,7 @@
 
 .policy h3 {
   margin: 24px 0 8px;
-  font-size: var(--fs-strong);
+  font-size: var(--fs-card-title);
 }
 
 .policy ul {
