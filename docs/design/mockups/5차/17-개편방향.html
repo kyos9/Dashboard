@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5차 개편 방향</title>
+<!--
+  디자인 5차 목업 17: 개편 방향 (2026-12-03 주인: GDWEB, Awwwards, CSS Design Awards, Lapa Ninja, Behance,
+  Mobbin, Collect UI, Page Flows, uibowl 을 참고해 디자인 개편).
+  레퍼런스에서 금융 대시보드에 맞는 결 셋을 뽑아 홈 하나로 비교한다. 데이터는 가짜, 색은 앱 tokens.css 만.
+  가  Mobbin, uibowl 결: 실제 핀테크 앱(토스, 로빈후드류) 카드. 테두리 없는 흰 카드, 큰 숫자, 목록 줄
+  나  Awwwards, CSS Design Awards 결: 벤토 그리드. 위를 크기 다른 타일로 나눠 한눈에, 아래 표
+  다  GDWEB, Behance 에디토리얼 결: 카드 없이 가는 선과 큰 글자. 신문 경제면처럼 촘촘하고 정밀하게
+-->
+<link rel="stylesheet" href="../../../../frontend/src/styles/tokens.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#5f646b}
+body{font-family:var(--font-sans);word-break:keep-all;padding:28px 24px 48px;color:#fff;font-size:14px}
+.part{max-width:1640px;margin:0 auto 26px}
+.part>h1{font-size:24px;font-weight:700}
+.part>p{font-size:14px;opacity:.9;margin-top:6px;line-height:1.6}
+.row{display:flex;gap:28px;align-items:flex-start}
+.pc{width:1200px;flex:none;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ph{width:390px;flex:none;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.app{background:var(--bg);color:var(--text)}
+.num{font-family:var(--font-summary-num);font-variant-numeric:tabular-nums}
+.tn{font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.dim{color:var(--text-dim)}.faint{color:var(--text-faint)}
+.sig{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.sig.buy{color:var(--signal-buy);background:var(--signal-buy-soft)}
+.sig.sell{color:var(--signal-sell);background:var(--signal-sell-soft)}
+.sig.wt{color:var(--signal-weight);background:var(--signal-weight-soft)}
+.sec{max-width:1640px;margin:0 auto 54px}
+.sec>h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.sec>p{font-size:13px;opacity:.88;margin-bottom:14px;line-height:1.6}
+
+/* ---------------- 가: 핀테크 카드 ---------------- */
+.A{background:var(--panel-soft)}
+.A .hd{display:flex;align-items:center;gap:28px;padding:0 32px;height:64px}
+.A .hd .logo{font-weight:800;font-size:18px}
+.A .hd nav{display:flex;gap:6px}
+.A .hd nav b{padding:8px 14px;border-radius:999px;font-size:15px;color:var(--text-dim);font-weight:600}
+.A .hd nav b.on{background:var(--panel);color:var(--text);box-shadow:var(--shadow-1)}
+.A .hd .r{margin-left:auto;font-size:13px;color:var(--text-dim)}
+.A .body{display:grid;grid-template-columns:1fr 340px;gap:20px;padding:8px 32px 32px}
+.A .card{background:var(--panel);border-radius:22px;padding:24px}
+.A .hero .lb{font-size:14px;color:var(--text-dim)}
+.A .hero .tot{font-size:44px;font-weight:700;letter-spacing:-1px;margin:6px 0 4px}
+.A .hero .pl{font-size:16px;font-weight:600}
+.A .chips{display:flex;gap:8px;margin-top:18px}
+.A .chips span{background:var(--panel-soft);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--text-dim)}
+.A .chips span b{color:var(--text);margin-left:4px}
+.A .tabs{display:flex;gap:22px;margin:4px 0 8px;font-size:17px;font-weight:700;color:var(--text-faint)}
+.A .tabs .on{color:var(--text)}
+.A .li{display:flex;align-items:center;gap:14px;padding:14px 4px}
+.A .li+.li{border-top:1px solid var(--border)}
+.A .av{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.A .li .nm{flex:1;min-width:0}
+.A .li .nm b{font-size:15px;display:block}
+.A .li .nm small{font-size:12px;color:var(--text-faint)}
+.A .li .wt{width:120px;font-size:12px;color:var(--text-dim)}
+.A .li .wt i{display:block;height:6px;border-radius:3px;background:var(--panel-soft);margin-top:5px;position:relative;overflow:hidden}
+.A .li .wt i em{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px}
+.A .li .am{text-align:right;width:150px}
+.A .li .am b{display:block;font-size:15px}
+.A .li .am small{font-size:13px}
+.A .li .sg{width:120px;text-align:right}
+.A .side .card+.card{margin-top:20px}
+.A .side h3{font-size:16px;margin-bottom:14px}
+.A .ai{background:var(--brand);color:var(--on-brand)}
+.A .ai p{color:var(--on-brand-dim);font-size:13px;margin:6px 0 16px;line-height:1.55}
+.A .ai .go{display:inline-block;background:var(--on-brand);color:var(--brand);font-weight:700;border-radius:999px;padding:10px 18px;font-size:14px}
+.A .sgl{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font-size:14px}
+.A .donut{display:flex;gap:18px;align-items:center}
+.A .donut .ring{width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--accent) 0 35%,var(--brand) 35% 60%,var(--accent-line) 60% 80%,var(--border-strong) 80% 100%);position:relative;flex:none}
+.A .donut .ring::after{content:'';position:absolute;inset:22px;border-radius:50%;background:var(--panel)}
+.A .donut ul{list-style:none;font-size:13px;line-height:1.9;color:var(--text-dim)}
+.A .donut li b{color:var(--text);margin-left:6px}
+/* 가 폰 */
+.Aph{background:var(--panel-soft)}
+.Aph .top{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px;font-weight:800;font-size:19px}
+.Aph .top small{font-size:12px;font-weight:500;color:var(--text-dim)}
+.Aph .card{background:var(--panel);border-radius:20px;padding:20px;margin:10px 14px}
+.Aph .tot{font-size:32px;font-weight:700;letter-spacing:-.6px;margin:4px 0 2px}
+.Aph .chips{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.Aph .chips span{background:var(--panel-soft);border-radius:999px;padding:7px 12px;font-size:12px;color:var(--text-dim)}
+.Aph .chips span b{color:var(--text);margin-left:3px}
+.Aph .ai{background:var(--brand);color:var(--on-brand);display:flex;justify-content:space-between;align-items:center}
+.Aph .ai small{display:block;color:var(--on-brand-dim);font-size:12px;margin-top:3px;font-weight:400}
+.Aph .ai b{font-size:15px}
+.Aph .ai span{font-size:20px}
+.Aph .tabs{display:flex;gap:18px;font-size:16px;font-weight:700;color:var(--text-faint);margin-bottom:4px}
+.Aph .tabs .on{color:var(--text)}
+.Aph .li{display:flex;align-items:center;gap:12px;padding:12px 0}
+.Aph .li+.li{border-top:1px solid var(--border)}
+.Aph .li .nm{flex:1;min-width:0}
+.Aph .li .nm b{font-size:15px;display:block}
+.Aph .li .nm small{font-size:12px;color:var(--text-faint)}
+.Aph .li .am{text-align:right}
+.Aph .li .am b{display:block;font-size:15px}
+.Aph .li .am small{font-size:12px}
+.Aph .av{width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--border);padding:10px 0 18px;font-size:11px;font-weight:600;color:var(--text-faint);text-align:center}
+.tabbar span i{display:block;width:22px;height:22px;border-radius:7px;background:var(--border);margin:0 auto 4px}
+.tabbar .on{color:var(--accent)}.tabbar .on i{background:var(--accent)}
+
+/* ---------------- 나: 벤토 그리드 ---------------- */
+.B{background:var(--bg)}
+.B .hd{display:flex;align-items:center;gap:30px;padding:0 32px;height:60px;border-bottom:1px solid var(--border);background:var(--panel)}
+.B .hd .logo{font-weight:800;font-size:17px}
+.B .hd nav{display:flex;gap:24px;font-size:15px;font-weight:600;color:var(--text-dim)}
+.B .hd nav .on{color:var(--text)}
+.B .hd .r{margin-left:auto;font-size:13px;color:var(--text-dim)}
+.B .wrap{padding:24px 32px 32px}
+.B .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:118px;gap:14px}
+.B .t{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.B .t .lb{font-size:13px;color:var(--text-dim);font-weight:600}
+.B .t.big{grid-column:span 2;grid-row:span 2;background:var(--brand);color:var(--on-brand);border:0}
+.B .t.big .lb{color:var(--on-brand-dim)}
+.B .t.big .tot{font-size:52px;font-weight:700;letter-spacing:-1.4px}
+.B .t.big .pl{font-size:17px;color:var(--on-brand-ok);font-weight:600}
+.B .t.big .bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin-top:14px}
+.B .t.big .bar i{display:block;background:var(--on-brand-line)}
+.B .t.big .bar i:first-child{background:var(--on-brand)}
+.B .t .v{font-size:26px;font-weight:700}
+.B .t .v small{font-size:13px;font-weight:500;color:var(--text-dim);margin-left:6px}
+.B .t.sigt{grid-column:span 2}
+.B .sigs{display:flex;gap:10px}
+.B .sigs div{flex:1;border-radius:12px;padding:10px 12px}
+.B .sigs .buy{background:var(--signal-buy-soft);color:var(--signal-buy)}
+.B .sigs .sell{background:var(--signal-sell-soft);color:var(--signal-sell)}
+.B .sigs .wt{background:var(--signal-weight-soft);color:var(--signal-weight)}
+.B .sigs b{display:block;font-size:24px}
+.B .sigs span{font-size:13px;font-weight:700}
+.B .t.ai{background:var(--accent-soft);border-color:var(--accent-line)}
+.B .t.ai b{font-size:16px;color:var(--accent)}
+.B .t.ai small{font-size:12px;color:var(--text-dim);line-height:1.5}
+.B .tbl{margin-top:22px;background:var(--panel);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.B .tbl .bar2{display:flex;align-items:center;gap:22px;padding:16px 22px;border-bottom:1px solid var(--border);font-size:15px;font-weight:700;color:var(--text-faint)}
+.B .tbl .bar2 .on{color:var(--text)}
+.B .tbl .bar2 .btns{margin-left:auto;display:flex;gap:8px}
+.B .tbl .bar2 .btns span{font-size:13px;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px 12px;font-weight:600}
+.B table{width:100%;border-collapse:collapse;font-size:14px}
+.B th{font-size:12px;color:var(--text-faint);font-weight:600;text-align:right;padding:10px 22px}
+.B td{text-align:right;padding:13px 22px;border-top:1px solid var(--border)}
+.B th:first-child,.B td:first-child{text-align:left}
+.B td:first-child b{display:block}
+.B td:first-child small{font-size:12px;color:var(--text-faint)}
+/* 나 폰 */
+.Bph{background:var(--bg)}
+.Bph .top{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 4px;font-weight:800;font-size:18px}
+.Bph .top small{font-size:12px;font-weight:500;color:var(--text-dim)}
+.Bph .bento{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px}
+.Bph .t{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px}
+.Bph .t .lb{font-size:12px;color:var(--text-dim);font-weight:600}
+.Bph .t.big{grid-column:span 2;background:var(--brand);color:var(--on-brand);border:0;padding:18px}
+.Bph .t.big .lb{color:var(--on-brand-dim)}
+.Bph .t.big .tot{font-size:32px;font-weight:700;letter-spacing:-.6px;margin:6px 0 2px}
+.Bph .t.big .pl{color:var(--on-brand-ok);font-weight:600;font-size:14px}
+.Bph .t .v{font-size:20px;font-weight:700;margin-top:6px}
+.Bph .t.sigt{grid-column:span 2}
+.Bph .sigs{display:flex;gap:8px;margin-top:8px}
+.Bph .sigs div{flex:1;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700}
+.Bph .sigs b{display:block;font-size:20px}
+.Bph .sigs .buy{background:var(--signal-buy-soft);color:var(--signal-buy)}
+.Bph .sigs .sell{background:var(--signal-sell-soft);color:var(--signal-sell)}
+.Bph .sigs .wt{background:var(--signal-weight-soft);color:var(--signal-weight)}
+.Bph .t.ai{background:var(--accent-soft);border-color:var(--accent-line)}
+.Bph .t.ai b{color:var(--accent);font-size:14px;display:block;margin-top:4px}
+.Bph .list{margin:6px 14px 14px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:4px 14px}
+.Bph .list .tabs{display:flex;gap:16px;padding:12px 0 8px;font-weight:700;color:var(--text-faint);font-size:15px}
+.Bph .list .tabs .on{color:var(--text)}
+.Bph .li{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border)}
+.Bph .li b{font-size:15px;display:block}
+.Bph .li small{font-size:12px;color:var(--text-faint)}
+.Bph .li .r{text-align:right}
+
+/* ---------------- 다: 에디토리얼 ---------------- */
+.C{background:var(--panel)}
+.C .hd{display:flex;align-items:baseline;gap:34px;padding:22px 48px 18px;border-bottom:2px solid var(--text)}
+.C .hd .logo{font-weight:800;font-size:22px;letter-spacing:-.5px}
+.C .hd nav{display:flex;gap:26px;font-size:15px;font-weight:600;color:var(--text-faint)}
+.C .hd nav .on{color:var(--text);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.C .hd .r{margin-left:auto;font-size:12px;color:var(--text-dim)}
+.C .hero{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;border-bottom:1px solid var(--border)}
+.C .hero>div{padding:28px 48px 26px 0}
+.C .hero>div:first-child{padding-left:48px}
+.C .hero>div+div{border-left:1px solid var(--border);padding-left:28px}
+.C .hero .lb{font-size:12px;color:var(--text-faint);font-weight:600;letter-spacing:.04em}
+.C .hero .tot{font-size:58px;font-weight:700;letter-spacing:-2px;line-height:1.05;margin-top:10px}
+.C .hero .v{font-size:28px;font-weight:700;margin-top:12px;letter-spacing:-.5px}
+.C .hero small{display:block;font-size:13px;color:var(--text-dim);margin-top:6px}
+.C .strip{display:flex;align-items:center;gap:14px;padding:14px 48px;border-bottom:1px solid var(--border);font-size:14px}
+.C .strip b{font-weight:700}
+.C .strip .go{margin-left:auto;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.C .tb{display:flex;align-items:baseline;gap:26px;padding:26px 48px 10px}
+.C .tb h3{font-size:22px;letter-spacing:-.4px}
+.C .tb span{font-size:15px;color:var(--text-faint);font-weight:600}
+.C .tb .btns{margin-left:auto;display:flex;gap:18px;font-size:13px;font-weight:700;color:var(--text)}
+.C table{width:calc(100% - 96px);margin:0 48px 40px;border-collapse:collapse;font-size:14px}
+.C th{font-size:12px;color:var(--text-faint);font-weight:600;text-align:right;padding:10px 0;border-bottom:1px solid var(--text)}
+.C td{text-align:right;padding:14px 0;border-bottom:1px solid var(--border)}
+.C th:first-child,.C td:first-child{text-align:left}
+.C td:first-child b{font-size:15px}
+.C td:first-child small{font-size:12px;color:var(--text-faint);margin-left:8px}
+.Cph .mk,.C .mk{font-size:13px;font-weight:700;white-space:nowrap}
+.mk.buy{color:var(--signal-buy)}.mk.sell{color:var(--signal-sell)}.mk.wt{color:var(--signal-weight)}
+/* 다 폰 */
+.Cph{background:var(--panel)}
+.Cph .top{display:flex;justify-content:space-between;align-items:baseline;padding:18px 18px 12px;border-bottom:2px solid var(--text);font-weight:800;font-size:20px}
+.Cph .top small{font-size:12px;font-weight:500;color:var(--text-dim)}
+.Cph .hero{padding:20px 18px 18px;border-bottom:1px solid var(--border)}
+.Cph .lb{font-size:12px;color:var(--text-faint);font-weight:600}
+.Cph .tot{font-size:38px;font-weight:700;letter-spacing:-1.2px;margin-top:6px}
+.Cph .three{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border)}
+.Cph .three div{padding:12px 0 12px 18px}
+.Cph .three div+div{border-left:1px solid var(--border);padding-left:12px}
+.Cph .three b{display:block;font-size:16px;margin-top:4px}
+.Cph .strip{padding:12px 18px;border-bottom:1px solid var(--border);font-size:13px;display:flex;justify-content:space-between}
+.Cph .strip .go{color:var(--accent);font-weight:700;text-decoration:underline}
+.Cph .tabs{display:flex;gap:18px;padding:18px 18px 8px;font-size:18px;font-weight:700;color:var(--text-faint)}
+.Cph .tabs .on{color:var(--text)}
+.Cph .li{display:flex;justify-content:space-between;margin:0 18px;padding:13px 0;border-bottom:1px solid var(--border)}
+.Cph .li b{font-size:15px}
+.Cph .li small{display:block;font-size:12px;color:var(--text-faint);margin-top:3px}
+.Cph .li .r{text-align:right}
+</style>
+</head>
+<body>
+
+<div class="part">
+  <h1>디자인 개편 방향 셋</h1>
+  <p>보내 주신 레퍼런스에서 이 앱(숫자와 신호를 매일 보는 대시보드)에 맞는 결을 셋 뽑아 홈 하나로 비교합니다.
+  메뉴, 탭, 열 순서, 시그널 모양과 색 같은 이미 정한 구조는 그대로 두고 겉모습의 결만 바꿨습니다. 하나를 고르시면 나머지 화면에 같은 결로 넓힙니다.</p>
+</div>
+
+<!-- ============ 가 ============ -->
+<section class="sec" id="ga">
+  <h2>가. 핀테크 카드 (Mobbin, uibowl, Collect UI 결)</h2>
+  <p>실제 금융 앱(토스, 로빈후드류)이 쓰는 모양. 회색 바탕 위 테두리 없는 흰 카드, 둥근 모서리, 큰 숫자, 표 대신 목록 줄. 오른쪽에 AI 점검, 오늘 시그널, 비중을 카드로 세웁니다. 부드럽고 친숙합니다. 한 화면에 보이는 종목 수는 줄어듭니다.</p>
+  <div class="row">
+    <div class="pc app A">
+      <div class="hd"><span class="logo">자산관리</span><nav><b class="on">홈</b><b>재무</b><b>리밸런싱</b><b>매크로</b></nav><span class="r">방금 받음</span></div>
+      <div class="body">
+        <div>
+          <div class="card hero">
+            <div class="lb">총 평가금액</div>
+            <div class="tot num">₩536,056,032</div>
+            <div class="pl up num">+₩58,161,026 (+12.2%)</div>
+            <div class="chips"><span>다음 리뷰<b>12월 30일</b></span><span>보유<b>15종목</b></span><span>현금<b class="tn">₩12,400,000</b></span></div>
+          </div>
+          <div class="card" style="margin-top:20px">
+            <div class="tabs"><span class="on">보유 15</span><span>관심 0</span><span>시그널 9</span></div>
+            <div id="a-list"></div>
+          </div>
+        </div>
+        <div class="side">
+          <div class="card ai"><b style="font-size:17px">AI 포트폴리오 점검</b><p>비중, 수익, 신호를 한 번에 보고 지금 할 일을 정리합니다.</p><span class="go">점검하기</span></div>
+          <div class="card"><h3>오늘 시그널</h3>
+            <div class="sgl"><span>삼성전자</span><span class="sig buy">▲ 매수</span></div>
+            <div class="sgl"><span>NVDA</span><span class="sig buy">▲ 매수</span></div>
+            <div class="sgl"><span>AAPL</span><span class="sig sell">▼ 매도</span></div>
+            <div class="sgl"><span>TIGER 필라델피아반도체</span><span class="sig wt">◆ 비중 초과</span></div>
+          </div>
+          <div class="card"><h3>비중</h3><div class="donut"><div class="ring"></div><ul><li>미국<b>58%</b></li><li>한국<b>27%</b></li><li>일본<b>9%</b></li><li>현금<b>6%</b></li></ul></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ph app Aph">
+      <div class="top">자산관리 <small>방금 받음</small></div>
+      <div class="card"><div class="dim" style="font-size:13px">총 평가금액</div><div class="tot num">₩536,056,032</div><div class="up num" style="font-weight:600">+₩58,161,026 (+12.2%)</div>
+        <div class="chips"><span>리뷰<b>D-27</b></span><span>보유<b>15</b></span><span>현금<b>₩12.4백만</b></span></div></div>
+      <div class="card ai"><div><b>AI 포트폴리오 점검</b><small>지금 할 일을 정리합니다</small></div><span>›</span></div>
+      <div class="card"><div class="tabs"><span class="on">보유</span><span>관심</span><span>시그널</span></div><div id="a-plist"></div></div>
+      <div class="tabbar"><span class="on"><i></i>홈</span><span><i></i>재무</span><span><i></i>리밸런싱</span><span><i></i>매크로</span><span><i></i>설정</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 나 ============ -->
+<section class="sec" id="na">
+  <h2>나. 벤토 그리드 (Awwwards, CSS Design Awards 결)</h2>
+  <p>요즘 대시보드와 제품 사이트에서 많이 쓰는 크기 다른 타일 묶음. 총액은 남색 큰 타일, 옆에 수익률, 리뷰, 시그널 셋, AI 점검을 타일로. 위에서 한눈에 요약을 보고 아래 표는 지금 정보 밀도를 지킵니다. 지금 앱에서 바뀌는 폭이 가장 적고 인상은 가장 많이 바뀝니다.</p>
+  <div class="row">
+    <div class="pc app B">
+      <div class="hd"><span class="logo">자산관리</span><nav><span class="on">홈</span><span>재무</span><span>리밸런싱</span><span>매크로</span></nav><span class="r">방금 받음</span></div>
+      <div class="wrap">
+        <div class="bento">
+          <div class="t big"><div class="lb">총 평가금액</div><div><div class="tot num">₩536,056,032</div><div class="pl num">+₩58,161,026 (+12.2%)</div>
+            <div class="bar"><i style="flex:35"></i><i style="flex:13"></i><i style="flex:12"></i><i style="flex:11"></i><i style="flex:8"></i><i style="flex:21"></i></div></div></div>
+          <div class="t"><span class="lb">수익률</span><span class="v up num">+12.2%</span></div>
+          <div class="t"><span class="lb">다음 리뷰</span><span class="v">12월 30일<small>D-27</small></span></div>
+          <div class="t sigt"><span class="lb">오늘 시그널</span><div class="sigs"><div class="buy"><b class="num">3</b><span>▲ 매수</span></div><div class="sell"><b class="num">4</b><span>▼ 매도</span></div><div class="wt"><b class="num">5</b><span>◆ 비중</span></div></div></div>
+          <div class="t ai" style="grid-column:span 2"><b>AI 포트폴리오 점검 ›</b><small>비중, 수익, 신호를 한 번에 보고 지금 할 일을 정리합니다. 마지막 점검 11월 28일.</small></div>
+          <div class="t"><span class="lb">현금</span><span class="v num">₩12.4<small>백만</small></span></div>
+          <div class="t"><span class="lb">보유</span><span class="v">15<small>종목</small></span></div>
+        </div>
+        <div class="tbl">
+          <div class="bar2"><span class="on">보유 종목 15</span><span>관심 종목 0</span><span>시그널 9</span><div class="btns"><span>₩</span><span>종목 추가</span><span>종목 수정</span></div></div>
+          <table><thead><tr><th>종목</th><th>현재가</th><th>수익률</th><th>평가금액</th><th>평가손익</th><th>비중</th><th>신호</th></tr></thead><tbody id="b-rows"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="ph app Bph">
+      <div class="top">자산관리 <small>방금 받음</small></div>
+      <div class="bento">
+        <div class="t big"><div class="lb">총 평가금액</div><div class="tot num">₩536,056,032</div><div class="pl num">+₩58,161,026 (+12.2%)</div></div>
+        <div class="t sigt"><span class="lb">오늘 시그널</span><div class="sigs"><div class="buy"><b class="num">3</b>▲ 매수</div><div class="sell"><b class="num">4</b>▼ 매도</div><div class="wt"><b class="num">5</b>◆ 비중</div></div></div>
+        <div class="t"><span class="lb">다음 리뷰</span><div class="v">D-27</div></div>
+        <div class="t ai"><span class="lb">AI 점검</span><b>점검하기 ›</b></div>
+      </div>
+      <div class="list"><div class="tabs"><span class="on">보유</span><span>관심</span><span>시그널</span></div><div id="b-plist"></div></div>
+      <div class="tabbar"><span class="on"><i></i>홈</span><span><i></i>재무</span><span><i></i>리밸런싱</span><span><i></i>매크로</span><span><i></i>설정</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 다 ============ -->
+<section class="sec" id="da">
+  <h2>다. 에디토리얼 (GDWEB, Behance 결)</h2>
+  <p>카드와 그림자를 빼고 가는 선과 큰 글자만으로 나눕니다. 신문 경제면이나 리포트처럼 정밀하고 차분합니다. 한 화면에 가장 많은 종목이 보이고, 숫자가 주인공이 됩니다. 꾸밈이 적어 처음 보는 사람에게는 딱딱해 보일 수 있습니다.</p>
+  <div class="row">
+    <div class="pc app C">
+      <div class="hd"><span class="logo">자산관리</span><nav><span class="on">홈</span><span>재무</span><span>리밸런싱</span><span>매크로</span></nav><span class="r">2026년 12월 3일 장 마감, 방금 받음</span></div>
+      <div class="hero">
+        <div><div class="lb">총 평가금액</div><div class="tot num">₩536,056,032</div><small class="up num" style="font-weight:600;font-size:15px">+₩58,161,026 (+12.2%)</small></div>
+        <div><div class="lb">오늘 시그널</div><div class="v"><span style="color:var(--signal-buy)">▲3</span> <span style="color:var(--signal-sell)">▼4</span> <span style="color:var(--signal-weight)">◆5</span></div><small>매수, 매도, 비중</small></div>
+        <div><div class="lb">다음 리뷰</div><div class="v">12월 30일</div><small>27일 남음, 분기마다</small></div>
+        <div><div class="lb">현금</div><div class="v num">₩12,400,000</div><small>평가금액의 2.3%</small></div>
+      </div>
+      <div class="strip"><b>AI 포트폴리오 점검</b><span class="dim">비중, 수익, 신호를 한 번에 보고 지금 할 일을 정리합니다.</span><span class="go">점검하기</span></div>
+      <div class="tb"><h3>보유 종목 15</h3><span>관심 종목 0</span><span>시그널 9</span><div class="btns"><span>₩ $</span><span>종목 추가</span><span>종목 수정</span></div></div>
+      <table><thead><tr><th>종목</th><th>현재가</th><th>수익률</th><th>평가금액</th><th>평가손익</th><th>비중 현재, 목표</th><th>신호</th></tr></thead><tbody id="c-rows"></tbody></table>
+    </div>
+    <div class="ph app Cph">
+      <div class="top">자산관리 <small>방금 받음</small></div>
+      <div class="hero"><div class="lb">총 평가금액</div><div class="tot num">₩536,056,032</div><div class="up num" style="font-weight:600;margin-top:4px">+₩58,161,026 (+12.2%)</div></div>
+      <div class="three"><div><span class="lb">시그널</span><b><span style="color:var(--signal-buy)">▲3</span> <span style="color:var(--signal-sell)">▼4</span> <span style="color:var(--signal-weight)">◆5</span></b></div><div><span class="lb">리뷰</span><b>D-27</b></div><div><span class="lb">현금</span><b class="num">2.3%</b></div></div>
+      <div class="strip"><b>AI 포트폴리오 점검</b><span class="go">점검하기</span></div>
+      <div class="tabs"><span class="on">보유 15</span><span>관심</span><span>시그널</span></div>
+      <div id="c-plist"></div>
+      <div class="tabbar" style="margin-top:14px"><span class="on"><i></i>홈</span><span><i></i>재무</span><span><i></i>리밸런싱</span><span><i></i>매크로</span><span><i></i>설정</span></div>
+    </div>
+  </div>
+</section>
+
+<script>
+const H = [
+  ['TIGER 미국필라델피아반도체나스닥','TG','2,000주','₩94,088','+13.6%','₩188,176,000','+₩22,581,120',35.1,6,[['wt','◆ 비중 초과']]],
+  ['삼성전자','삼','1,500주','₩47,616','-7.4%','₩71,424,000','-₩5,713,920',13.3,10,[['buy','▲ 매수']]],
+  ['삼성전자우','삼','600주','₩105,622','+11.1%','₩63,373,200','+₩6,337,320',11.8,4,[['wt','◆ 비중 초과']]],
+  ['AAPL','AA','30주','$1,476.67','+17.6%','₩61,364,499','+₩9,204,654',11.4,5,[['sell','▼ 매도'],['wt','◆ 비중']]],
+  ['NVDA','NV','45주','$673.44','+66.7%','₩41,978,209','+₩16,791,533',7.8,6,[['buy','▲ 매수']]],
+  ['QQQ','QQ','25주','$803.33','+28.2%','₩27,819,318','+₩6,120,160',5.2,10,[]],
+  ['KODEX 200','KO','900주','₩27,812','+8.7%','₩25,030,800','+₩2,002,464',4.7,6,[]],
+  ['도요타자동차','도','300주','¥2,915','-9.1%','₩12,811,491','-₩1,281,149',2.4,4,[['sell','▼ 매도']]],
+];
+const cls = s => s.startsWith('-') ? 'down' : 'up';
+const sigs = (a, mk) => a.length ? a.map(([k,t]) => mk ? `<span class="mk ${k}">${t}</span>` : `<span class="sig ${k}">${t}</span>`).join(' ') : '<span class="faint">없음</span>';
+document.getElementById('a-list').innerHTML = H.slice(0,7).map(h => `<div class="li"><span class="av">${h[1]}</span><div class="nm"><b>${h[0]}</b><small>${h[2]}, ${h[3]}</small></div>
+  <div class="wt">비중 ${h[7]}%, 목표 ${h[8]}%<i><em style="width:${Math.min(100,h[7]/40*100)}%"></em></i></div>
+  <div class="am"><b class="num">${h[5]}</b><small class="${cls(h[4])} num">${h[6]} (${h[4]})</small></div><div class="sg">${sigs(h[9])}</div></div>`).join('');
+document.getElementById('a-plist').innerHTML = H.slice(0,6).map(h => `<div class="li"><span class="av">${h[1]}</span><div class="nm"><b>${h[0]}</b><small>${h[2]}</small><div style="margin-top:4px">${h[9].length?sigs(h[9]):''}</div></div><div class="am"><b class="num">${h[5]}</b><small class="${cls(h[4])} num">${h[4]}</small></div></div>`).join('');
+document.getElementById('b-rows').innerHTML = H.slice(0,6).map(h => `<tr><td><b>${h[0]}</b><small>${h[2]}</small></td><td class="tn">${h[3]}</td><td class="${cls(h[4])} tn">${h[4]}</td><td class="tn"><b>${h[5]}</b></td><td class="${cls(h[4])} tn">${h[6]}</td><td class="tn">${h[7]}% <span class="faint">/ ${h[8]}%</span></td><td>${sigs(h[9])}</td></tr>`).join('');
+document.getElementById('b-plist').innerHTML = H.slice(0,5).map(h => `<div class="li"><div><b>${h[0]}</b><small>${h[2]}</small> ${h[9].length?sigs(h[9]):''}</div><div class="r"><b class="num">${h[5]}</b><small class="${cls(h[4])}">${h[4]}</small></div></div>`).join('');
+document.getElementById('c-rows').innerHTML = H.map(h => `<tr><td><b>${h[0]}</b><small>${h[2]}</small></td><td class="tn">${h[3]}</td><td class="${cls(h[4])} tn">${h[4]}</td><td class="tn"><b>${h[5]}</b></td><td class="${cls(h[4])} tn">${h[6]}</td><td class="tn">${h[7]}%, ${h[8]}%</td><td>${sigs(h[9],1)}</td></tr>`).join('');
+document.getElementById('c-plist').innerHTML = H.slice(0,6).map(h => `<div class="li"><div><b>${h[0]}</b><small>${h[2]}, 비중 ${h[7]}%, 목표 ${h[8]}%</small>${h[9].length?`<small>${sigs(h[9],1)}</small>`:''}</div><div class="r"><b class="num">${h[5]}</b><small class="${cls(h[4])}">${h[6]} (${h[4]})</small></div></div>`).join('');
+</script>
+</body>
+</html>
