@@ -255,7 +255,10 @@ button.danger-text {
   color: var(--red);
 }
 
-/* 보유 · 관심 표 — 가운데 정렬, 종목 칸만 왼쪽 (주인 답). 제목은 한 줄 이름만 */
+/* 보유 · 관심 표 — 종목 칸은 왼쪽, 숫자 칸(.num-col: 현재가 · 수익률 · 평가금액 · 평가손익 · 전일 대비)은 오른쪽,
+   비중 막대 · 신호 · 매수 조건 · 날짜 칸은 가운데. 제목은 한 줄 이름만.
+   주인 답(디자인 6차 묶음 1, 2026-12-04, 금액 칸 맞춤 "가"): 예전 "모두 가운데"는 자릿수가 다른 금액의 끝자리가
+   세로로 맞지 않아 크기 비교가 한눈에 안 됐다(사용자 확인 4절 실패) — 숫자 칸만 오른쪽으로 바꾼다 */
 .desktop-home .home-table {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -268,6 +271,10 @@ button.danger-text {
 .desktop-home .home-table th,
 .desktop-home .home-table td {
   text-align: center;
+}
+.desktop-home .home-table th.num-col,
+.desktop-home .home-table td.num-col {
+  text-align: right;
 }
 
 .desktop-home .home-table th {

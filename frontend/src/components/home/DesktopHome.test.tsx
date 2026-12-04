@@ -231,6 +231,16 @@ describe('보유 종목 탭', () => {
     expect(headers(table)).toEqual(['종목', '현재가', '수익률', '평가금액', '평가손익', '비중', '신호'])
   })
 
+  it('숫자 칸(현재가 · 수익률 · 평가금액 · 평가손익)만 끝 맞춤 표시 — 제목과 값 모두 (디자인 6차 주인 답 "가")', () => {
+    renderHome()
+    const table = screen.getByRole('table')
+    const numHeads = Array.from(table.querySelectorAll('thead th.num-col')).map((th) => th.textContent)
+    expect(numHeads).toEqual(['현재가', '수익률', '평가금액', '평가손익'])
+    // 줄마다 숫자 칸 넷 — 비중 막대 · 신호 칸은 가운데 그대로
+    const firstRow = table.querySelector('tbody tr')!
+    expect(firstRow.querySelectorAll('td.num-col')).toHaveLength(4)
+  })
+
   it('현재가 아래 평단가, 비중은 현재와 목표를 한 칸에 — 보유 0 은 관심 종목 탭으로', () => {
     renderHome()
     const table = screen.getByRole('table')
@@ -309,6 +319,9 @@ describe('관심 종목 탭', () => {
     const nvda = within(table).getByText('NVDA').closest('tr')!
     expect(within(nvda).getByLabelText('매수 조건 4개 중 2개')).toBeInTheDocument()
     expect(nvda).not.toHaveTextContent('미국')
+    // 디자인 6차 주인 답 "가": 숫자 칸(현재가 · 전일 대비)만 끝 맞춤 — 매수 조건 · 신호 · 날짜는 가운데
+    expect(Array.from(table.querySelectorAll('thead th.num-col')).map((th) => th.textContent)).toEqual(['현재가', '전일 대비'])
+    expect(nvda.querySelectorAll('td.num-col')).toHaveLength(2)
   })
 })
 

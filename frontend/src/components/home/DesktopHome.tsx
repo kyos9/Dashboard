@@ -559,10 +559,10 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
             </th>
           )}
           <th className="name-cell">종목</th>
-          <th>현재가</th>
-          <th>수익률</th>
-          <th>평가금액</th>
-          <th>평가손익</th>
+          <th className="num-col">현재가</th>
+          <th className="num-col">수익률</th>
+          <th className="num-col">평가금액</th>
+          <th className="num-col">평가손익</th>
           <th>비중</th>
           <th>신호</th>
         </tr>
@@ -576,15 +576,15 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
             <tr key={row.ticker} {...rowProps(item)}>
               {editCells(item)}
               {nameCell(item, `${qty(row.quantity)}주`)}
-              <td>
+              <td className="num-col">
                 <b className="mono">{price(row.last_close, row.currency)}</b>
                 <span className="cell-sub mono">{row.avg_cost === null ? '평단가 없음' : price(row.avg_cost, row.currency)}</span>
               </td>
-              <td className={`mono ${tone(ret, 1)}`}>{row.avg_cost === null ? '—' : signed(ret, 1, '%')}</td>
-              <td title={row.currency === base ? undefined : `현지 ${amount(row.current_value, row.currency)}`}>
+              <td className={`num-col mono ${tone(ret, 1)}`}>{row.avg_cost === null ? '—' : signed(ret, 1, '%')}</td>
+              <td className="num-col" title={row.currency === base ? undefined : `현지 ${amount(row.current_value, row.currency)}`}>
                 <b className="mono">{amount(row.current_value_base, base)}</b>
               </td>
-              <td className={`mono ${tone(pnl.value, currencyMeta(pnl.currency).amountDigits)}`}>{signedAmount(pnl.value, pnl.currency)}</td>
+              <td className={`num-col mono ${tone(pnl.value, currencyMeta(pnl.currency).amountDigits)}`}>{signedAmount(pnl.value, pnl.currency)}</td>
               <td>
                 <WeightBars row={row} top={weightTop} />
               </td>
@@ -606,8 +606,8 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
             </th>
           )}
           <th className="name-cell">종목</th>
-          <th>현재가</th>
-          <th>전일 대비</th>
+          <th className="num-col">현재가</th>
+          <th className="num-col">전일 대비</th>
           <th>매수 조건</th>
           <th>신호</th>
           <th>마지막 매수 신호</th>
@@ -622,10 +622,10 @@ export function DesktopHome({ current, cards, stocks, canAdvise, canEditThreshol
             <tr key={row.ticker} {...rowProps(item)}>
               {editCells(item)}
               {nameCell(item)}
-              <td>
+              <td className="num-col">
                 <b className="mono">{price(row.last_close, row.currency)}</b>
               </td>
-              <td className={`mono ${tone(row.change_pct ?? null, 2)}`}>{signed(row.change_pct ?? null, 2, '%')}</td>
+              <td className={`num-col mono ${tone(row.change_pct ?? null, 2)}`}>{signed(row.change_pct ?? null, 2, '%')}</td>
               <td>
                 {conds.length > 0 ? (
                   <span className="cond-dots" aria-label={`매수 조건 ${conds.length}개 중 ${metCount}개`}>

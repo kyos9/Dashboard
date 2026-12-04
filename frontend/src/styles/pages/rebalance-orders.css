@@ -245,11 +245,18 @@ button.rb-strip-cell:hover {
   color: var(--text-faint);
 }
 
-/* PC 주문 표 — 종목 칸 말고는 가운데 (주인 요청 2026-11-23) */
+/* PC 주문 표 — 종목 칸 말고는 가운데 (주인 요청 2026-11-23).
+   디자인 6차 묶음 1 주인 답(금액 칸 맞춤 "가"): 숫자 칸(.num-cell: 현재 · 목표 · 차이 · 주문 · 금액)은 오른쪽 — 끝자리가 세로로 맞게.
+   시그널 · 단추 칸은 가운데 그대로 */
 .data-table.order-table thead th:not(:first-child),
 .data-table.order-table tbody td:not(:first-child),
 .data-table.order-table tfoot td:not(:first-child) {
   text-align: center;
+}
+.data-table.order-table thead th.num-cell,
+.data-table.order-table tbody td.num-cell,
+.data-table.order-table tfoot td.num-cell {
+  text-align: right;
 }
 .data-table.order-table td .trade-form {
   text-align: left;
