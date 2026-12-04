@@ -60,6 +60,7 @@ import type {
   Stock,
   ValueRecord,
 } from '../types'
+import { NumUnit } from '../components/ui/NumUnit'
 
 interface Row {
   ticker: string
@@ -447,10 +448,10 @@ function SnapshotList({
                 <thead>
                   <tr>
                     <th>종목</th>
-                    <th>수량</th>
-                    <th>가격</th>
-                    <th>비중 (목표)</th>
-                    <th>수익률</th>
+                    <th className="num-cell">수량</th>
+                    <th className="num-cell">가격</th>
+                    <th className="num-cell">비중 (목표)</th>
+                    <th className="num-cell">수익률</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1330,7 +1331,7 @@ export function RebalancePanel() {
         >
           <div className={`order-sheet-act is-${openOrder.action}`}>
             <b className="mono">
-              {openOrder.action === 'hold' ? '유지' : rowShares(openOrder)}
+              {openOrder.action === 'hold' ? '유지' : <NumUnit text={rowShares(openOrder)} />}
               {/* 괄호 소수가 무엇인지 몰랐다(사용자 확인 4) — 계산한 소수 주는 따로 한 줄로 */}
               {openOrder.action !== 'hold' &&
                 openOrder.shares !== null &&

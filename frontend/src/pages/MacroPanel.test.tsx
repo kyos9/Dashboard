@@ -9,6 +9,7 @@ import { AuthGate } from '../components/AuthGate'
 import type { AuthStatus, MacroOverview, MacroSeriesInfo } from '../types'
 import { MacroPanel } from './MacroPanel'
 import { periodOf } from '../components/macro/period'
+import { fullText } from '../test/fullText'
 
 /** 별을 켜고 끄면 홈에 알려야 하므로 이 화면은 AppState 안에서 산다 */
 function renderPanel() {
@@ -70,7 +71,7 @@ describe('지표 카드', () => {
     renderPanel()
 
     expect(await screen.findByText('미 10년물 금리')).toBeInTheDocument()
-    expect(screen.getByText('4.11%')).toBeInTheDocument()
+    expect(screen.getByText(fullText('4.11%'))).toBeInTheDocument()
     // 0.06%가 아니라 0.06%p다 — 앞쪽으로 읽으면 1.5% 상승이 되어 전혀 다른 숫자가 된다
     expect(screen.getByText('+0.06%p')).toBeInTheDocument()
   })
@@ -93,7 +94,7 @@ describe('지표 카드', () => {
     })
     renderPanel()
 
-    expect(await screen.findByText('2.91%')).toBeInTheDocument()
+    expect(await screen.findByText(fullText('2.91%'))).toBeInTheDocument()
     expect(screen.getByRole('listitem').querySelector('.macro-row-name small')).toHaveTextContent('전년비, 2026년 9월분, 2026-09-11 발표')
     expect(screen.getByText('−0.12%p')).toBeInTheDocument()
     // 배지가 줄 아래 따로 붙지 않는다

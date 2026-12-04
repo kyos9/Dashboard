@@ -75,7 +75,7 @@ button.order-row:hover {
 .order-row.is-hold .order-row-act b {
   color: var(--text-faint);
 }
-.order-row-act span {
+.order-row-act > span {
   display: block;
   margin-top: 1px;
   font-size: var(--fs-caption);

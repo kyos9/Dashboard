@@ -721,7 +721,7 @@ button.sig-item.active {
   font-size: var(--fs-x-macro-hero);
   font-weight: var(--fw-hero-num);
 }
-.macro-detail-value span {
+.macro-detail-value > span {
   color: var(--text-dim);
   font-weight: var(--fw-card-num);
 }

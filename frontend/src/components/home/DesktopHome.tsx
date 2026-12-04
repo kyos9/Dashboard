@@ -34,6 +34,7 @@ import { pushAccount } from '../../lib/push'
 import { setHideAmounts, usePrefs } from '../../lib/prefs'
 import type { DashboardCard, RebalanceCurrent, RebalanceRow, Stock } from '../../types'
 import type { HoldingValues } from '../../lib/stockEdit'
+import { NumUnit } from '../ui/NumUnit'
 
 type HomeTab = 'held' | 'watch' | 'signal'
 
@@ -192,13 +193,16 @@ function Summary({ current, narrow }: { current: RebalanceCurrent; narrow: boole
             </span>
           )}
         </div>
-        <div className="home-sum-big summary-num">{amount(current.total_value_base, base)}</div>
+        {/* 큰 숫자는 단위만 작게 (디자인 6차 5c, 목업 23 ①) — 글은 그대로 */}
+        <div className="home-sum-big summary-num">
+          <NumUnit text={amount(current.total_value_base, base)} />
+        </div>
         <div className={`home-sum-pnl summary-num ${tone(pnl, currencyMeta(base).amountDigits)}`}>
           {pnl === null ? (
             <span className="hint">평단가를 적으면 손익이 나옵니다</span>
           ) : (
             <>
-              {signedAmount(pnl, base)} ({signed(pnlPct, 1, '%')})
+              <NumUnit text={signedAmount(pnl, base)} /> (<NumUnit text={signed(pnlPct, 1, '%')} />)
             </>
           )}
         </div>

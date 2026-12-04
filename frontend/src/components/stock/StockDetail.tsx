@@ -22,6 +22,7 @@ import { SignalBadges } from '../ui/SignalBadges'
 import { ChartCoverage } from './ChartCoverage'
 import { RANGE_OPTIONS, type Range } from '../../lib/chartRange'
 import { HoldingTab } from './HoldingTab'
+import { NumUnit } from '../ui/NumUnit'
 
 /**
  * 이 종목의 평가금액 · 수익률 · 지금 비중 — 홈·리밸런싱과 같은 응답(새 계산 없음). 못 받으면 그 칸만 빈다.
@@ -125,16 +126,20 @@ function FundSummary({ data, failed, moreTo }: { data: FundamentalsResponse | nu
           <dl className="detail-kv side-kv">
             <div>
               <dt>PER</dt>
-              <dd className="mono">{metricValue(byKey.get('per'), data.currency)}</dd>
+              <dd className="mono">
+                <NumUnit text={metricValue(byKey.get('per'), data.currency)} />
+              </dd>
             </div>
             <div>
               <dt>PER 5년 평균</dt>
-              <dd className="mono">{perMean == null ? '—' : `${num(perMean, 1)}배`}</dd>
+              <dd className="mono">{perMean == null ? '—' : <NumUnit text={`${num(perMean, 1)}배`} />}</dd>
             </div>
             {SUMMARY_KEYS.map((key) => (
               <div key={key}>
                 <dt>{METRIC_LABEL[key]}</dt>
-                <dd className="mono">{metricValue(byKey.get(key), data.currency)}</dd>
+                <dd className="mono">
+                  <NumUnit text={metricValue(byKey.get(key), data.currency)} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -267,7 +272,9 @@ export function StockDetail({ ticker, name, card, initialTab = 'chart', lead, tr
         </p>
         {card && ind?.close != null && (
           <p className="stock-hero-price">
-            <span className="stock-hero-close mono">{price(ind?.close ?? null, card.currency)}</span>
+            <span className="stock-hero-close mono">
+              <NumUnit text={price(ind?.close ?? null, card.currency)} />
+            </span>
             <span className={`stock-hero-change mono ${toneOf(change, 2)}`}>{signed(change, 2, '%')}</span>
             {ind?.date && <span className="hint nowrap">{ind.date} 종가</span>}
           </p>

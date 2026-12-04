@@ -39,6 +39,7 @@
 @import './styles/pages/login.css';
 @import './styles/pages/macro-list.css';
 @import './styles/components/regime-badge.css';
+@import './styles/components/num-unit.css';
 @import './styles/components/home-star.css';
 @import './styles/components/zone-name.css';
 @import './styles/components/estimate.css';

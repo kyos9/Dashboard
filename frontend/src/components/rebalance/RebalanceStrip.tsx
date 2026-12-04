@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { NumUnit } from '../ui/NumUnit'
 
 /**
  * PC 리밸런싱 요약 띠 (디자인 5차 목업 05 가) — 전체 자금 · 매도 · 매수 · 목표 합계 · 새로 넣을 돈을 한 줄 칸 다섯에.
@@ -33,19 +34,25 @@ export function RebalanceStrip({
       <div className="rb-strip-cell">
         <span className="rb-strip-k">전체 자금 (현금 포함)</span>
         <div className="rb-strip-v">
-          <b className="mono">{total}</b>
+          <b className="mono">
+            <NumUnit text={total} />
+          </b>
         </div>
       </div>
       <div className="rb-strip-cell">
         <span className="rb-strip-k">매도 {sellCount}종목</span>
         <div className="rb-strip-v">
-          <b className="mono tone-sell">{sellText}</b>
+          <b className="mono tone-sell">
+            <NumUnit text={sellText} />
+          </b>
         </div>
       </div>
       <div className="rb-strip-cell">
         <span className="rb-strip-k">매수 {buyCount}종목</span>
         <div className="rb-strip-v">
-          <b className="mono tone-buy">{buyText}</b>
+          <b className="mono tone-buy">
+            <NumUnit text={buyText} />
+          </b>
         </div>
       </div>
       <button
@@ -56,7 +63,9 @@ export function RebalanceStrip({
       >
         <span className="rb-strip-k">목표 합계</span>
         <div className="rb-strip-v">
-          <b className="mono">{targetSum}</b>
+          <b className="mono">
+            <NumUnit text={targetSum} />
+          </b>
           {targetGap && <small>{targetGap}</small>}
         </div>
       </button>

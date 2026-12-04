@@ -3,6 +3,7 @@ import { signed } from '../../lib/display'
 import { lazyChunk } from '../../lib/lazyChunk'
 import { macroChange, macroValue, zoneTone } from '../../lib/macro'
 import type { MacroBadge, MacroSeriesInfo, TermSpread } from '../../types'
+import { NumUnit } from '../ui/NumUnit'
 
 // 차트 코드는 화면을 연 뒤에 받는다 (lib/chartChunk — 첫 화면에 싣지 않는다)
 const MacroDetail = lazyChunk(() => import('./MacroDetail'), 'MacroDetail')
@@ -54,7 +55,7 @@ export function RegimeStrip({ badges, spread }: { badges: MacroBadge[]; spread: 
           장단기 금리차{' '}
           <b className={`mono${inverted ? ' tone-warn' : ''}`}>
             {/* 부호와 빼기 − 는 signed 가 (디자인 6차 5b) */}
-            {signed(spread.value, 2, '%p')}
+            <NumUnit text={signed(spread.value, 2, '%p')} />
           </b>{' '}
           {inverted ? '역전' : '정상'}
         </span>
@@ -118,7 +119,9 @@ export function DesktopMacro({
             {s.zone && <span className={`macro-zone-dot ${zoneTone(s.zone)}`} title={`${s.zone.label} 구간 ${s.zone.range}`} />}
           </span>
           <span className="macro-item-value">
-            <b className="mono">{macroValue(s.value, s.unit)}</b>
+            <b className="mono">
+              <NumUnit text={macroValue(s.value, s.unit)} />
+            </b>
             {change && <small className="mono">{change}</small>}
           </span>
         </button>

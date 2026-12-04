@@ -1,0 +1,15 @@
+/* 큰 숫자 뒤 작은 단위 (디자인 6차 5c, components/ui/NumUnit.tsx).
+   크기는 비율 하나(--fs-unit = 숫자 글자의 --unit-ratio 배, 최소 이름표 크기) — 쓰는 자리는 크기를 박지 않는다 */
+.num-unit {
+  white-space: nowrap;
+}
+.num-unit-u {
+  font-size: var(--fs-unit);
+  font-weight: var(--fw-label);
+  letter-spacing: 0;
+  margin-left: 1px;
+}
+.num-unit-u.pre {
+  margin-left: 0;
+  margin-right: 1px;
+}

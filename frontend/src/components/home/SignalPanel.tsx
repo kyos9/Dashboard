@@ -3,6 +3,7 @@ import { num, price, signed, stockLabel, rowLabel } from '../../lib/display'
 import { signalsOf, tone, type PortfolioItem } from '../../lib/portfolio'
 import { buyRule, cardConditions, sellRule, useSignalRules } from '../../lib/signalRules'
 import type { LatestIndicators, SignalRule } from '../../types'
+import { NumUnit } from '../ui/NumUnit'
 
 interface Props {
   /** 신호가 하나라도 뜬 종목 — 보유 · 관심 모두 */
@@ -51,7 +52,9 @@ function Card({ title, kind, count, lines }: { title: string; kind: Kind; count:
               </span>
             )}
             <span className="sig-name">{line.label}</span>
-            <b className="sig-value">{line.value}</b>
+            <b className="sig-value">
+              <NumUnit text={line.value} />
+            </b>
           </li>
         ))}
       </ul>

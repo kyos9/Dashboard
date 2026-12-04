@@ -13,6 +13,7 @@ import { cardSignals } from '../lib/portfolio'
 import { StockDetailPage } from './StockDetailPage'
 import type { Stock } from '../types'
 import { ApiError } from '../api/client'
+import { fullText } from '../test/fullText'
 
 function stock(ticker: string, name: string | null = null, active = true): Stock {
   return {
@@ -109,7 +110,7 @@ describe('종목 안 화면 (/stocks/:ticker — 묶음 3, 목업 11 가)', () =
       dashCard({ ticker: 'QQQ' }),
     ])
     renderAt('/stocks/VOO')
-    expect(await screen.findByText('$100.00')).toBeInTheDocument()
+    expect(await screen.findByText(fullText('$100.00'))).toBeInTheDocument()
     expect(screen.getByText('+1.01%')).toBeInTheDocument()
     expect(document.querySelector('.stock-hero-sub')).toHaveTextContent(/^미국\s*지수$/)
     expect(document.querySelector('.stock-hero-badges')).toHaveTextContent('매수')
@@ -123,7 +124,7 @@ describe('종목 안 화면 (/stocks/:ticker — 묶음 3, 목업 11 가)', () =
     ])
     const user = userEvent.setup()
     renderAt('/stocks/VOO')
-    await screen.findByText('$100.00')
+    await screen.findByText(fullText('$100.00'))
     await user.click(screen.getByRole('tab', { name: /^신호/ }))
     expect(screen.getByText('매수 조건')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '비중조절' })).toBeInTheDocument()
@@ -141,7 +142,7 @@ describe('종목 안 화면 (/stocks/:ticker — 묶음 3, 목업 11 가)', () =
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'VOO' })])
     const user = userEvent.setup()
     renderAt('/stocks/VOO')
-    await screen.findByText('$100.00')
+    await screen.findByText(fullText('$100.00'))
     await user.click(screen.getByRole('button', { name: '뒤로' }))
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/))
   })
@@ -179,7 +180,7 @@ describe('종목 안 · 사용자 확인 보완 (묶음 3)', () => {
   it('매수 신호가 뜬 날은 그 한 줄이 없다', async () => {
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'VOO', knee_buy_v2: true })])
     renderAt('/stocks/VOO')
-    await screen.findByText('$100.00')
+    await screen.findByText(fullText('$100.00'))
     expect(screen.queryByText(/오늘은 매수, 매도 신호가 없습니다/)).toBeNull()
   })
 
@@ -187,7 +188,7 @@ describe('종목 안 · 사용자 확인 보완 (묶음 3)', () => {
     vi.spyOn(api, 'getDashboard').mockResolvedValue([dashCard({ ticker: 'VOO' })])
     const user = userEvent.setup()
     renderAt('/stocks/VOO')
-    await screen.findByText('$100.00')
+    await screen.findByText(fullText('$100.00'))
     const ai = screen.getByRole('button', { name: 'AI 분석' })
     expect(ai.closest('.stock-detail-bar')).not.toBeNull()
     await user.click(ai)
@@ -216,7 +217,7 @@ describe('종목 안 · 사용자 확인 보완 (묶음 3)', () => {
       </BrowserRouter>,
     )
     await user.click(await screen.findByRole('link', { name: 'VOO 열기' }))
-    await screen.findByText('$100.00')
+    await screen.findByText(fullText('$100.00'))
     const idxIn = window.history.state?.idx
     expect(idxIn).toBeGreaterThan(0)
     await user.click(screen.getByRole('button', { name: 'AI 분석' }))
@@ -243,7 +244,7 @@ describe('종목 안 · 사용자 확인 보완 (묶음 3)', () => {
     } as never)
     const user = userEvent.setup()
     renderAt('/stocks/VOO')
-    await screen.findByText('$100.00')
+    await screen.findByText(fullText('$100.00'))
     await user.click(screen.getByRole('tab', { name: /^신호/ }))
     expect(await screen.findByText('17.2%')).toBeInTheDocument()
     // ② 주인 답 — "지금" 대신 "현재"

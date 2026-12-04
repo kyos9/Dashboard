@@ -8,6 +8,7 @@ import { Icon } from '../icons/Icon'
 import { RegimeBadges } from '../RegimeBadges'
 import { periodOf } from './period'
 import type { MacroPinned, MacroSeriesInfo } from '../../types'
+import { NumUnit } from '../ui/NumUnit'
 
 /**
  * 손님(로그인 전) 첫 화면 맨 위의 매크로 목록 — 디자인 4차 목업 15 ③ 나 "매크로 목록 먼저".
@@ -61,7 +62,9 @@ function Row({ series }: { series: MacroSeriesInfo }) {
           {sub && <small>{sub}</small>}
         </span>
         <span className="macro-row-value">
-          <b className="mono">{value}</b>
+          <b className="mono">
+            <NumUnit text={value} />
+          </b>
           {change && <small className="mono">{change}</small>}
         </span>
         <Icon name="forward" size={18} className="macro-row-go" />

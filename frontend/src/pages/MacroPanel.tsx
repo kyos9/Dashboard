@@ -21,6 +21,7 @@ import {
   zoneTone,
 } from '../lib/macro'
 import type { MacroOverview, MacroSeriesInfo, TermSpread } from '../types'
+import { NumUnit } from '../components/ui/NumUnit'
 
 // 차트는 누를 때 받는다 (첫 화면에 차트 코드를 싣지 않는다 — lib/chartChunk)
 const MacroChartModal = lazyChunk(() => import('../components/MacroChartModal'), 'MacroChartModal')
@@ -169,7 +170,9 @@ function MacroRow({
             {fc && <small>{fc}</small>}
           </span>
           <span className="macro-row-value">
-            <b className="mono">{value}</b>
+            <b className="mono">
+              <NumUnit text={value} />
+            </b>
             {change && <small className="mono">{change}</small>}
           </span>
           <Icon name="forward" size={18} className="macro-row-go" />

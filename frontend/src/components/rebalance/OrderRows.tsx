@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Icon } from '../icons/Icon'
 import { SignalShape } from '../SignalShape'
+import { NumUnit } from '../ui/NumUnit'
 
 /** 한 주문 줄에 보일 것 — 계산은 리밸런싱 화면(buildOrderPlan)이 하고 여기는 그리기만 한다 */
 export interface OrderRowItem {
@@ -51,7 +52,9 @@ export function OrderRowButton({ item, onOpen }: { item: OrderRowItem; onOpen: (
           </span>
         </span>
         <span className="order-row-act">
-          <b className="mono">{item.shares}</b>
+          <b className="mono">
+            <NumUnit text={item.shares} />
+          </b>
           {item.action !== 'hold' && <span className="mono">{item.money}</span>}
         </span>
         <Icon name="forward" size={18} className="order-row-go" />

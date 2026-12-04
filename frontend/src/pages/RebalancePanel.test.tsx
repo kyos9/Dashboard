@@ -8,6 +8,7 @@ import type { RebalanceCurrent, RebalanceRow, RebalanceSnapshot, Settings, Stock
 import { forgetPhone, pretendPhone } from '../test/phone'
 import { HIDE_AMOUNTS_KEY, resetPrefs } from '../lib/prefs'
 import { RebalancePanel, ValueRecordLine } from './RebalancePanel'
+import { fullText } from '../test/fullText'
 
 function row(overrides: Partial<RebalanceRow> & { ticker: string }): RebalanceRow {
   return {
@@ -180,8 +181,19 @@ describe('리밸런싱 · 통화 표기', () => {
 
     expect(await screen.findByText('합계')).toBeInTheDocument()
     // 원화 80만 + 달러 1000을 그냥 더했다면 801,000원이 나왔을 것이다
-    expect(screen.getAllByText('2,100,000원').length).toBeGreaterThan(0)
-    expect(screen.queryByText('801,000원')).not.toBeInTheDocument()
+    expect(screen.getAllByText(fullText('2,100,000원')).length).toBeGreaterThan(0)
+    expect(screen.queryByText(fullText('801,000원'))).not.toBeInTheDocument()
+  })
+
+  it('요약 띠의 큰 금액은 단위만 작게, 표 칸 금액은 그대로 (디자인 6차 5c, 주인 Q4 가)', async () => {
+    mockApi()
+    renderPanel()
+    const strip = await screen.findByRole('region', { name: '요약' })
+    const total = strip.querySelector('.rb-strip-v .num-unit')!
+    expect(total.textContent).toBe('2,100,000원')
+    expect(total.querySelector('.num-unit-u')!.textContent).toBe('원')
+    // 표 칸(15) 숫자는 나누지 않는다
+    expect(document.querySelector('table .num-unit')).toBeNull()
   })
 
   it('환율이 추정치면 통화가 섞였을 때 경고한다', async () => {
@@ -527,7 +539,7 @@ describe('리밸런싱 · 금액 가리기 (9-3)', () => {
     expect(us).not.toHaveTextContent('40,000원')
     expect(nameTitle(us)).not.toContain('1,300,000원')
     expect(within(us).getByText(/−1주 미만 \(0\.06주\)/)).toBeInTheDocument()
-    expect(screen.queryByText('2,100,000원')).not.toBeInTheDocument()
+    expect(screen.queryByText(fullText('2,100,000원'))).not.toBeInTheDocument()
   })
 })
 

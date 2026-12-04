@@ -212,6 +212,16 @@ describe('맨 위', () => {
     expect(within(sum).queryByRole('link', { name: '리밸런싱' })).not.toBeInTheDocument()
   })
 
+  it('총액 · 손익의 단위만 작게 — 글은 그대로, 단위 조각은 "원" · "%" (디자인 6차 5c)', () => {
+    renderHome()
+    const sum = screen.getByRole('region', { name: '내 자산' })
+    const big = sum.querySelector('.home-sum-big .num-unit')!
+    expect(big.textContent).toBe('517,690,260원')
+    expect(big.querySelector('.num-unit-u')!.textContent).toBe('원')
+    const units = Array.from(sum.querySelectorAll('.home-sum-pnl .num-unit-u')).map((u) => u.textContent)
+    expect(units).toEqual(['원', '%'])
+  })
+
   it('AI 띠는 점검을 쓸 수 있는 사람에게만 — 누르기만으로 부르지 않고 AI 화면으로 간다', () => {
     renderHome({ canAdvise: true })
     const band = screen.getByRole('region', { name: 'AI 포트폴리오 점검' })

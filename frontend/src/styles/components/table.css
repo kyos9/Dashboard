@@ -67,6 +67,11 @@ table.data-table tfoot td {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* 숫자 칸은 끝 맞춤 — 제목도 같은 쪽 (디자인 6차 주인 답 "PC 표 숫자 칸 오른쪽", 리뷰 기록 표) */
+.data-table th.num-cell,
+.data-table td.num-cell {
+  text-align: right;
+}
 
 /* 지표값 + 해석 텍스트를 한 셀에 쌓는 레이아웃 */
 .metric {

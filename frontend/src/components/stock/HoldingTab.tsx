@@ -9,6 +9,7 @@ import type { Currency, Holding, RebalanceRow, Stock } from '../../types'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { ErrorNotice } from '../ErrorNotice'
 import { StockEditModal } from '../StockEditModal'
+import { NumUnit } from '../ui/NumUnit'
 
 /**
  * 종목 안 "보유" 탭 — 수량 · 평단가 · 평가금액 · 수익률 · 지금 비중과 구분 · 목표 · 밴드를 보이고, 고치기는 "종목 한 번에 수정"
@@ -122,18 +123,20 @@ export function HoldingTab({
         <dl className="detail-kv">
           <div>
             <dt>수량</dt>
-            <dd className="mono">{held ? `${qty(holding!.quantity)}주` : <span className="hint">보유 없음</span>}</dd>
+            <dd className="mono">{held ? <NumUnit text={`${qty(holding!.quantity)}주`} /> : <span className="hint">보유 없음</span>}</dd>
           </div>
           <div>
             <dt>평단가</dt>
-            <dd className="mono">{held && holding!.avg_cost !== null ? avgPrice(holding!.avg_cost, stock.currency) : <span className="hint">—</span>}</dd>
+            <dd className="mono">
+              {held && holding!.avg_cost !== null ? <NumUnit text={avgPrice(holding!.avg_cost, stock.currency)} /> : <span className="hint">—</span>}
+            </dd>
           </div>
           {stock.currency !== 'KRW' && (
             <div>
               <dt>매수 환율</dt>
               <dd className="mono">
                 {held && holding!.avg_fx ? // 엔은 100엔 값으로 받고 보인다(입력과 같은 단위, ROADMAP 8-3)
-                  `${num(stock.currency === 'JPY' ? holding!.avg_fx * 100 : holding!.avg_fx, 2)} ${fxUnitLabel(stock.currency)}` : <span className="hint">—</span>}
+                  <NumUnit text={`${num(stock.currency === 'JPY' ? holding!.avg_fx * 100 : holding!.avg_fx, 2)} ${fxUnitLabel(stock.currency)}`} /> : <span className="hint">—</span>}
               </dd>
             </div>
           )}
@@ -141,12 +144,14 @@ export function HoldingTab({
             <>
               <div>
                 <dt>평가금액</dt>
-                <dd className="mono">{amount(row.current_value_base, baseCurrency)}</dd>
+                <dd className="mono">
+                  <NumUnit text={amount(row.current_value_base, baseCurrency)} />
+                </dd>
               </div>
               <div>
                 <dt>수익률</dt>
                 <dd className={`mono ${tone(row.shown_return_pct ?? row.return_pct, 1)}`}>
-                  {row.avg_cost === null ? <span className="hint">평단가 없음</span> : signed(row.shown_return_pct ?? row.return_pct, 1, '%')}
+                  {row.avg_cost === null ? <span className="hint">평단가 없음</span> : <NumUnit text={signed(row.shown_return_pct ?? row.return_pct, 1, '%')} />}
                   {row.avg_cost !== null && (
                     <span className="detail-kv-sub">{signedAmount(row.shown_pnl ?? row.unrealized_pnl, row.shown_currency ?? row.currency)}</span>
                   )}

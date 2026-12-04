@@ -5,6 +5,7 @@ import { api } from '../../api/client'
 import { AppStateProvider } from '../../AppState'
 import type { MacroPinned, MacroSeriesInfo } from '../../types'
 import { GuestMacroList } from './GuestMacroList'
+import { fullText } from '../../test/fullText'
 
 function series(overrides: Partial<MacroSeriesInfo> & { code: string }): MacroSeriesInfo {
   return {
@@ -132,7 +133,7 @@ describe('손님 첫 화면 매크로 목록 (목업 15 ③ 나)', () => {
     renderList()
 
     expect(await screen.findByText('장단기 금리차')).toBeInTheDocument()
-    expect(screen.getByText('−0.25%p')).toBeInTheDocument()
+    expect(screen.getByText(fullText('−0.25%p'))).toBeInTheDocument()
   })
 
   it('국면 배지도 홈에 같이 뜬다', async () => {
@@ -195,8 +196,8 @@ describe('손님 첫 화면 매크로 목록 (목업 15 ③ 나)', () => {
 
     expect(await screen.findByText('뉴스에 나오는 물가, 전년비, 2026년 10월분')).toBeInTheDocument()
     // "%p" 는 금리차에만 — 물가 같은 % 지표는 % 그대로 (검토 6 조건 2)
-    expect(screen.getByText('2.65%')).toBeInTheDocument()
-    expect(screen.queryByText('2.65%p')).toBeNull()
+    expect(screen.getByText(fullText('2.65%'))).toBeInTheDocument()
+    expect(screen.queryByText(fullText('2.65%p'))).toBeNull()
   })
 
   it('머리에 가장 늦은 기준일 하나', async () => {

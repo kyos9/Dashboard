@@ -6,6 +6,7 @@ import { ErrorNotice } from '../ErrorNotice'
 import { MacroChart } from '../MacroChart'
 import { MACRO_RANGES } from '../MacroChartModal'
 import { ForecastBox } from './ForecastBox'
+import { NumUnit } from '../ui/NumUnit'
 
 const RANGE_WORD: Record<string, string> = { '1y': '1년', '5y': '5년', '10y': '10년', max: '전체' }
 
@@ -93,7 +94,9 @@ export function MacroDetail({
             {series.name} {sub && <small className="hint" title={code}>{sub}</small>}
           </h3>
           <div className="macro-detail-value">
-            <b className="mono">{macroValue(series.value, series.unit)}</b>
+            <b className="mono">
+              <NumUnit text={macroValue(series.value, series.unit)} />
+            </b>
             {change && <span className="mono">{change}</span>}
           </div>
         </div>
@@ -119,15 +122,23 @@ export function MacroDetail({
       <dl className="macro-facts">
         <div>
           <dt>{word} 평균</dt>
-          <dd className="mono">{mean == null ? '—' : macroValue(mean, series.unit)}</dd>
+          <dd className="mono">{mean == null ? '—' : <NumUnit text={macroValue(mean, series.unit)} />}</dd>
         </div>
         <div>
           <dt>{word} 범위</dt>
-          <dd className="mono">{min == null || max == null ? '—' : `${macroValue(min, series.unit)} ~ ${macroValue(max, series.unit)}`}</dd>
+          <dd className="mono">
+            {min == null || max == null ? (
+              '—'
+            ) : (
+              <>
+                <NumUnit text={macroValue(min, series.unit)} /> ~ <NumUnit text={macroValue(max, series.unit)} />
+              </>
+            )}
+          </dd>
         </div>
         <div>
           <dt>1년 전</dt>
-          <dd className="mono">{ago == null ? '—' : macroValue(ago, series.unit)}</dd>
+          <dd className="mono">{ago == null ? '—' : <NumUnit text={macroValue(ago, series.unit)} />}</dd>
         </div>
         <div>
           <dt>기준</dt>
