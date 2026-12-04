@@ -79,7 +79,7 @@ describe('종목 안 · 보유 탭 (묶음 3 — 종목 관리 표의 줄이 여
       [{ ticker: '7203.T', quantity: 100, avg_cost: 2850, avg_fx: 9.1, updated_at: '2026-09-01T00:00:00' }],
     )
     renderTab('7203.T')
-    expect(await screen.findByText('910.00 원/100엔')).toBeInTheDocument()
+    expect(await screen.findByText(fullText('910.00원/100엔'))).toBeInTheDocument()
     expect(screen.getByText('±3.0%p')).toBeInTheDocument()
   })
 

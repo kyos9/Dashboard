@@ -1,5 +1,16 @@
 /* ---------- 폼 ---------- */
 
+/*
+ * 입력칸 앞뒤 단위(원, %, %p, 주, $, 원/$) — 어느 창이든 한 크기(보완 3).
+ * --fs-label(12): 입력칸 글자는 --fs-input(17)이고, 큰 숫자 뒤 단위(--fs-unit = 17 × 0.7 → 12)와 같은 크기가 된다.
+ * 설정 창 줄 앞 이름(.sf-k, "$1")도 같은 토큰이다.
+ */
+.unit {
+  font-size: var(--fs-label);
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

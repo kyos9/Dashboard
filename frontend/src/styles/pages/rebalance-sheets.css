@@ -374,7 +374,7 @@ button.order-row:hover {
 }
 .sf-k {
   flex: 0 0 2.6em;
-  font-size: var(--fs-caption);
+  font-size: var(--fs-label);
   color: var(--text-dim);
 }
 .sf-tag {

@@ -136,7 +136,7 @@ export function HoldingTab({
               <dt>매수 환율</dt>
               <dd className="mono">
                 {held && holding!.avg_fx ? // 엔은 100엔 값으로 받고 보인다(입력과 같은 단위, ROADMAP 8-3)
-                  <NumUnit text={`${num(stock.currency === 'JPY' ? holding!.avg_fx * 100 : holding!.avg_fx, 2)} ${fxUnitLabel(stock.currency)}`} /> : <span className="hint">—</span>}
+                  <NumUnit text={`${num(stock.currency === 'JPY' ? holding!.avg_fx * 100 : holding!.avg_fx, 2)}${fxUnitLabel(stock.currency)}`} /> : <span className="hint">—</span>}
               </dd>
             </div>
           )}

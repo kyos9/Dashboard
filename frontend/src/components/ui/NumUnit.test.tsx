@@ -21,7 +21,7 @@ describe('큰 숫자 + 작은 단위 부품 (디자인 6차 5c, 주인 Q2 가)',
   })
 
   it('화면의 글은 넘겨받은 글 그대로 — 나눈 조각은 줄 안 글자, 숫자와 단위는 한 덩어리(nowrap)', () => {
-    for (const text of ['536,056,032원', '+12.2%', '$1,234.56', '−5,000원', '1,343.64 원/$']) {
+    for (const text of ['536,056,032원', '+12.2%', '$1,234.56', '−5,000원', '1,343.64원/$']) {
       const { container, unmount } = render(<NumUnit text={text} />)
       expect(container.textContent).toBe(text)
       const box = container.querySelector('.num-unit')!
@@ -30,6 +30,16 @@ describe('큰 숫자 + 작은 단위 부품 (디자인 6차 5c, 주인 Q2 가)',
       expect(Array.from(box.querySelectorAll('.num-unit-u')).map((u) => u.textContent).join('')).not.toMatch(/\d/)
       unmount()
     }
+  })
+
+  it('환율 단위 "원/$", "원/100엔" 은 숫자에 붙은 한 단위로 가른다 — 빈칸 없이', () => {
+    expect(splitNumUnit('1,343.64원/$')).toEqual({ sign: '', pre: '', num: '1,343.64', unit: '원/$' })
+    expect(splitNumUnit('910.00원/100엔')).toEqual({ sign: '', pre: '', num: '910.00', unit: '원/100엔' })
+    const { container } = render(<NumUnit text="910.00원/100엔" />)
+    expect(container.textContent).toBe('910.00원/100엔')
+    expect(container.querySelector('.num-unit-u')?.textContent).toBe('원/100엔')
+    // 날짜 꼴은 가르지 않는다
+    expect(splitNumUnit('2026-12-04')).toBeNull()
   })
 
   it('단위가 없거나 숫자 꼴이 아니면 넘겨받은 글을 그대로 그린다', () => {
