@@ -51,11 +51,19 @@ export function OrderRowButton({ item, onOpen }: { item: OrderRowItem; onOpen: (
             <span className="mono">{item.weights}</span>
           </span>
         </span>
+        {/* 디자인 6차 보완 4(주인: "폰에도 주식수 말고 금액을 색으로 강조") — 위에 금액(카드 숫자 · 색), 아래에 부호 주 수.
+            목업 23 ⑥ 다(RC)와 같은 위계. "매도 / 매수" 글씨는 붙이지 않는다(4차 주인 말). 유지 줄은 "—" 하나 그대로 */}
         <span className="order-row-act">
-          <b className="mono">
-            <NumUnit text={item.shares} />
-          </b>
-          {item.action !== 'hold' && <span className="mono">{item.money}</span>}
+          {item.action === 'hold' ? (
+            <b className="mono">{item.shares}</b>
+          ) : (
+            <>
+              <b className="mono">
+                <NumUnit text={item.money} />
+              </b>
+              <span className="mono">{item.shares}</span>
+            </>
+          )}
         </span>
         <Icon name="forward" size={18} className="order-row-go" />
       </button>

@@ -1116,7 +1116,10 @@ describe('리밸런싱 · 묶음 4 사용자 확인 보완', () => {
       const sheet = screen.getByRole('dialog', { name: 'VOO 주문 자세히' })
       expect(sheet).toHaveTextContent('수량, 평단가는 종목 화면의 “보유” 탭에서 고칩니다.')
       // 계산 소수는 따로 한 줄 — "1주 (1.35)" 괄호가 무엇인지 몰랐다
-      expect(sheet.querySelector('.order-sheet-act b')).toHaveTextContent('−1주계산으로는 1.35주, 1주 단위로 내림')
+      // 보완 4: 위에 금액(크게), 옆 칸에 주 수와 계산 소수
+      expect(sheet.querySelector('.order-sheet-act b .num-unit')).not.toBeNull()
+      expect(sheet.querySelector('.order-sheet-act b')).toHaveTextContent(/^−[\d,]+원/)
+      expect(sheet.querySelector('.order-sheet-act > span')).toHaveTextContent('−1주계산으로는 1.35주, 1주 단위로 내림')
       // 기간 내 매도는 참고 꼬리표라 회색 — 빨강이면 늘릴 종목 줄에서 팔라는 말로 읽혔다 (② 주인 답 "회색으로")
       expect(within(sheet).getByText('기간 내 매도')).toHaveClass('badge-grey')
       expect(within(sheet).getByText('기간 내 매도')).not.toHaveClass('badge-sell')

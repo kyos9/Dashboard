@@ -1330,8 +1330,15 @@ export function RebalancePanel() {
           }
         >
           <div className={`order-sheet-act is-${openOrder.action}`}>
+            {/* 보완 4: 주문 줄과 같은 위계 — 위에 금액(크게 · 색), 옆에 부호 주 수와 계산 소수 */}
             <b className="mono">
-              {openOrder.action === 'hold' ? '유지' : <NumUnit text={rowShares(openOrder)} />}
+              {openOrder.action === 'hold' ? '유지' : <NumUnit text={signedAmount(openOrder.adjust, baseCurrency)} />}
+              {openOrder.currency !== baseCurrency && openOrder.action !== 'hold' && (
+                <small className="hint mono">주문 {signedAmount(openOrder.adjustNative, openOrder.currency)}</small>
+              )}
+            </b>
+            <span>
+              <span className="mono">{openOrder.action === 'hold' ? '' : rowShares(openOrder)}</span>
               {/* 괄호 소수가 무엇인지 몰랐다(사용자 확인 4) — 계산한 소수 주는 따로 한 줄로 */}
               {openOrder.action !== 'hold' &&
                 openOrder.shares !== null &&
@@ -1339,12 +1346,6 @@ export function RebalancePanel() {
                 !Number.isInteger(Number(Math.abs(openOrder.shares).toFixed(2))) && (
                   <small className="hint">계산으로는 {num(Math.abs(openOrder.shares), 2)}주, 1주 단위로 내림</small>
                 )}
-            </b>
-            <span>
-              <span className="mono">{openOrder.action === 'hold' ? '' : signedAmount(openOrder.adjust, baseCurrency)}</span>
-              {openOrder.currency !== baseCurrency && openOrder.action !== 'hold' && (
-                <small className="hint mono">주문 {signedAmount(openOrder.adjustNative, openOrder.currency)}</small>
-              )}
             </span>
           </div>
           <p className="order-sheet-say">
