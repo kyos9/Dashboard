@@ -1,0 +1,211 @@
+/* 디자인 6차 묶음 2 커밋 1: home.css(1,411줄)를 나눈 조각. 규칙 순서가 덮어쓰기를 정하므로 index.css 의 가져오기 순서
+   (home-top → home-tabs → home-table → home-signal → macro-pc → settings-pc → home-empty → login-dialog → home-phone
+   → components/phone-list)를 바꾸지 않는다. 폰 홈 규칙은 PC 홈 규칙 뒤에 와야 한다. */
+
+/* ---------- 시그널 탭 (목업 02 다 · 02e) ---------- */
+.sig-panel {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.sig-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.sig-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+button.sig-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+
+button.sig-item:hover:not(:disabled) {
+  background: var(--panel-soft);
+}
+
+button.sig-item.active {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.sig-item-name b {
+  display: block;
+  font-size: var(--fs-body);
+}
+
+.sig-item-name small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-note);
+  color: var(--text-dim);
+}
+
+.sig-item .signal-badge-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.sig-detail {
+  padding: 22px 24px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.sig-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sig-detail-head h3 {
+  margin: 0;
+  font-size: var(--fs-title);
+}
+
+.sig-cards {
+  display: grid;
+  /* 좁은 PC 에서는 카드가 줄을 넘긴다 — 카드 안 글자는 줄바꿈하지 않는다(주인 답) */
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sig-card {
+  display: flex;
+  flex-direction: column;
+  height: 248px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* 머리 — 옅은 띠 + 그 색 글자 (디자인 5차 목업 03 나 — 주인: 꽉 찬 띠가 너무 진하다) */
+.sig-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 16px;
+  white-space: nowrap;
+}
+
+.sig-card.buy .sig-card-head {
+  background: var(--signal-buy-soft);
+  color: var(--signal-buy);
+}
+
+.sig-card.sell .sig-card-head {
+  background: var(--signal-sell-soft);
+  color: var(--signal-sell);
+}
+
+.sig-card.weight .sig-card-head {
+  background: var(--signal-weight-soft);
+  color: var(--signal-weight);
+}
+
+.sig-card-head h4 {
+  margin: 0;
+  font-size: var(--fs-card-title);
+  color: inherit;
+}
+
+.sig-card-count {
+  font-weight: var(--fw-card-num);
+}
+
+.sig-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 16px;
+  list-style: none;
+}
+
+.sig-line {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sub);
+  white-space: nowrap;
+}
+
+.sig-line + .sig-line {
+  border-top: 1px solid var(--border);
+}
+
+.sig-mark {
+  width: 14px;
+  text-align: center;
+  font-weight: var(--fw-card-num);
+  color: var(--text-faint);
+}
+
+.sig-name {
+  color: var(--text-dim);
+}
+
+.sig-value {
+  margin-left: auto;
+  font-size: var(--fs-card-num);
+  font-weight: var(--fw-card-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sig-card.buy .sig-line.ok .sig-mark,
+.sig-card.buy .sig-line.ok .sig-value {
+  color: var(--signal-buy);
+}
+
+.sig-card.sell .sig-line.ok .sig-mark,
+.sig-card.sell .sig-line.ok .sig-value {
+  color: var(--signal-sell);
+}
+
+.sig-detail-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+.sig-detail-foot button.sm {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: var(--fs-sub);
+}
+
+/* 종목 추가 창 — 찾기 칸 하나 */
+.add-stock-modal {
+  width: min(560px, 92vw);
+  overflow: visible;
+}
+
+.add-stock-modal .modal-body {
+  overflow: visible;
+  padding-bottom: 20px;
+}

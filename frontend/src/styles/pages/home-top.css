@@ -1,0 +1,104 @@
+/* 디자인 6차 묶음 2 커밋 1: home.css(1,411줄)를 나눈 조각. 규칙 순서가 덮어쓰기를 정하므로 index.css 의 가져오기 순서
+   (home-top → home-tabs → home-table → home-signal → macro-pc → settings-pc → home-empty → login-dialog → home-phone
+   → components/phone-list)를 바꾸지 않는다. 폰 홈 규칙은 PC 홈 규칙 뒤에 와야 한다. */
+
+/* ---------- PC 홈 (디자인 5차 목업 01 · 02 — 주인이 고른 것) ----------
+   총액 → AI 띠 → 보기 탭 셋(보유 종목 · 관심 종목 · 시그널) + 오른쪽 도구 → 표 / 시그널 판.
+   폰 홈은 5차 ④ 까지 예전 그대로(PortfolioView · dashboard.css). */
+
+.desktop-home {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* 총액 A — 큰 금액, 아래 손익(수익률), 오른쪽 다음 리뷰 */
+.home-sum {
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+  padding: 24px 28px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.home-sum-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-sub);
+  font-weight: var(--fw-label);
+  color: var(--text-faint);
+}
+
+.home-sum-label .link-like {
+  font-weight: var(--fw-content);
+}
+
+.home-sum-big {
+  margin-top: 6px;
+  font-size: var(--fs-x-home-hero);
+  font-weight: var(--fw-hero-num);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.home-sum-pnl {
+  margin-top: 8px;
+  font-size: var(--fs-card-num);
+  font-weight: var(--fw-card-num);
+}
+
+.home-sum-review {
+  margin-left: auto;
+  padding-bottom: 4px;
+  text-align: right;
+}
+
+.home-sum-review span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+
+.home-sum-review b {
+  font-size: var(--fs-card-num);
+  font-weight: var(--fw-card-num);
+  white-space: nowrap;
+}
+
+.home-sum-review.due b {
+  color: var(--amber);
+}
+
+/* AI 띠 (목업 01g 나) */
+.ai-band {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 14px 20px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+
+.ai-band-text b {
+  display: block;
+  color: var(--accent);
+  font-size: var(--fs-card-title);
+}
+
+.ai-band-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+}
+
+.ai-band-go {
+  margin-left: auto;
+  flex: none;
+}

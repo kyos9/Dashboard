@@ -53,7 +53,16 @@
 @import './styles/pages/ai.css';
 @import './styles/components/placeholder.css';
 @import './styles/pages/dashboard.css';
-@import './styles/pages/home.css';
+@import './styles/pages/home-top.css';
+@import './styles/pages/home-tabs.css';
+@import './styles/pages/home-table.css';
+@import './styles/pages/home-signal.css';
+@import './styles/pages/macro-pc.css';
+@import './styles/pages/settings-pc.css';
+@import './styles/pages/home-empty.css';
+@import './styles/pages/login-dialog.css';
+@import './styles/pages/home-phone.css';
+@import './styles/components/phone-list.css';
 @import './styles/pages/display-settings.css';
 @import './styles/pages/signal-thresholds.css';
 @import './styles/pages/shell.css';

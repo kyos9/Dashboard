@@ -1,0 +1,188 @@
+/* 디자인 6차 묶음 2 커밋 1: home.css(1,411줄)를 나눈 조각. 규칙 순서가 덮어쓰기를 정하므로 index.css 의 가져오기 순서
+   (home-top → home-tabs → home-table → home-signal → macro-pc → settings-pc → home-empty → login-dialog → home-phone
+   → components/phone-list)를 바꾸지 않는다. 폰 홈 규칙은 PC 홈 규칙 뒤에 와야 한다. */
+
+/* 보유 · 관심 표 — 종목 칸은 왼쪽, 숫자 칸(.num-col: 현재가 · 수익률 · 평가금액 · 평가손익 · 전일 대비)은 오른쪽,
+   비중 막대 · 신호 · 매수 조건 · 날짜 칸은 가운데. 제목은 한 줄 이름만.
+   주인 답(디자인 6차 묶음 1, 2026-12-04, 금액 칸 맞춤 "가"): 예전 "모두 가운데"는 자릿수가 다른 금액의 끝자리가
+   세로로 맞지 않아 크기 비교가 한눈에 안 됐다(사용자 확인 4절 실패) — 숫자 칸만 오른쪽으로 바꾼다 */
+.desktop-home .home-table {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.desktop-home .home-table th,
+.desktop-home .home-table td {
+  text-align: center;
+}
+.desktop-home .home-table th.num-col,
+.desktop-home .home-table td.num-col {
+  text-align: right;
+}
+
+.desktop-home .home-table th {
+  position: static;
+  vertical-align: middle;
+  border-bottom-color: var(--border);
+}
+
+.desktop-home .home-table th.name-cell,
+.desktop-home .home-table td.name-cell {
+  width: 26%;
+  text-align: left;
+  padding-left: 20px;
+}
+
+/* 디자인 6차 3a: 본문 15 로 긴 종목 이름의 칸이 넓어져 150%(창 933)에서 표가 6px 넘쳤다 — 좁은 PC 만 종목 칸 왼쪽 여백을 줄인다.
+   3c: 본문 굵기 500 으로 숫자 칸이 넓어져 다시 5px 넘쳤다 — 좁은 PC 만 나머지 칸 좌우 여백 12 → 10 */
+@media (max-width: 1100px) {
+  .desktop-home .home-table th.name-cell,
+  .desktop-home .home-table td.name-cell {
+    padding-left: 14px;
+  }
+  .desktop-home .home-table th:not(.name-cell),
+  .desktop-home .home-table td:not(.name-cell) {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+.desktop-home .home-table td b {
+  font-weight: var(--fw-card-num);
+}
+
+.cell-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+
+.stock-name.plain {
+  font-weight: var(--fw-card-title);
+}
+
+button.badge-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+button.badge-btn:hover:not(:disabled) {
+  background: none;
+}
+
+.desktop-home .home-table td.pick-cell,
+.desktop-home .home-table th.pick-cell {
+  width: 96px;
+  min-width: 96px;
+  padding-left: 16px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.row-grip {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  margin-right: 8px;
+  vertical-align: middle;
+  color: var(--text-dim);
+  cursor: grab;
+}
+
+.desktop-home .pick-cell input[type='checkbox'] {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+}
+
+.desktop-home th.pick-cell input[type='checkbox'] {
+  margin-left: 36px;
+}
+
+.desktop-home .home-table tr.picked td {
+  background: var(--accent-soft);
+}
+
+.desktop-home .home-table tr.dragging td {
+  background: var(--panel-soft);
+  opacity: 0.7;
+}
+
+/* 관심 종목 — 매수 조건 몇 개 채웠나 (점 넷) */
+.cond-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cond-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  /* 디자인 6차: 못 채운 조건은 빈 고리(조건 점 .cmark 와 같은 문법) */
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--text-faint);
+}
+
+.cond-dots i.on {
+  background: var(--signal-buy);
+  box-shadow: none;
+}
+
+.cond-dots small {
+  margin-left: 6px;
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+
+/* 홈 보유 표 비중 칸 — 목업 12 나: 막대 둘(현재 · 목표), 자는 표 전체가 하나 */
+.weight-bars {
+  display: grid;
+  grid-template-columns: auto minmax(64px, 1fr) 48px;
+  align-items: center;
+  gap: 3px 8px;
+  min-width: 190px;
+  font-size: var(--fs-caption);
+}
+.weight-bars-label {
+  color: var(--text-faint);
+  text-align: left;
+}
+.weight-bars > b,
+.weight-bars > .mono {
+  text-align: right;
+}
+.weight-bars > b.out {
+  color: var(--signal-weight);
+}
+.weight-bars-track {
+  position: relative;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--panel-soft);
+  overflow: hidden;
+}
+.weight-bars-track i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 99px;
+}
+.weight-bars-track i.now {
+  background: var(--accent);
+}
+.weight-bars-track i.target {
+  background: var(--text-faint);
+}

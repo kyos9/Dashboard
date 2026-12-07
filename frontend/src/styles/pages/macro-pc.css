@@ -1,0 +1,196 @@
+/* 디자인 6차 묶음 2 커밋 1: home.css(1,411줄)를 나눈 조각. 규칙 순서가 덮어쓰기를 정하므로 index.css 의 가져오기 순서
+   (home-top → home-tabs → home-table → home-signal → macro-pc → settings-pc → home-empty → login-dialog → home-phone
+   → components/phone-list)를 바꾸지 않는다. 폰 홈 규칙은 PC 홈 규칙 뒤에 와야 한다. */
+
+/* ---- PC 매크로 (디자인 5차 목업 06 나) — 왼쪽 지표 목록 + 오른쪽 차트 ---- */
+.macro-head-pc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.macro-head-pc .rb-tools {
+  align-items: center;
+}
+.macro-head-pc .rb-tools > .hint {
+  margin: 0 6px 0 0;
+}
+.macro-strip-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sig-panel.macro-panel-pc {
+  grid-template-columns: 320px 1fr;
+}
+/* 묶음 소제목 (주식 · 금리 …) — 줄보다 크고 진하게, 위를 띄운다 (주인: 소제목이 구분이 안 된다) */
+.macro-list-pc li.macro-group {
+  padding: 16px 16px 8px;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-card-title);
+  color: var(--text);
+  background: var(--panel);
+  border-bottom: 2px solid var(--border-strong);
+}
+.macro-list-pc li.macro-group + li.macro-item {
+  border-top: 0;
+}
+.macro-list-pc li.macro-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10px;
+  border-top: 1px solid var(--border);
+}
+.macro-list-pc li.macro-item.active {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.macro-item-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 16px 6px 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  /* 디자인 6차: 폰 목록(이름 15 · 값 17)과 같은 역할 — PC 가 13 으로 더 작았다 (사용자 확인) */
+  font-size: var(--fs-content);
+  font-weight: var(--fw-card-title);
+  text-align: left;
+}
+.macro-item-value b {
+  font-size: var(--fs-card-num);
+  font-weight: var(--fw-card-num);
+}
+.macro-item.active .macro-item-open {
+  color: var(--accent);
+}
+.macro-item-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+}
+.macro-item-value small {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-note);
+  color: var(--text-dim);
+}
+.macro-zone-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 2px;
+}
+.macro-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.macro-detail-head h3 {
+  margin: 0;
+  font-size: var(--fs-card-title);
+}
+.macro-detail-head h3 small {
+  margin-left: 6px;
+  font-weight: var(--fw-note);
+}
+.macro-detail-value {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 6px;
+}
+.macro-detail-value b {
+  font-size: var(--fs-x-macro-hero);
+  font-weight: var(--fw-hero-num);
+}
+.macro-detail-value > span {
+  color: var(--text-dim);
+  font-weight: var(--fw-card-num);
+}
+.macro-detail-head .seg > button {
+  min-height: 34px;
+}
+.macro-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.macro-facts > div {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.macro-facts dt {
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+.macro-facts dd {
+  margin: 2px 0 0;
+  font-size: var(--fs-card-num);
+  font-weight: var(--fw-card-num);
+}
+.macro-detail-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.macro-detail .macro-forecast-box {
+  margin-top: 14px;
+}
+.macro-regime {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 14px 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.macro-regime > b {
+  font-size: var(--fs-card-title);
+}
+.macro-regime-spread {
+  color: var(--text-dim);
+}
+.macro-regime-spread b {
+  color: var(--text);
+  font-size: var(--fs-card-num);
+}
+.macro-regime-note {
+  margin: 0 0 0 auto;
+}
+/* 숫자 넷은 칸으로 가르지 않고 한 줄에 (주인: 넷으로 나뉜 게 뜻 없이 갈라 보인다) */
+.macro-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-top: 12px;
+}
+.macro-facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+.macro-facts dd {
+  margin: 0;
+  font-size: var(--fs-body);
+}

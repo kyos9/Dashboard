@@ -1,0 +1,164 @@
+/* 디자인 6차 묶음 2 커밋 1: home.css(1,411줄)를 나눈 조각. 규칙 순서가 덮어쓰기를 정하므로 index.css 의 가져오기 순서
+   (home-top → home-tabs → home-table → home-signal → macro-pc → settings-pc → home-empty → login-dialog → home-phone
+   → components/phone-list)를 바꾸지 않는다. 폰 홈 규칙은 PC 홈 규칙 뒤에 와야 한다. */
+
+/* ---------- 폰 목록 부품 (.phone-list · .pl-*) ----------
+   홈 폰 목록(PhoneLists)과 재무 폰 목록(FundamentalsPage)이 같이 쓴다. 재무 쪽 덮어쓰기는 pages/fundamentals.css. */
+
+.phone-list {
+  margin: 0 calc(-1 * var(--gutter-right)) 0 calc(-1 * var(--gutter-left));
+  padding: 0;
+  list-style: none;
+}
+.pl-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.pl-row:last-child {
+  border-bottom: 0;
+}
+button.pl-open,
+.pl-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px var(--gutter-right) 12px var(--gutter-left);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.pl-open:hover:not(:disabled) {
+  background: var(--panel-soft);
+}
+.pl-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pl-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.pl-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-card-title);
+  font-weight: var(--fw-card-title);
+  color: var(--text);
+}
+.pl-value {
+  flex: none;
+  font-size: var(--fs-content);
+  font-weight: var(--fw-card-num);
+  color: var(--text);
+}
+.pl-sub {
+  font-size: var(--fs-sub);
+  color: var(--text-dim);
+}
+.pl-pnl {
+  flex: none;
+  font-size: var(--fs-sub);
+}
+.pl-third {
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  color: var(--text-faint);
+}
+.pl-weight {
+  margin-left: auto;
+}
+.pl-marks {
+  display: inline-flex;
+  gap: 8px;
+}
+.pl-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-label);
+}
+.pl-mark.buy {
+  color: var(--signal-buy);
+}
+.pl-mark.sell {
+  color: var(--signal-sell);
+}
+.pl-mark.weight {
+  color: var(--signal-weight);
+}
+.pl-row.editing .pl-pick {
+  padding-right: 4px;
+}
+.pl-row.picked {
+  background: var(--accent-soft);
+}
+.pl-move {
+  display: flex;
+  flex-direction: column;
+  padding-right: 10px;
+}
+.pl-move button.icon-only {
+  width: 36px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  color: var(--text-dim);
+}
+.pl-move .rot-up {
+  transform: rotate(90deg);
+}
+.pl-move .rot-down {
+  transform: rotate(-90deg);
+}
+.pl-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+button.pl-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 8px 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-dim);
+  font-size: var(--fs-caption);
+}
+button.pl-chip b {
+  font-size: var(--fs-card-num);
+}
+button.pl-chip.buy b {
+  color: var(--signal-buy);
+}
+button.pl-chip.sell b {
+  color: var(--signal-sell);
+}
+button.pl-chip.weight b {
+  color: var(--signal-weight);
+}
+button.pl-chip.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}

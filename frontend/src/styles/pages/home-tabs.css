@@ -1,0 +1,174 @@
+/* 디자인 6차 묶음 2 커밋 1: home.css(1,411줄)를 나눈 조각. 규칙 순서가 덮어쓰기를 정하므로 index.css 의 가져오기 순서
+   (home-top → home-tabs → home-table → home-signal → macro-pc → settings-pc → home-empty → login-dialog → home-phone
+   → components/phone-list)를 바꾸지 않는다. 폰 홈 규칙은 PC 홈 규칙 뒤에 와야 한다. */
+
+/* 보기 탭 줄 — 왼쪽 탭 셋, 오른쪽 도구 */
+.home-tabs-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 26px 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.home-tabs {
+  display: flex;
+  gap: 2px;
+}
+
+button.home-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--text-dim);
+  font-size: var(--fs-content);
+  font-weight: var(--fw-label);
+}
+
+button.home-tab:hover:not(:disabled) {
+  background: none;
+  color: var(--text);
+}
+
+button.home-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.home-tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--panel-soft);
+  color: var(--text-dim);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-label);
+}
+
+.home-tab-count.sig {
+  background: var(--signal-sell-soft);
+  color: var(--signal-sell);
+}
+
+.home-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding-bottom: 8px;
+}
+
+button.home-tool {
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--panel);
+  border-color: var(--border-strong);
+  font-size: var(--fs-sub);
+}
+
+button.home-tool.icon-only {
+  width: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-dim);
+}
+
+.home-tools .money-seg > button {
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.home-tools .money-seg > button.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+
+.pop-wrap {
+  position: relative;
+}
+
+.pop-menu {
+  position: absolute;
+  z-index: 30;
+  right: 0;
+  top: calc(100% + 6px);
+  display: flex;
+  flex-direction: column;
+  min-width: 120px;
+  width: max-content;
+  padding: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+}
+
+.pop-menu > button {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-content);
+}
+
+.pop-menu > button:hover:not(:disabled) {
+  background: var(--panel-soft);
+}
+
+.pop-menu > button.on {
+  color: var(--accent);
+  font-weight: var(--fw-card-title);
+}
+
+/* 종목 수정 — 고른 수 · 전체 고르기 · 삭제 · 완료 · 수정 (n) */
+.pick-bar {
+  gap: 10px;
+}
+
+.pick-bar .hint {
+  margin-right: 6px;
+}
+
+.pick-count {
+  font-size: var(--fs-sub);
+  font-weight: var(--fw-label);
+  color: var(--text-dim);
+}
+
+.pick-bar button.sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: var(--fs-sub);
+}
+
+button.danger-text {
+  color: var(--red);
+}
+
+/* 시그널 탭의 "AI 종목 정리" — 옆 "기준" 단추와 같은 모양의 링크 */
+a.home-tool-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--fs-sub);
+  font-weight: var(--fw-label);
+  text-decoration: none;
+}

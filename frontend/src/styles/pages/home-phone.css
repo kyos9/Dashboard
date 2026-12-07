@@ -1,0 +1,73 @@
+/* 디자인 6차 묶음 2 커밋 1: home.css(1,411줄)를 나눈 조각. 규칙 순서가 덮어쓰기를 정하므로 index.css 의 가져오기 순서
+   (home-top → home-tabs → home-table → home-signal → macro-pc → settings-pc → home-empty → login-dialog → home-phone
+   → components/phone-list)를 바꾸지 않는다. 폰 홈 규칙은 PC 홈 규칙 뒤에 와야 한다. */
+
+/* ---------- 폰 홈 (디자인 5차 ④ 목업 16 · 16b 다) ----------
+   같은 부품(DesktopHome)에 .phone-home. 총액은 세로로, 리뷰는 총액 위 오른쪽 작은 글.
+   목록은 테두리 없는 두 줄 + 흐린 셋째 줄(PhoneLists). */
+.phone-home .home-sum {
+  display: block;
+  padding: 16px;
+}
+.home-sum-next {
+  margin-left: auto;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-label);
+  color: var(--text-dim);
+}
+.home-sum-next.due {
+  color: var(--amber);
+}
+.phone-home .home-sum-big {
+  font-size: var(--fs-x-home-hero-phone);
+}
+.phone-home .home-sum-pnl {
+  margin-top: 4px;
+  font-size: var(--fs-sub);
+}
+a.ai-band-phone {
+  margin-top: 10px;
+  padding: 12px 14px;
+  text-decoration: none;
+  color: var(--accent);
+}
+a.ai-band-phone .icon {
+  margin-left: auto;
+  flex: none;
+}
+.phone-home .home-tabs-row {
+  flex-wrap: wrap;
+  margin: 18px 0 0;
+  gap: 0;
+}
+.phone-home button.home-tab {
+  padding: 10px 12px;
+  font-size: var(--fs-content);
+}
+.phone-home .home-tools {
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 10px 0;
+  border-top: 0;
+}
+.phone-home .home-tools > :last-child {
+  margin-left: 0;
+}
+.phone-home button.home-tool,
+.phone-home a.home-tool-link {
+  min-height: 44px;
+  padding: 0 12px;
+}
+.phone-home .home-tools .money-seg > button {
+  min-height: 44px;
+}
+.phone-home button.home-tool.icon-only {
+  width: 44px;
+}
+.phone-home .home-tools .money-seg {
+  margin-right: auto;
+}
+.phone-home .pick-bar .hint {
+  flex: 1 0 100%;
+}
