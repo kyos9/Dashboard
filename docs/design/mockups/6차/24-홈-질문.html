@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6차 홈 질문 (묶음 2)</title>
+<!--
+  디자인 6차 목업 24 (2026-12-07): 묶음 2(홈) 계획 7절 Q1~Q7 을 주인이 고르기 전에 그림으로 보는 곳.
+  ⓪ 은 docs/design/6차-개편적용/묶음2/plan.md 확정안(추천을 모두 고른 경우)의 PC 1400 홈과 폰 390 홈.
+  Q1~Q7 은 보기마다 같은 크기의 화면 조각을 나란히, 추천 보기에 "추천".
+  CSS 와 숫자, 단위 문법은 5차 22(#home) 와 23(won(), .u) 을 그대로 가져왔다. 데이터는 가짜(22 의 값 + 같은 꼴로 만든 값).
+  색은 tokens.css 만. 글꼴은 ../assets/fonts-19/wanted.woff2 (직접 호스팅). 주소 끝 ?theme=dark&rise=red 로 열어도 된다.
+-->
+<link rel="stylesheet" href="../../../../frontend/src/styles/tokens.css">
+<style>
+@font-face{font-family:'Wanted Sans';src:url(../assets/fonts-19/wanted.woff2) format('woff2');font-weight:400 800}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--border-strong)}
+body{font-family:'Wanted Sans',sans-serif;word-break:keep-all;overflow-wrap:break-word;padding:20px 24px 48px;color:var(--text);font-size:15px}
+.sec{max-width:1752px;margin:0 auto 56px}
+.sec>h2{font-size:21px;font-weight:700;margin-bottom:4px}
+.sec>p{font-size:13px;margin-bottom:14px;line-height:1.6}
+.row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.pc,.ph,.frag{flex:none;border-radius:14px;overflow:hidden;box-shadow:var(--shadow-2);background:var(--panel);color:var(--text)}
+.pc{width:1400px}
+.ph{width:390px;border-radius:22px}
+.ph.w360{width:360px}
+.frag{width:100%}
+
+/* 맨 위 단추 */
+.bar0{max-width:1752px;margin:0 auto 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar0 button{font:inherit;font-size:13px;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);cursor:pointer}
+.bar0 button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* 글씨 단계 (22 그대로) */
+.t-page{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.t-sec {font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.t-card{font-size:15px;font-weight:700;line-height:1.4}
+.t-body{font-size:15px;font-weight:500;line-height:1.6}
+.t-sub {font-size:13px;font-weight:500;line-height:1.5;color:var(--text-dim)}
+.t-cap {font-size:12px;font-weight:600;line-height:1.4;color:var(--text-faint)}
+.n-hero{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.n-lg  {font-size:22px;font-weight:700;line-height:1.3}
+.n-md  {font-size:17px;font-weight:700;line-height:1.35}
+.ph .t-page{font-size:22px}.ph .t-sec{font-size:17px}.ph .n-hero{font-size:32px}
+
+/* 작은 단위 (23) — 앱의 --fs-unit 과 같은 값. 숨긴 "원" 은 $ 줄 끝 맞춤용(읽기, 복사에 안 들어감) */
+.u{font-size:var(--fs-unit);font-weight:600;margin-left:2px;letter-spacing:0}
+.u.ghost{visibility:hidden}
+
+.tn{font-variant-numeric:tabular-nums}
+.b{font-weight:700}
+.up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--text-dim)}.faint{color:var(--text-faint)}
+.buy{--c:var(--signal-buy)}.sell{--c:var(--signal-sell)}.wt{--c:var(--signal-weight)}
+.dot{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;font-weight:600;color:var(--text)}
+.dot::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c,var(--text-faint));flex:none}
+.dots{display:inline-flex;gap:12px;flex-wrap:wrap}
+td .dots{flex-wrap:nowrap;gap:10px}
+.none{color:var(--text-faint);font-size:13px}
+/* 머리글자 — Q4 다(한 가지 색)가 기본 */
+.lg{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none;background:var(--panel-soft);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+.lg.k1{background:var(--brand);color:var(--on-brand);box-shadow:none}
+.lg.k2{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.lg.k3{background:var(--text-dim);color:var(--bg);box-shadow:none}
+.lg.k4{background:var(--border-strong);color:var(--text);box-shadow:none}
+.card{border:1px solid var(--border);border-radius:16px;padding:20px 22px}
+.soft{background:var(--panel-soft);border-radius:14px}
+.btn{display:inline-flex;align-items:center;font-size:13px;font-weight:600;border:1px solid var(--border);border-radius:8px;padding:7px 13px;white-space:nowrap;color:var(--text);background:var(--panel)}
+.btn.pri{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.btn.dng{color:var(--red)}
+.ibtn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border);border-radius:10px;color:var(--text);flex:none}
+.ph .ibtn{width:44px;height:44px}
+.seg{display:inline-flex;background:var(--panel-soft);border-radius:10px;padding:3px}
+.seg span{font-size:13px;font-weight:600;padding:6px 13px;border-radius:8px;color:var(--text-dim)}
+.seg span.on{background:var(--panel);color:var(--text);box-shadow:0 1px 2px var(--text-line)}
+.chip{display:inline-block;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--text-dim);white-space:nowrap}
+.chip.on{background:var(--panel-soft);color:var(--text)}
+.link{color:var(--accent);font-weight:600}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt14{margin-top:14px}.mt24{margin-top:24px}.mt30{margin-top:30px}
+
+/* PC 머리줄 (지금 앱 배치 그대로 — 1-1 "그대로") */
+.hd{display:flex;align-items:stretch;gap:30px;height:60px;padding:0 28px;border-bottom:1px solid var(--border);background:var(--panel)}
+.hd .logo{display:flex;align-items:center;gap:10px;font-size:var(--fs-logo);font-weight:800}
+.hd .logo i{font-style:normal;width:30px;height:30px;border-radius:8px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:15px}
+.hd nav{display:flex;gap:28px;font-size:15px;color:var(--text-dim);font-weight:600}
+.hd nav span{display:flex;align-items:center;border-bottom:3px solid transparent}
+.hd nav .on{color:var(--text);border-bottom-color:var(--text)}
+.hd .r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.av{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.av i{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--panel-soft);display:grid;place-items:center;font-size:12px}
+.live{font-size:13px;font-weight:500;color:var(--text-dim);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.live.warn{color:var(--amber)}
+.live.dotok::before,.live.dotwarn::before,.live.dotbad::before,.live.ring::before{content:'';width:7px;height:7px;border-radius:50%;flex:none}
+.live.dotok::before{background:var(--green)}.live.dotwarn::before{background:var(--amber)}.live.dotbad::before{background:var(--red)}
+.live.ring::before{box-shadow:inset 0 0 0 1.5px var(--text-faint)}
+
+/* 폰 머리줄 */
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 6px 18px;min-height:64px}
+.ptop .rr{display:flex;align-items:center;gap:6px}
+.band{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 10px 14px;min-height:64px;background:var(--brand);color:var(--on-brand)}
+.band .bl{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800}
+.band .bl i{font-style:normal;width:32px;height:32px;border-radius:8px;background:var(--on-brand-soft);display:grid;place-items:center;font-size:15px}
+.band .rr{display:flex;align-items:center;gap:6px}
+.band .live{color:var(--on-brand-dim)}
+.band .ibtn{border-color:var(--on-brand-line);color:var(--on-brand)}
+.band .btn{background:var(--on-brand);color:var(--brand);border-color:var(--on-brand);min-height:44px}
+.ptop .btn{min-height:44px}
+
+/* 표 */
+table{width:100%;border-collapse:collapse}
+th{text-align:right;padding:11px 6px;border-bottom:1px solid var(--border);white-space:nowrap;font-weight:600}
+td{text-align:right;padding:14px 6px;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td.nmtd{white-space:normal;text-align:left}
+th.l,td.l{text-align:left}
+.nmc{display:flex;align-items:center;gap:12px}
+.nmc b{display:block;font-weight:700;max-width:170px}
+.pick{width:76px}
+.pick span{display:inline-flex;align-items:center;gap:6px;color:var(--text-faint)}
+.cb{width:20px;height:20px;border:1.5px solid var(--border-strong);border-radius:5px;display:inline-block;background:var(--panel)}
+
+/* 홈 */
+.cont{max-width:1240px;margin:0 auto;padding:24px 0 34px}
+.box{border:1px solid var(--border);border-radius:18px;padding:24px 26px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:28px}
+.box.q6b{grid-template-columns:minmax(0,1fr) 250px}
+.lab{display:flex;gap:12px;align-items:baseline}
+.cells{display:grid;grid-template-columns:auto auto auto;justify-content:start;white-space:nowrap;margin-top:20px;border-top:1px solid var(--border);padding-top:14px}
+.cells>div{padding:0 22px}.cells>div:first-child{padding-left:0}.cells>div+div{border-left:1px solid var(--border)}
+.rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin:20px 0 10px}
+.rbar i:nth-child(1){background:var(--brand)}.rbar i:nth-child(2){background:var(--accent)}.rbar i:nth-child(3){background:var(--text-faint)}.rbar i:nth-child(4){background:var(--border-strong)}
+.leg{display:flex;gap:16px;flex-wrap:wrap}
+.stat{border-left:1px solid var(--border);padding-left:26px;display:flex;flex-direction:column;justify-content:center}
+.three{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-top:10px}
+.three .n-lg{color:var(--c)}
+.homeg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}
+.aih{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.aib{padding:16px 20px;margin-top:10px}
+.aib.lines div{display:flex;gap:10px}
+.aib.lines div::before{content:'';flex:none;width:5px;height:5px;border-radius:50%;background:var(--text-faint);margin-top:11px}
+.tabs{display:flex;align-items:baseline;gap:20px}
+.tabs span{color:var(--text-faint)}.tabs .on{color:var(--text)}
+.tabs small{font-size:15px;margin-left:4px;font-weight:600}
+.ph .tabs small{font-size:13px}
+.tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin:12px 0 4px}
+.tools .chips{display:flex;flex-wrap:wrap;gap:2px}
+.tools .acts{display:flex;gap:8px;align-items:center;margin-left:auto}
+.pickbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 4px}
+.pickbar .acts{display:flex;gap:8px;margin-left:auto}
+.side .grp{margin:18px 0 4px;display:flex;align-items:baseline;gap:8px}
+.side .li{display:flex;align-items:center;gap:10px;padding:9px 0}
+.side .li .nm{flex:1;min-width:0}
+.side .li .r{text-align:right;white-space:nowrap}
+.todo{padding:6px 16px;margin:12px 0 8px}
+.todo div{display:flex;justify-content:space-between;gap:10px;padding:9px 0}
+.todo div+div{border-top:1px solid var(--border)}
+.todoh{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 0;margin-top:14px}
+.todoh>div{padding:2px 20px}.todoh>div+div{border-left:1px solid var(--border)}
+.sigcols{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.foot{text-align:center;padding:30px 0 6px}
+.foot span{margin:0 8px}
+
+/* 폰 */
+.ph .wrap{padding:6px 18px 20px}
+.pband{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;padding:10px 4px;margin-top:14px}
+.pband>div{padding:0 2px}
+.pband .n-md{color:var(--c,var(--text))}
+.ptools{display:flex;gap:8px;align-items:center;margin:12px 0 2px}
+.ptools .btn,.ptools .seg{min-height:44px}
+.ptools .seg span{display:grid;place-items:center;min-width:44px}
+.ptools .r{margin-left:auto;display:flex;gap:8px}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.li .nm{flex:1;min-width:0}
+.li .r{text-align:right;white-space:nowrap}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--border);padding:10px 0 18px;font-size:12px;font-weight:600;color:var(--text-faint);text-align:center}
+.tabbar i{display:block;width:22px;height:22px;border-radius:7px;background:var(--border);margin:0 auto 4px}
+.tabbar .on{color:var(--text)}.tabbar .on i{background:var(--text)}
+
+/* 질문 */
+.opts{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:24px;align-items:start}
+.opt>.oh{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-height:28px}
+.opt>.oh b{font-size:17px}
+.rec{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+.opt>.od{font-size:13px;line-height:1.6;margin-bottom:10px}
+.opt.isrec>.frag{box-shadow:0 0 0 3px var(--accent),var(--shadow-2)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.mini{border-bottom:1px solid var(--border)}
+.mini:last-child{border-bottom:0}
+.mini .cap{padding:8px 18px 0}
+.mini .bd{padding:6px 18px 14px}
+.pad{padding:18px 20px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.cmp>div{padding:14px 16px}
+.cmp>div+div{border-left:1px solid var(--border)}
+.wb{display:grid;grid-template-columns:28px 120px 44px;gap:8px;align-items:center}
+.wb i{display:block;height:6px;border-radius:3px;background:var(--panel-soft)}
+.wb i b{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.wb i b.t{background:var(--text-faint)}
+.note{font-size:13px;font-weight:600;padding:8px 12px;border-radius:8px;background:var(--amber-soft);color:var(--amber);display:inline-block}
+.note.ok{background:var(--green-soft);color:var(--green)}
+.zm{zoom:.92}
+.scr{overflow-x:auto}
+/* 상승 색을 조각 안에서만 바꿔 나란히 보이기 (tokens.css 의 data-rise 값과 같은 짝) */
+.rg{--up:var(--green);--down:var(--red);--signal-buy:var(--green);--signal-sell:var(--red);--signal-weight:var(--accent)}
+.rr{--up:var(--red);--down:var(--rise-down);--signal-buy:var(--red);--signal-sell:var(--rise-down);--signal-weight:var(--teal-sig)}
+</style>
+</head>
+<body>
+
+<div class="bar0" role="group" aria-label="보기 바꾸기">
+  <button type="button" id="bLight" aria-pressed="true">라이트</button>
+  <button type="button" id="bDark" aria-pressed="false">다크</button>
+  <span style="width:12px"></span>
+  <button type="button" id="bGreen" aria-pressed="true">상승 초록</button>
+  <button type="button" id="bRed" aria-pressed="false">상승 빨강</button>
+</div>
+
+<section class="sec" id="s0">
+  <h2>⓪ 추천을 모두 고르면 (plan.md 확정안)</h2>
+  <p>PC 1400: 두 단(오른쪽 300 오늘 할 일과 오늘 시그널), 총액 상자 세 칸 요약과 다음 리뷰(Q6 가), 큰 숫자 40, 손익 줄 15 굵게, 탭 아래 도구 줄, 표 15 글씨, 비중 글과 작은 목표, 신호 색 점, $ 줄 끝에 숨긴 "원" 으로 숫자 끝 맞춤.<br>
+  폰 390: 밝은 머리줄(Q1 가), 총액 32, 회색 띠 "n종목"(Q3 가), 목록 긴 이름 줄바꿈, 머리글자 한 가지 색(Q4 다). 지역 막대와 AI 결과 줄은 없음(Q5 가). 종류별 수와 탭 수는 2절 규칙대로 다른 수.</p>
+  <div class="pc" id="H"></div>
+  <p class="mt24">아래 왼쪽 폰 390, 오른쪽 폰 360. 긴 이름(TIGER 미국필라델피아반도체나스닥)은 말줄임 없이 줄바꿈합니다. 이 목업에서는 390, 360 모두 세 줄이 됩니다(plan 완료 조건 5 의 "360 에서 두 줄 이하" 는 구현 때 앱에서 다시 잽니다).</p>
+  <div class="row"><div class="ph" id="Hp"></div><div class="ph w360" id="Hp360"></div></div>
+</section>
+
+<section class="sec" id="q1">
+  <h2>Q1. 폰 머리줄을 밝은 제목 줄로 바꾸나</h2>
+  <p>지금 진한 띠는 탭 다섯, 승인 대기, 손님 첫 화면이 같이 씁니다. 조각마다 홈, 리밸런싱, 승인 대기, 손님 첫 화면의 머리줄을 위에서부터 보입니다. 종목 안과 창의 머리줄은 이 질문에 들지 않습니다(묶음 3, 6).</p>
+  <div class="opts" style="--n:3" id="Q1"></div>
+</section>
+
+<section class="sec" id="q2">
+  <h2>Q2. 머리줄 "방금 받음" 의 초록 점</h2>
+  <p>주인(관리자)에게만 보입니다. 줄마다 정상, 갱신 중, 실패. 맨 아래는 상승 빨강에서 표의 시그널 점(이 조각만 상승 빨강으로 고정).</p>
+  <div class="opts" style="--n:3" id="Q2"></div>
+</section>
+
+<section class="sec" id="q3">
+  <h2>Q3. 비중 신호를 세는 칸의 이름</h2>
+  <p>비중 초과와 미달 종목을 함께 셉니다. 폰 띠는 360 폭(한 칸 80px 남짓), 그 아래 PC 오늘 할 일 한 줄, 폰 시그널 탭 칩.</p>
+  <div class="opts" style="--n:3" id="Q3"></div>
+</section>
+
+<section class="sec" id="q4">
+  <h2>Q4. 동그란 머리글자의 색</h2>
+  <p>조각마다 왼쪽 상승 초록, 오른쪽 상승 빨강(조각 안에서만 고정). 머리글자 색이 옆 시그널 점과 같은 계열로 보이는지 봅니다. 글자는 영문 티커 앞 두 글자, 한글과 일본 이름 첫 글자, 숫자 티커는 이름 첫 글자.</p>
+  <div class="opts" style="--n:3" id="Q4"></div>
+</section>
+
+<section class="sec" id="q5">
+  <h2>Q5. 목업에만 있는 정보 두 가지: 지역 비중 막대, AI 점검 결과 세 줄</h2>
+  <p>둘 다 새 합계와 새 글이라 계산이 들어갑니다. 가 면 AI 결과 줄은 다음 키우기 라운드 후보로 status 에 적습니다.</p>
+  <div class="opts" style="--n:3" id="Q5"></div>
+</section>
+
+<section class="sec" id="q6">
+  <h2>Q6. PC 총액 상자 오른쪽의 시그널 수 셋</h2>
+  <p>나 면 1400 한 화면에 같은 수가 상자 오른쪽과 오늘 할 일에 두 번, 탭 수까지 세 번 보입니다.</p>
+  <div class="opts" style="--n:2" id="Q6"></div>
+</section>
+
+<section class="sec" id="q7">
+  <h2>Q7. 승인 거리 넷 (가 넷 다 승인, 추천)</h2>
+  <p>④ 시그널 수를 세는 작은 함수 파일 하나를 홈 폴더에 더하는 것은 화면에 보이지 않아 그림이 없습니다(세는 규칙은 지금 그대로).</p>
+  <h2 class="mt24" style="font-size:17px">① 비중 칸: 막대 둘을 지우고 글로</h2>
+  <p>막대의 읽기 이름("비중 x%, 목표 y%", 그림 역할)이 사라지고 표 칸 글이 대신합니다.</p>
+  <div class="opts" style="--n:2" id="Q7a"></div>
+  <h2 class="mt30" style="font-size:17px">② 종목 수정 상태에서는 오른쪽 단을 아래로 (PC 1400)</h2>
+  <p>위가 승인(가), 아래가 옆에 둔 채(지금 계획 전 초안). 오늘 할 일은 총액 상자 아래 한 줄, 오늘 시그널 목록은 표 아래로 갑니다. 조각마다 표 넘침을 이 목업 글꼴로 잰 값을 적었습니다(앱 실측은 plan 0절 A).</p>
+  <div class="stack" id="Q7b"></div>
+  <h2 class="mt30" style="font-size:17px">③ 좁은 PC(150%, 창 933) 종목 수정 상태에서만 신호 칸 숨김</h2>
+  <p>왼쪽 숨기기 전, 오른쪽 숨긴 뒤. 두 조각 모두 0.92 배로 줄여 나란히. 수정을 마치면 신호 칸은 돌아옵니다. 보기 상태와 시그널 탭에는 그대로.</p>
+  <div class="opts" style="--n:2" id="Q7c"></div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const M = '−';
+const c = s => s[0]==M ? 'down' : s[0]=='+' ? 'up' : '';
+const U = t => `<span class="u">${t}</span>`;
+const GH = '<span class="u ghost" aria-hidden="true">원</span>';
+/* 금액: "+₩1,234" → "+1,234원"(원은 작게) */
+const won = s => s.replace(/^([+−]?)₩([\d,]+)$/, (m,sg,n)=>`${sg}${n}${U('원')}`);
+/* 손익 줄 — 작은 단위 부품 없이 같은 크기 */
+const wonPlain = s => s.replace(/^([+−]?)₩([\d,]+)$/, (m,sg,n)=>`${sg}${n}원`);
+/* 가격: 원은 작은 단위, 엔도 작은 단위, $ 는 끝에 숨긴 원 */
+const P = s => s[0]=='$' ? s+GH : s.endsWith('엔') ? s.slice(0,-1)+U('엔') : won(s);
+const NAME = {buy:'매수',sell:'매도',over:'비중 초과',under:'비중 미달'};
+const KC = {buy:'buy',sell:'sell',over:'wt',under:'wt'};
+const dots = a => a.length ? `<span class="dots">${a.map(k=>`<span class="dot ${KC[k]}">${NAME[k]}</span>`).join('')}</span>` : '<span class="none">없음</span>';
+const IC = {
+  refresh:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
+  gear:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+  sort:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M4 12h7M4 18h4M18 5v14M15 16l3 3 3-3"/></svg>',
+  grip:'<svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="14" r="1.6"/><circle cx="10" cy="14" r="1.6"/></svg>',
+};
+
+/* 데이터 — 가짜. 1~7 줄은 목업 22 의 값, 나머지는 같은 꼴로 만든 값
+   [이름, 머리글자, 시장, 수량, 현재가, 평단가, 수익률, 평가금액, 평가손익, 비중, 목표, 신호] */
+const H = [
+  ['TIGER 미국필라델피아반도체나스닥','T','kr','2,000주','₩94,088','₩82,830','+13.6%','₩188,176,000','+₩22,581,120',35.1,6,['over']],
+  ['삼성전자','삼','kr','1,500주','₩47,616','₩51,425',M+'7.4%','₩71,424,000',M+'₩5,713,920',13.3,10,['buy']],
+  ['삼성전자우','삼','kr','600주','₩105,622','₩95,060','+11.1%','₩63,373,200','+₩6,337,320',11.8,4,['over']],
+  ['AAPL','AA','us','30주','$1,476.67','$1,255.17','+17.6%','₩61,364,499','+₩9,204,654',11.4,5,['sell','over']],
+  ['NVDA','NV','us','45주','$673.44','$403.98','+66.7%','₩41,978,209','+₩16,791,533',7.8,6,['buy']],
+  ['QQQ','QQ','us','25주','$803.33','$626.62','+28.2%','₩27,819,318','+₩6,120,160',5.2,10,[]],
+  ['KODEX 200','K','kr','900주','₩27,812','₩25,586','+8.7%','₩25,030,800','+₩2,002,464',4.7,6,[]],
+  ['SK하이닉스','S','kr','150주','₩81,200','₩58,628','+38.5%','₩12,180,000','+₩3,385,800',2.3,4,['sell']],
+  ['도요타자동차','도','jp','300주','4,312엔','4,697엔',M+'8.2%','₩11,904,000',M+'₩1,063,000',2.2,4,['sell']],
+  ['TSLA','TS','us','60주','$98.40','$125.67',M+'21.7%','₩8,240,000',M+'₩2,283,000',1.5,0,['sell']],
+  ['SCHD','SC','us','120주','$46.90','$44.75','+4.8%','₩7,860,000','+₩360,000',1.5,6,[]],
+  ['VOO','VO','us','40주','$109.80','$91.20','+20.4%','₩5,900,000','+₩1,000,000',1.1,18,['sell','under']],
+  ['GOOG','GO','us','20주','$151.20','$157.33',M+'3.9%','₩4,210,000',M+'₩170,000',0.8,4,[]],
+  ['MSFT','MS','us','12주','$172.30','$190.60',M+'9.6%','₩2,890,000',M+'₩307,000',0.5,5,['buy']],
+  ['소니그룹','소','jp','100주','1,702엔','1,623엔','+4.9%','₩1,580,000','+₩74,000',0.3,2,['buy']],
+];
+/* 2절 — 종류별 수는 그 종류 신호가 뜬 종목 수, 탭 수는 신호가 하나라도 있는 종목 수 */
+const has = (h,k) => k=='wt' ? (h[11].includes('over')||h[11].includes('under')) : h[11].includes(k);
+const by = k => H.filter(h => has(h,k));
+const CNT = {buy:by('buy').length, sell:by('sell').length, wt:by('wt').length, any:H.filter(h=>h[11].length).length};
+const WT = '비중 조절';
+const REVIEW = 27;
+
+const lg = (h, cls='') => `<span class="lg ${cls}" aria-hidden="true">${h[1]}</span>`;
+const pcHd = (status='<span class="live">방금 받음</span>') => `<div class="hd"><span class="logo"><i aria-hidden="true">₩</i>자산관리</span><nav>${['홈','재무','리밸런싱','매크로'].map(n=>`<span class="${n=='홈'?'on':''}">${n}</span>`).join('')}</nav><div class="r">${status}<span class="ibtn" aria-label="새로고침">${IC.refresh}</span><span class="ibtn" aria-label="설정">${IC.gear}</span><span class="av"><i>관</i>관리자</span></div></div>`;
+const tabbar = on => `<div class="tabbar">${['홈','재무','리밸런싱','매크로','설정'].map(n=>`<span class="${n==on?'on':''}"><i></i>${n}</span>`).join('')}</div>`;
+
+/* 총액 상자 */
+const cells = `<div class="cells"><div><div class="t-cap">매수금액</div><div class="n-md tn mt8">${won('₩477,895,006')}</div></div><div><div class="t-cap">평가손익</div><div class="n-md tn up mt8">${won('+₩58,161,026')}</div></div><div><div class="t-cap">현금</div><div class="n-md tn mt8">${won('₩12,400,000')}</div></div></div>`;
+const region = `<div class="rbar"><i style="flex:58"></i><i style="flex:27"></i><i style="flex:9"></i><i style="flex:6"></i></div><div class="leg t-sub">${[['미국',58],['한국',27],['일본',9],['현금',6]].map(([n,v])=>`<span>${n} <b style="color:var(--text)">${v}%</b></span>`).join('')}</div>`;
+const boxLeft = (withRegion=false) => `<div><div class="lab"><span class="t-cap">총 평가금액</span><span class="t-sub link" style="font-size:12px">금액 가리기</span></div><div class="n-hero tn mt8">${won('₩536,056,032')}</div><div class="t-body up b tn">${wonPlain('+₩58,161,026')} (+12.2%)</div>${cells}${withRegion?region:''}</div>`;
+const review = `<div><div class="t-cap">다음 리뷰</div><div class="n-md mt8">12월 30일</div><div class="t-sub">${REVIEW}일 남음, 분기마다</div></div>`;
+const stat3 = `<div class="t-card">오늘 시그널</div><div class="three">${[['buy','매수',CNT.buy],['sell','매도',CNT.sell],['wt',WT,CNT.wt]].map(([k,n,v])=>`<div class="${k}"><div class="t-cap">${n}</div><div class="n-lg tn">${v}${U('종목')}</div></div>`).join('')}</div><div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">${review}</div>`;
+const box = (q6='a') => `<div class="box ${q6=='b'?'q6b':''}">${boxLeft()}<div class="stat">${q6=='b'?stat3:review}</div></div>`;
+
+/* AI 점검 */
+const ai = (lines=false) => `<div class="aih"><span class="t-sec">AI 포트폴리오 점검</span><span class="t-sub">11월 28일 점검 <span class="link" style="margin-left:8px">다시 점검</span></span></div>` +
+  (lines ? `<div class="soft aib lines t-body"><div>반도체 ETF 비중이 35.1%로 목표 6%보다 크게 높습니다.</div><div>삼성전자와 NVDA 에 매수 시그널이 켜졌습니다.</div><div>AAPL 은 매도 시그널과 비중 초과가 함께 있습니다.</div></div>`
+         : `<div class="soft aib t-body">비중, 수익, 신호를 한 번에 보고 지금 할 일을 정리합니다.</div>`);
+
+const tabs = `<div class="tabs t-sec" role="tablist"><span class="on" role="tab" aria-selected="true">보유<small class="tn">15</small></span><span role="tab">관심<small class="tn">0</small></span><span role="tab">시그널<small class="tn">${CNT.any}</small></span></div>`;
+const tools = `<div class="tools"><div class="chips">${['평가금액순','수익률순','등락순','비중 차이순','내 순서'].map((n,i)=>`<span class="chip ${i?'':'on'}">${n}</span>`).join('')}</div><div class="acts"><span class="seg" aria-label="평가손익 통화"><span class="on">원</span><span>$</span></span><span class="btn">종목 추가</span><span class="btn">종목 수정</span></div></div>`;
+const pickbar = `<div class="pickbar t-sub"><span>끌어서 순서를 바꾸고, 골라서 고칩니다</span><span class="b" style="color:var(--text)">0개 고름</span><span class="link">전체 고르기</span><div class="acts"><span class="btn dng">삭제</span><span class="btn">완료</span><span class="btn pri">수정</span></div></div>`;
+
+/* 보유 표 — edit: 수정 상태, noSig: 신호 칸 숨김 */
+function table(rows, {edit=false, noSig=false, wcell='text'}={}){
+  const wc = h => wcell=='bars'
+    ? `<td class="l" role="img" aria-label="비중 ${h[9]}%, 목표 ${h[10]}%"><div class="wb"><span class="t-cap">현재</span><i><b style="width:${Math.min(100,h[9]/36*100)}%"></b></i><span class="t-sub b" style="color:var(--text);text-align:right">${h[9]}%</span></div><div class="wb mt4"><span class="t-cap">목표</span><i><b class="t" style="width:${h[10]/36*100}%"></b></i><span class="t-sub" style="text-align:right">${h[10]}%</span></div></td>`
+    : `<td>${h[9]}%<div class="t-sub">목표 ${h[10]}%</div></td>`;
+  return `<table><tr class="t-cap">${edit?'<th class="l pick"><span class="cb" aria-label="전체 고르기"></span></th>':''}<th class="l" style="padding-left:${edit?6:48}px">종목</th><th>현재가</th><th>수익률</th><th>평가금액</th><th>평가손익</th><th${wcell=='bars'?' class="l"':''}>비중</th>${noSig?'':'<th class="l" style="padding-left:16px">신호</th>'}</tr>
+  ${rows.map(h=>`<tr class="t-body tn">${edit?`<td class="l pick"><span>${IC.grip}<span class="cb"></span></span></td>`:''}<td class="nmtd"><div class="nmc">${lg(h)}<div><b>${h[0]}</b><span class="t-sub">${h[3]}</span></div></div></td><td>${P(h[4])}<div class="t-sub">${P(h[5])}</div></td><td class="${c(h[6])}">${h[6]}</td><td class="b">${won(h[7])}</td><td class="${c(h[8])}">${won(h[8])}</td>${wc(h)}${noSig?'':`<td class="l" style="padding-left:16px">${dots(h[11])}</td>`}</tr>`).join('')}</table>`;
+}
+
+/* 오른쪽 단 */
+const todoRows = [['매수 검토',CNT.buy,'종목'],['매도 검토',CNT.sell,'종목'],[WT+' 검토',CNT.wt,'종목'],['다음 리뷰까지',REVIEW,'일']];
+const todoLine = `<div class="t-sub">신호가 있는 종목 ${CNT.any}개(두 가지가 뜬 종목은 두 줄에 다 셉니다)</div>`;
+const todo = `<div class="t-sec">오늘 할 일</div><div class="soft todo t-body">${todoRows.map(([a,v,u])=>`<div><span>${a}</span><b class="tn">${v}${U(u)}</b></div>`).join('')}</div>${todoLine}`;
+const todoWide = `<div class="soft todoh">${todoRows.map(([a,v,u])=>`<div><div class="t-cap">${a}</div><div class="n-md tn mt4">${v}${U(u)}</div></div>`).join('')}</div><div class="mt8">${todoLine}</div>`;
+const sigGroup = k => `<div class="grp"><span class="dot ${k}">${{buy:'매수',sell:'매도',wt:WT}[k]}</span><span class="t-sub tn">${by(k).length}${U('종목')}</span></div>` + by(k).map(h=>`<div class="li">${lg(h)}<div class="nm"><div class="t-body b">${h[0]}</div><div class="t-sub">현재 ${h[9]}%, 목표 ${h[10]}%</div></div><div class="r tn"><div class="t-body b">${P(h[4])}</div><div class="t-sub ${c(h[6])}">${h[6]}</div></div></div>`).join('');
+const sigList = `<div class="t-sec mt30">오늘 시그널</div>${['buy','sell','wt'].map(sigGroup).join('')}`;
+
+const foot = `<div class="foot t-sub"><span style="text-decoration:underline">개인정보처리방침과 이용약관</span><span>시그널은 참고용이며 투자 권유가 아닙니다.</span></div>`;
+
+/* ⓪ PC 1400 */
+$('H').innerHTML = pcHd() + `<div class="cont"><div class="homeg"><main style="min-width:0">${box('a')}<div class="mt30">${ai()}</div><div class="mt30">${tabs}</div>${tools}${table(H)}</main><aside class="side">${todo}${sigList}</aside></div>${foot}</div>`;
+
+/* ⓪ 폰 */
+const phHead = (title='자산관리') => `<div class="ptop"><span class="t-page">${title}</span><span class="rr"><span class="live">방금 받음</span><span class="ibtn" aria-label="전체 새로고침">${IC.refresh}</span></span></div>`;
+const pband = (wtName=WT) => `<div class="soft pband">${[['buy','매수',CNT.buy,'종목'],['sell','매도',CNT.sell,'종목'],['wt',wtName,CNT.wt,'종목'],['','리뷰',REVIEW,'일']].map(([k,n,v,u])=>`<div class="${k}"><div class="t-cap">${n}</div><div class="n-md tn">${v}${U(u)}</div></div>`).join('')}</div>`;
+const pli = h => `<div class="li">${lg(h)}<div class="nm"><div class="t-body b">${h[0]}</div><div class="t-sub">${h[3]}</div>${h[11].length?`<div class="mt4">${dots(h[11])}</div>`:''}</div><div class="r tn"><div class="t-body b">${won(h[7])}</div><div class="t-sub ${c(h[8])}">${won(h[8])} (${h[6]})</div><div class="t-sub">현재 ${h[9]}%, 목표 ${h[10]}%</div></div></div>`;
+const phone = n => phHead() + `<div class="wrap">
+ <div class="lab"><span class="t-cap">총 평가금액</span><span class="link" style="font-size:12px">금액 가리기</span></div><div class="n-hero tn mt8">${won('₩536,056,032')}</div><div class="t-body up b tn">${wonPlain('+₩58,161,026')} (+12.2%)</div>
+ ${pband()}
+ <div class="soft mt14" style="padding:13px 16px;min-height:44px"><div style="display:flex;justify-content:space-between;gap:10px"><span class="t-card">AI 포트폴리오 점검</span><span class="t-sub link">다시 점검</span></div><div class="t-sub mt4">비중, 수익, 신호를 한 번에 봅니다. 마지막 점검 11월 28일</div></div>
+ <div class="mt24">${tabs}</div>
+ <div class="ptools"><span class="ibtn" aria-label="정렬">${IC.sort}</span><span class="seg"><span class="on">원</span><span>$</span></span><span class="r"><span class="btn">종목 추가</span><span class="btn">종목 수정</span></span></div>
+ ${H.slice(0,n).map(pli).join('')}</div>${tabbar('홈')}`;
+$('Hp').innerHTML = phone(7);
+$('Hp360').innerHTML = phone(4);
+
+/* ---------- Q 조각 공통 ---------- */
+const opt = (letter, rec, desc, inner, fragStyle='') => `<div class="opt ${rec?'isrec':''}"><div class="oh"><b>${letter}</b>${rec?'<span class="rec">추천</span>':''}</div><div class="od">${desc}</div><div class="frag" style="${fragStyle}">${inner}</div></div>`;
+
+/* Q1 */
+const bandHd = right => `<div class="band"><span class="bl"><i aria-hidden="true">₩</i>자산관리</span><span class="rr">${right}</span></div>`;
+const lightHd = (title, right) => `<div class="ptop"><span class="t-page" style="font-size:22px">${title}</span><span class="rr">${right}</span></div>`;
+const R_ADMIN = `<span class="live">방금 받음</span><span class="ibtn" style="width:44px;height:44px" aria-label="전체 새로고침">${IC.refresh}</span>`;
+const R_BAND = `<span class="live">방금 받음</span><span class="ibtn" style="width:44px;height:44px" aria-label="전체 새로고침">${IC.refresh}</span>`;
+const SCREENS = [
+  ['홈','자산관리',R_ADMIN,`<div class="t-cap">총 평가금액</div><div class="n-md tn">${won('₩536,056,032')}</div>`],
+  ['리밸런싱','리밸런싱',R_ADMIN,`<div class="t-sub">다음 리뷰 ${REVIEW}일 남음</div>`],
+  ['승인 대기','자산관리','',`<div class="t-body">가입 신청이 들어갔습니다. 승인되기 전에는 매크로만 볼 수 있습니다.</div>`],
+  ['손님 첫 화면','자산관리','<span class="btn">로그인</span>',`<div class="t-body">매크로를 볼 수 있고, 더 쓰려면 구글로 로그인하세요.</div>`],
+];
+const q1frag = mode => SCREENS.map(([cap,title,right,body],i)=>{
+  const light = mode=='a' || (mode=='b' && i==0);
+  const r = right===R_ADMIN ? (light?R_ADMIN:R_BAND) : right;
+  return `<div class="mini"><div class="cap t-cap">${cap}</div><div style="margin-top:6px">${light?lightHd(title,r):bandHd(r)}</div><div class="bd">${body}</div></div>`;
+}).join('');
+$('Q1').innerHTML =
+  opt('가',1,'띠를 쓰는 폰 화면 모두를 밝은 제목 줄로. 제목 22, 오른쪽은 지금 상태, 새로고침, 로그인 그대로.',q1frag('a'),'max-width:390px') +
+  opt('나',0,'홈만 밝은 제목 줄. 다른 화면은 자기 묶음 때까지 진한 띠(그동안 탭마다 머리줄이 다름).',q1frag('b'),'max-width:390px') +
+  opt('다',0,'그대로 두고 묶음 7 에서.',q1frag('c'),'max-width:390px');
+
+/* Q2 */
+const STATES = [['정상','방금 받음'],['갱신 중','시세 갱신 중…'],['실패','갱신 실패']];
+const q2frag = mode => {
+  const cls = i => mode=='a' ? (i? 'live warn':'live') : mode=='b' ? 'live ring' : ['live dotok','live dotwarn','live dotbad'][i];
+  return STATES.map(([cap,t],i)=>`<div class="mini"><div class="cap t-cap">${cap}</div><div class="bd" style="display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:8px"><span class="${cls(i)}">${t}</span><span class="ibtn" aria-label="새로고침">${IC.refresh}</span><span class="ibtn" aria-label="설정">${IC.gear}</span></div></div>`).join('') +
+    `<div class="mini rr"><div class="cap t-cap">같은 화면의 표 신호 (상승 빨강)</div><div class="bd" style="padding-top:8px">${dots(['buy','sell','over'])}</div></div>`;
+};
+$('Q2').innerHTML =
+  opt('가',1,'점을 없애고 상태는 글자로만. 갱신 중과 실패는 글자 색을 경고 주황으로(시그널 색 셋과 겹치지 않음).',q2frag('a'),'max-width:470px') +
+  opt('나',0,'점은 두되 시그널 점과 다른 꼴(빈 고리, 회색).',q2frag('b')) +
+  opt('다',0,'그대로(지금 앱: 정상 초록, 갱신 중 주황, 실패 빨강 점). 상승 빨강에서 실패 점이 매수 점과 같은 색.',q2frag('c'),'max-width:470px');
+
+/* Q3 */
+const q3frag = name => `<div class="mini"><div class="cap t-cap">폰 띠, 360 폭</div><div class="bd" style="width:360px">${pband(name)}</div></div>
+ <div class="mini"><div class="cap t-cap">PC 오늘 할 일 한 줄</div><div class="bd"><div class="soft todo t-body" style="margin:6px 0 0"><div><span>${name} 검토</span><b class="tn">${CNT.wt}${U('종목')}</b></div></div></div></div>
+ <div class="mini"><div class="cap t-cap">폰 시그널 탭 칩</div><div class="bd" style="display:flex;flex-wrap:wrap;gap:4px"><span class="chip on">매수 ${CNT.buy}${U('종목')}</span><span class="chip">매도 ${CNT.sell}${U('종목')}</span><span class="chip">${name} ${CNT.wt}${U('종목')}</span></div></div>`;
+$('Q3').innerHTML =
+  opt('가',1,'"비중 조절". 한 칸에 맞고, 초과와 미달을 다 센다는 뜻이 맞습니다.',q3frag('비중 조절')) +
+  opt('나',0,'"비중 초과/미달". 뜻은 정확하지만 폰 띠가 두 줄이 될 수 있습니다.',q3frag('비중 초과/미달')) +
+  opt('다',0,'"비중 초과"(목업 22). 미달 종목(VOO)이 수에 들어 있는데 빠진 것처럼 읽힙니다.',q3frag('비중 초과'));
+
+/* Q4 */
+const Q4ROWS = [H[0],H[1],H[3],H[8],H[11]];
+const lgCls = (mode,h) => mode=='a' ? 'k'+(Q4ROWS.indexOf(h)%4+1) : mode=='b' ? {kr:'k1',us:'k2',jp:'k3'}[h[2]] : '';
+const q4list = (mode, rise) => `<div class="${rise}"><div class="t-cap" style="margin-bottom:4px">${rise=='rg'?'상승 초록':'상승 빨강'}</div>${Q4ROWS.map(h=>`<div class="li" style="gap:10px;padding:9px 0">${lg(h,lgCls(mode,h))}<div class="nm"><div class="t-body b">${h[0]}</div><div class="mt4">${dots(h[11])}</div></div></div>`).join('')}</div>`;
+const q4frag = mode => `<div class="cmp">${q4list(mode,'rg')}${q4list(mode,'rr')}</div>` + (mode=='b'?`<div class="t-sub" style="padding:0 16px 14px">한국 남색, 미국 강조 파랑, 일본 회색</div>`:'');
+$('Q4').innerHTML =
+  opt('가',0,'목업 22 의 네 바탕 중 종목 코드로 하나. 파랑 바탕이 상승 빨강의 매도 점, 상승 초록의 비중 점과 같은 계열.',q4frag('a')) +
+  opt('나',0,'시장별 색(한국, 미국, 일본). 같은 걱정이 미국 종목에 남습니다.',q4frag('b')) +
+  opt('다',1,'한 가지(회색 바탕 + 진한 글자). 색 점만 신호로 읽힙니다.',q4frag('c'));
+
+/* Q5 */
+const q5frag = (reg, lines) => `<div class="pad">${boxLeft(reg)}<div class="mt24">${ai(lines)}</div></div>`;
+$('Q5').innerHTML =
+  opt('가',1,'이번에는 넣지 않음. 지금 안내 한 줄 그대로, 표 시작이 덜 내려갑니다.',q5frag(false,false)) +
+  opt('나',0,'둘 다 넣음(목업 22).',q5frag(true,true)) +
+  opt('다',0,'지역 막대만.',q5frag(true,false));
+
+/* Q6 */
+$('Q6').innerHTML =
+  opt('가',1,'오른쪽에는 다음 리뷰만. 수는 오늘 할 일(문장)과 탭에만.',`<div class="pad">${box('a')}</div>`) +
+  opt('나',0,'목업대로 수 셋을 둠(작은 "종목" 단위). 오늘 할 일과 같은 수가 한 화면에 두 번.',`<div class="pad">${box('b')}</div>`);
+
+/* Q7 ① */
+const Q7ROWS = [H[0],H[1],H[3],H[7],H[11]];
+const wTd = (h,wcell) => wcell=='bars'
+  ? `<td class="l" role="img" aria-label="비중 ${h[9]}%, 목표 ${h[10]}%"><div class="wb"><span class="t-cap">현재</span><i><b style="width:${Math.min(100,h[9]/36*100)}%"></b></i><span class="t-sub b" style="color:var(--text);text-align:right">${h[9]}%</span></div><div class="wb mt4"><span class="t-cap">목표</span><i><b class="t" style="width:${h[10]/36*100}%"></b></i><span class="t-sub" style="text-align:right">${h[10]}%</span></div></td>`
+  : `<td>${h[9]}%<div class="t-sub">목표 ${h[10]}%</div></td>`;
+const miniTable = wcell => `<div class="pad"><table><tr class="t-cap"><th class="l" style="padding-left:48px">종목</th><th>평가금액</th><th${wcell=='bars'?' class="l" style="padding-left:24px"':''}>비중</th><th class="l" style="padding-left:24px">신호</th></tr>${Q7ROWS.map(h=>`<tr class="t-body tn"><td class="nmtd"><div class="nmc">${lg(h)}<div><b>${h[0]}</b><span class="t-sub">${h[3]}</span></div></div></td><td class="b">${won(h[7])}</td>${wcell=='bars'?wTd(h,wcell).replace('<td class="l"','<td class="l" style="padding-left:24px"'):wTd(h,wcell)}<td class="l" style="padding-left:24px">${dots(h[11])}</td></tr>`).join('')}</table></div>`;
+$('Q7a').innerHTML =
+  opt('가',1,'"35.1%" 아래 작은 "목표 6%". 표 머리 "비중" 이 현재 몫. 막대 부품은 앱에서 사라짐(리밸런싱 막대는 묶음 4 에서 새로).',miniTable('text')) +
+  opt('나',0,'지금처럼 현재, 목표 막대 둘(그림 역할과 읽기 이름이 남음).',miniTable('bars'));
+
+/* Q7 ② — 1400 수정 상태 */
+const EROWS = H.slice(0,5);
+const edit1400Down = pcHd() + `<div class="cont">${box('a')}${todoWide}<div class="mt30">${tabs}</div>${pickbar}<div class="tw">${table(EROWS,{edit:true})}</div><div class="sigcols">${['buy','sell','wt'].map(k=>`<div class="side">${sigGroup(k)}</div>`).join('')}</div></div>`;
+const edit1400Side = pcHd() + `<div class="cont"><div class="homeg"><main style="min-width:0">${box('a')}<div class="mt30">${tabs}</div>${pickbar}<div class="tw">${table(EROWS,{edit:true})}</div></main><aside class="side">${todo}</aside></div></div>`;
+$('Q7b').innerHTML =
+  opt('가',1,'수정 상태에서는 오른쪽 단을 아래로: 오늘 할 일은 상자 아래 한 줄, 오늘 시그널은 표 아래 세 칸. <span class="meas"></span>',edit1400Down,'width:1400px') +
+  opt('나',0,'오른쪽 단을 옆에 둔 채 수정. <span class="meas"></span> 앱 실측(plan 0절 A): 1400 여유 1px, 1280 은 15px 넘침',edit1400Side,'width:1400px');
+
+/* Q7 ③ — 933 창, 수정 상태 */
+const edit933 = noSig => pcHd() + `<div style="padding:20px 28px 28px">${box('a')}${todoWide}<div class="mt24">${tabs}</div>${pickbar}<div class="tw">${table(EROWS,{edit:true,noSig})}</div></div>`;
+$('Q7c').innerHTML =
+  opt('숨기기 전',0,'지금 계획 전: 수정 상태에도 신호 칸. <span class="meas"></span> 앱 실측(plan 0절 B): 표를 다 줄여도 8px 넘침',`<div class="zm"><div class="scr" style="width:933px">${edit933(false)}</div></div>`) +
+  opt('가: 숨긴 뒤',1,'좁은 PC 수정 상태에서만 신호 칸을 뺌. <span class="meas"></span>',`<div class="zm"><div class="scr" style="width:933px">${edit933(true)}</div></div>`);
+
+/* 넘침 재기: 표가 자기 자리보다 넓은 만큼 */
+function measure(){
+  document.querySelectorAll('#Q7b .opt, #Q7c .opt').forEach(o=>{
+    const tw = o.querySelector('.tw'), t = tw.querySelector('table');
+    const over = Math.round(t.getBoundingClientRect().width - tw.getBoundingClientRect().width);
+    const z = o.querySelector('.zm') ? .92 : 1;
+    const px = Math.round(over / z);
+    o.querySelector('.meas').innerHTML = px > 0 ? `<span class="note">표가 ${px}px 넘침</span>` : `<span class="note ok">넘침 0</span>`;
+  });
+}
+document.fonts.ready.then(measure);
+
+/* 테마, 상승 색 */
+const root = document.documentElement;
+function setTheme(t){ root.dataset.theme=t; $('bLight').setAttribute('aria-pressed',t=='light'); $('bDark').setAttribute('aria-pressed',t=='dark'); }
+function setRise(r){ if(r=='red') root.dataset.rise='red'; else delete root.dataset.rise; $('bGreen').setAttribute('aria-pressed',r!='red'); $('bRed').setAttribute('aria-pressed',r=='red'); }
+$('bLight').onclick=()=>setTheme('light'); $('bDark').onclick=()=>setTheme('dark');
+$('bGreen').onclick=()=>setRise('green'); $('bRed').onclick=()=>setRise('red');
+const q = new URLSearchParams(location.search);
+if(q.get('theme')=='dark') setTheme('dark');
+if(q.get('rise')=='red') setRise('red');
+</script>
+</body>
+</html>
